@@ -1,4 +1,4 @@
-import type { VbenFormSchema } from '@vben-core/form-ui';
+import type { VbenFormFieldSchema } from '@vben-core/form-ui';
 
 import type { SmartTableBasicFormConfig } from './SmartTableCommonType';
 
@@ -22,7 +22,8 @@ type SearchSymbol =
   | 'notLike';
 
 /**
- * 搜索表单项配置
+ * 搜索表单字段配置。
+ * 搜索条件必须对应具体字段，因此不接受没有 fieldName 的表单分组。
  */
 type SmartSearchFormSchema = {
   customSymbol?: ({
@@ -36,7 +37,7 @@ type SmartSearchFormSchema = {
   }) => Record<string, any>;
   // 向后台发送的符号
   searchSymbol?: SearchSymbol;
-} & VbenFormSchema
+} & VbenFormFieldSchema;
 
 interface SmartSearchFormParameter {
   noSymbolForm?: Record<string, any>;

@@ -34,6 +34,7 @@ minimumReleaseAge: 0
 overrides:
   '@ast-grep/napi': 'catalog:'
   '@ctrl/tinycolor': 'catalog:'
+  '@vue/compiler-sfc': 'catalog:'
   clsx: 'catalog:'
   pinia: 'catalog:'
   vue: 'catalog:'
@@ -108,6 +109,7 @@ catalog:
   '@vitejs/plugin-vue': ^6.0.9
   '@vitejs/plugin-vue-jsx': ^5.1.6
   '@vue/shared': ^3.5.40
+  '@vue/compiler-sfc': 3.5.41
   '@vue/test-utils': ^2.4.11
   '@vueuse/core': ^14.4.0
   '@vueuse/integrations': ^14.3.0

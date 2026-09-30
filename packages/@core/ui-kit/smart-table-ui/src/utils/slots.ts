@@ -2,6 +2,7 @@ import type { Slot, Slots } from 'vue';
 
 import type { SmartTableBasicFormConfig } from '../types/SmartTableCommonType';
 
+import { getFormFieldSchemas } from '@vben-core/form-ui';
 import { isString } from '@vben-core/shared/utils';
 
 /**
@@ -37,10 +38,11 @@ const getFormSlots = (
 
   // 处理 column slots
   const columnSlots: Record<string, Slot | undefined> = {};
-  const schemaList = formConfig?.schema || [];
-  schemaList
+  // 分组本身没有 slot，需要展开 children 后再收集字段插槽。
+  const fieldSchemaList = getFormFieldSchemas(formConfig.schema ?? []);
+  fieldSchemaList
     .map((item) => item.slot)
-    .filter((item) => item !== undefined)
+    .filter((item): item is string => item !== undefined)
     .forEach((item) => {
       columnSlots[item] = slots[item];
     });

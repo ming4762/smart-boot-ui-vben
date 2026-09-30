@@ -1,7 +1,6 @@
 {
   "name": "@smart/web-iam-server",
-  "version": "5.7.0",
-  "private": true,
+  "version": "5.8.0",
   "type": "module",
   "scripts": {
     "build": "pnpm vite build --mode production",
@@ -30,7 +29,8 @@
     "antdv-next": "catalog:",
     "dayjs": "catalog:",
     "vue": "catalog:",
-    "vue-router": "catalog:"
+    "vue-router": "catalog:",
+    "@vben/types": "workspace:*"
   },
   "devDependencies": {}
 }

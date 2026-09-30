@@ -140,7 +140,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       client,
       doReAuthenticate,
       doRefreshToken,
-      isEnableRefreshToken,
+      enableRefreshToken: isEnableRefreshToken,
       formatToken,
     }),
   );
