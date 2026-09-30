@@ -51,6 +51,11 @@ function traverseTreeValues<T, V>(
 
 /**
  * 根据条件过滤给定树结构的节点，并以原有顺序返回所有匹配节点的数组。
+ *
+ * 该函数不会修改输入树。所有命中的节点都会被浅拷贝，子节点数组则递归重建，
+ * 避免调用方继续修改筛选结果时污染模块级路由、菜单等源数据。
+ * 除子节点外的对象属性仍保持浅拷贝语义。
+ *
  * @param tree 要过滤的树结构的根节点数组。
  * @param filter 用于匹配每个节点的条件。
  * @param options 作为子节点数组的可选属性名称。
@@ -73,7 +78,7 @@ function filterTree<T extends Record<string, any>>(
           ? _filterTree(children)
           : undefined;
 
-        // 创建新对象，避免修改原始节点
+        // 每个命中节点都浅拷贝，隔离调用方对筛选结果的后续修改。
         filteredNodes.push({
           ...node,
           ...(filteredChildren === undefined
