@@ -1,7 +1,4 @@
-import type {
-  SmartSearchFormSchema,
-  SmartTableColumn,
-} from '@vben/common-ui';
+import type { SmartSearchFormSchema, SmartTableColumn } from '@vben/common-ui';
 
 import { $t as t } from '@vben/locales';
 

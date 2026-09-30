@@ -6,7 +6,6 @@ import { useSizeSetting } from '@vben/hooks';
 import { $t as t } from '@vben/locales';
 
 import { DATA_PERMISSION_SCOPE } from '../../../constants/system-constants';
-
 import { getDataPermissionDetailByIdApi } from '../RoleListView.api';
 
 const { getFormSize } = useSizeSetting();
@@ -17,12 +16,16 @@ const { getFormSize } = useSizeSetting();
 const [Modal, modalApi] = useVbenModal({
   title: '数据权限详情',
   showCancelButton: false,
-  onConfirm: (): void => { modalApi.close(); },
+  onConfirm: (): void => {
+    modalApi.close();
+  },
   draggable: true,
   onOpenChange: (open) => {
     if (open) {
       nextTick(async () => {
-        const { dataPermissionId } = modalApi.getData() as { dataPermissionId: number };
+        const { dataPermissionId } = modalApi.getData() as {
+          dataPermissionId: number;
+        };
         const detail = await getDataPermissionDetailByIdApi(dataPermissionId);
         formApi.setValues(detail);
       });

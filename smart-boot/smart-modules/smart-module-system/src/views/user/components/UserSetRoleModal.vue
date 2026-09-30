@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import type {ExtendedModalApi} from '@vben/common-ui';
-import {useSmartTable, useVbenModal} from '@vben/common-ui';
+import type { ExtendedModalApi } from '@vben/common-ui';
 
-import {nextTick, ref, unref} from 'vue';
-import {$t as t} from '@vben/locales';
+import { nextTick, ref, unref } from 'vue';
 
-import {ApiServiceEnum, requestClient} from '@smart/common/api';
-import {successMessage} from '@smart/common/utils';
+import { useSmartTable, useVbenModal } from '@vben/common-ui';
+import { $t as t } from '@vben/locales';
 
-import {setUserRoleApi} from '../UserListView.api';
+import { ApiServiceEnum, requestClient } from '@smart/common/api';
+import { successMessage } from '@smart/common/utils';
+
+import { setUserRoleApi } from '../UserListView.api';
 
 const currentUserId = ref<null | number | undefined>(null);
 

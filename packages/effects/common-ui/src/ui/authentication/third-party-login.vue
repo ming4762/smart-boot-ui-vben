@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { AuthenticationSsoProps } from './types';
 
-import { useSysPropertiesStore } from '@vben/stores';
 import {
   SvgGithubIcon,
   SvgGoogleIcon,
@@ -10,6 +9,7 @@ import {
   SvgWeChatIcon,
 } from '@vben/icons';
 import { $t } from '@vben/locales';
+import { useSysPropertiesStore } from '@vben/stores';
 
 import { VbenIconButton } from '@vben-core/shadcn-ui';
 

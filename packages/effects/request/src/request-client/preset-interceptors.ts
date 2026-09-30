@@ -2,7 +2,7 @@ import type { RequestClient } from './request-client';
 import type { MakeErrorMessageFn, ResponseInterceptorConfig } from './types';
 
 import { $t } from '@vben/locales';
-import { isFunction, isBoolean } from '@vben/utils';
+import { isBoolean, isFunction } from '@vben/utils';
 
 import axios from 'axios';
 
@@ -68,7 +68,9 @@ export const authenticateResponseInterceptor = ({
       if (response?.status !== 401 && response?.data?.code !== 401) {
         throw error;
       }
-      const isEnableRefreshToken = isBoolean(enableRefreshToken) ? enableRefreshToken : (await enableRefreshToken());
+      const isEnableRefreshToken = isBoolean(enableRefreshToken)
+        ? enableRefreshToken
+        : await enableRefreshToken();
       // 判断是否启用了 refreshToken 功能
       // 如果没有启用或者已经是重试请求了，直接跳转到重新登录
       if (!isEnableRefreshToken || config.__isRetryRequest) {

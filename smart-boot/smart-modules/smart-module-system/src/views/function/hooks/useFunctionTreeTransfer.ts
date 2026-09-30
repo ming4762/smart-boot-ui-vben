@@ -1,10 +1,17 @@
-import type { PermissionId, PermissionRow } from '../../../permission-management/types';
+import type {
+  PermissionId,
+  PermissionRow,
+} from '../../../permission-management/types';
 
 import { onBeforeUnmount, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { createConfirm, successMessage, warnMessage } from '@smart/common/utils';
+import {
+  createConfirm,
+  successMessage,
+  warnMessage,
+} from '@smart/common/utils';
 import { useClipboard } from '@vueuse/core';
 
 import { exportTreeApi, importTreeApi } from '../FunctionListView.api';
@@ -23,7 +30,9 @@ interface UseFunctionTreeTransferOptions {
  * @param options 应用范围、勾选记录、请求取消信号与导入后的刷新动作
  * @returns 导入导出弹窗、JSON 内容及导入导出事件处理函数
  */
-export function useFunctionTreeTransfer(options: UseFunctionTreeTransferOptions) {
+export function useFunctionTreeTransfer(
+  options: UseFunctionTreeTransferOptions,
+) {
   const importTargetId = ref<PermissionId>(0);
   const importJson = ref('');
   const exportJson = ref('');
@@ -98,7 +107,9 @@ export function useFunctionTreeTransfer(options: UseFunctionTreeTransferOptions)
       return;
     }
     const ids = selected
-      .filter((row) => row.functionType === 'CATALOG' || row.functionType === 'MENU')
+      .filter(
+        (row) => row.functionType === 'CATALOG' || row.functionType === 'MENU',
+      )
       .map((row) => row.functionId as PermissionId);
     if (ids.length === 0) {
       warnMessage('请选择要导出的目录或菜单');
@@ -171,7 +182,11 @@ export function useFunctionTreeTransfer(options: UseFunctionTreeTransferOptions)
     }
     importModalApi.lock();
     try {
-      const count = await importTreeApi(importTargetId.value, json, requestOptions());
+      const count = await importTreeApi(
+        importTargetId.value,
+        json,
+        requestOptions(),
+      );
       importModalApi.close();
       successMessage(`成功导入 ${count} 个功能节点`);
     } catch (error) {

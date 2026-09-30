@@ -94,11 +94,7 @@ export const useAccessStore = defineStore('core-access', {
   },
   persist: {
     // 认证令牌只保存在内存或 HttpOnly Cookie 中，持久化层不得保存可用于认证的凭证。
-    pick: [
-      'accessCodes',
-      'isLockScreen',
-      'lockScreenPassword',
-    ],
+    pick: ['accessCodes', 'isLockScreen', 'lockScreenPassword'],
   },
   state: (): AccessState => ({
     accessCodes: [],

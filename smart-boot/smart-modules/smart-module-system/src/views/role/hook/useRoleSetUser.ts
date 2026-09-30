@@ -60,7 +60,8 @@ export const useRoleSetUser = (
       message.success($t('common.message.operationSucceeded'));
       modalApi.close();
     } finally {
-      if (version === requestVersion) modalApi.setState({ confirmLoading: false });
+      if (version === requestVersion)
+        modalApi.setState({ confirmLoading: false });
     }
   };
 

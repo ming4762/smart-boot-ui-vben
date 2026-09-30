@@ -24,13 +24,13 @@
     "@vben/preferences": "workspace:*",
     "@vben/stores": "workspace:*",
     "@vben/styles": "workspace:*",
+    "@vben/types": "workspace:*",
     "@vben/utils": "workspace:*",
     "@vueuse/core": "catalog:",
     "antdv-next": "catalog:",
     "dayjs": "catalog:",
     "vue": "catalog:",
-    "vue-router": "catalog:",
-    "@vben/types": "workspace:*"
+    "vue-router": "catalog:"
   },
   "devDependencies": {}
 }

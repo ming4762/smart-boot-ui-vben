@@ -28,7 +28,6 @@ import {
 import { getRouterHandler, isMicroApp } from '@smart/wujie';
 
 import { setupSysPropertiesGuard } from '../../auth/guard';
-
 import { generateAccess } from './access';
 import { accessRoutes, coreRouteNames } from './routes';
 

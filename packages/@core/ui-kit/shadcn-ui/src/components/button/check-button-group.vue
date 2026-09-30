@@ -116,8 +116,8 @@ async function onBtnClick(value: ValueType) {
       :class="cn('border', props.btnClass)"
       :disabled="
         props.disabled ||
-        loadingValues.includes(btn.value) ||
-        (!props.multiple && loadingValues.length > 0)
+          loadingValues.includes(btn.value) ||
+          (!props.multiple && loadingValues.length > 0)
       "
       v-bind="btnDefaultProps"
       :variant="innerValue.includes(btn.value) ? 'default' : 'outline'"

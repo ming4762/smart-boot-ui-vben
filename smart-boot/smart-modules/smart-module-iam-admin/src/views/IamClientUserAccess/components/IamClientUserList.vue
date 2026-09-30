@@ -15,7 +15,10 @@ import {
   setBindUserUseYnApi,
   unBindUserApi,
 } from '../IamClientUserAcess.api';
-import { getClientUserSearchFormSchema, getUserTableColumns } from '../IamClientUserAcess.config';
+import {
+  getClientUserSearchFormSchema,
+  getUserTableColumns,
+} from '../IamClientUserAcess.config';
 import SsoClientBindUserModal from './IamClientBindUserModal.vue';
 
 interface Props {
@@ -24,9 +27,10 @@ interface Props {
 }
 const props = defineProps<Props>();
 
-const [RenderSsoClientBindUserModal, bindUserModalApi] = useVbenModal<IamClientBindUserData>({
-  connectedComponent: SsoClientBindUserModal,
-});
+const [RenderSsoClientBindUserModal, bindUserModalApi] =
+  useVbenModal<IamClientBindUserData>({
+    connectedComponent: SsoClientBindUserModal,
+  });
 
 const [SmartTable, tableApi] = useSmartTable({
   id: 'sso_client_user_access_user_list',

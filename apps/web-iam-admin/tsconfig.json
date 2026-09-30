@@ -7,5 +7,11 @@
     }
   },
   "references": [{ "path": "./tsconfig.node.json" }],
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue", "types"]
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "src/**/*.vue",
+    "types",
+    "../../smart-boot/smart-app-shell/src/types/virtual-modules.d.ts"
+  ]
 }

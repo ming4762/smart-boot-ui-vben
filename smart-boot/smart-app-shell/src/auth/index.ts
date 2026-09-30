@@ -11,8 +11,8 @@ async function initAuthUiAdapter(): Promise<void> {
   await initSetupVbenForm();
 }
 
-export { createAuthShellRoutes } from './routes';
 export { setupSysPropertiesGuard } from './guard';
+export { createAuthShellRoutes } from './routes';
 export { initAuthUiAdapter };
 export type {
   AuthPageName,

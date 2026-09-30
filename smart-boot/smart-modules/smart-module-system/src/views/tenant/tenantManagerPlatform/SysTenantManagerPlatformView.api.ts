@@ -20,7 +20,6 @@ enum Api {
   listUserByRoleTenant = 'sys/user/listUserByRoleTenant',
   listUserByTenant = 'sys/user/listByTenant',
   removeBindUser = '/sys/tenant/manager/removeBindUser',
-  saveTenantUser = '/sys/tenant/manager/saveTenantUser',
   setRoleUserWithTenant = 'sys/role/setRoleUserWithTenant',
   setSubscribeUseYn = '/sys/tenant/subscribe/setUseYn',
 }
@@ -161,12 +160,6 @@ export const listDeptTreeByTenantApi = async (
       0,
     ) || []
   );
-};
-
-export const saveTenantUserApi = (data: any) => {
-  return requestClient.post(Api.saveTenantUser, data, {
-    service: ApiServiceEnum.SMART_SYSTEM,
-  });
 };
 
 export const getUserByTenantIdWithDeptApi = (

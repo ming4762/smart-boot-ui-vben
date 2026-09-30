@@ -21,7 +21,7 @@ import SmartWebhookEventDetailDrawer from './SmartWebhookEventDetailDrawer.vue';
 
 const props = defineProps<{ selectedEvent?: WebhookEvent }>();
 const emit = defineEmits<{
-  select: [event: WebhookEvent | undefined];
+  select: [event: undefined | WebhookEvent];
 }>();
 
 const { getTableSize } = useSizeSetting();

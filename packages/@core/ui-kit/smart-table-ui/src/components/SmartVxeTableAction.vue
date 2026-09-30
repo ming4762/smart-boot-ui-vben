@@ -10,7 +10,12 @@ import type {
 import { computed, h, toRaw, unref, useSlots } from 'vue';
 
 import { createIconifyIcon } from '@vben-core/icons';
-import { buildUUID, isBoolean, isFunction, isString } from '@vben-core/shared/utils';
+import {
+  buildUUID,
+  isBoolean,
+  isFunction,
+  isString,
+} from '@vben-core/shared/utils';
 
 import { VxeButton } from 'vxe-pc-ui';
 

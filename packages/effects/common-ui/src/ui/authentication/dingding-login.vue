@@ -29,6 +29,7 @@ const props = withDefaults(defineProps<Props>(), {
   inline: false,
   isQrCode: false,
   redirectUri: '',
+  getState: undefined,
 });
 
 const containerId = `dingding_qrcode_login_${useId().replaceAll(':', '')}`;

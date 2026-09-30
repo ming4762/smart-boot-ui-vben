@@ -13,12 +13,12 @@ import {
   successMessage,
   warnMessage,
 } from '@smart/common/utils';
+import { useClipboard } from '@vueuse/core';
 
-import {
-  createTenantUserAccountApi,
-  listTenantUserApi,
-  removeBindUserApi,
-} from '../SysTenantListView.api';
+import { createUserAccountApi } from '#/api/UserApi';
+import { showInitialPasswords } from '#/views/user/showInitialPasswords';
+
+import { listTenantUserApi, removeBindUserApi } from '../SysTenantListView.api';
 import {
   getTabUserListColumns,
   getTabUserListSearchSchemas,
@@ -34,6 +34,7 @@ const props = defineProps<Props>();
 
 const { getIsPlatformTenant } = useUserStore();
 const { hasAccessByAuth } = useAccess();
+const { copy } = useClipboard({ legacy: true });
 
 const computedChoseTenant = computed(() => props.tenantId !== undefined);
 
@@ -63,7 +64,7 @@ const handleCreateAccount = (tableApi: ExtendSmartTableApi) => {
     content: t(i18nKey),
     iconType: 'warning',
     async onOk() {
-      await createTenantUserAccountApi({
+      const passwords = await createUserAccountApi({
         tenantId: props.tenantId,
         userIdList: createAccountList.map((item) => item.userId),
       });
@@ -71,6 +72,7 @@ const handleCreateAccount = (tableApi: ExtendSmartTableApi) => {
         t('system.views.tenant.manager.message.createAccountSuccess'),
       );
       tableApi.query();
+      showInitialPasswords(passwords, copy);
     },
   });
 };

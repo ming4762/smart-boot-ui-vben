@@ -30,7 +30,8 @@ const scopeTenantId = computed(() =>
     : undefined,
 );
 const scopeKey = computed(
-  () => `${props.clientId}:${props.applicationCode}:${scopeTenantId.value ?? 'none'}`,
+  () =>
+    `${props.clientId}:${props.applicationCode}:${scopeTenantId.value ?? 'none'}`,
 );
 const loadedScopeKey = ref('');
 const loadedTenantId = shallowRef<PermissionId>();

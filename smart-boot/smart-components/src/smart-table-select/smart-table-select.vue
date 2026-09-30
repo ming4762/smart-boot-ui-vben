@@ -60,7 +60,10 @@ const [Modal, modalApi] = useVbenModal({
 
 const computedSelectValue = computed(() => {
   const value = props.value;
-  return value ? (props.multiple ? value : [value]) : value;
+  if (!value || props.multiple) {
+    return value;
+  }
+  return [value];
 });
 
 const handleOpen = () => {

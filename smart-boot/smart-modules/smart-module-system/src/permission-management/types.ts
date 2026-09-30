@@ -35,7 +35,10 @@ export interface RoleManagementAdapter extends ResourceManagementAdapter {
   grant: FunctionGrantAdapter;
   listUsers?: (query: PermissionRow) => Promise<any>;
   listRoleUsers: (roleIds: PermissionId[]) => Promise<PermissionRow[]>;
-  saveRoleUsers: (id: PermissionId, userIds: PermissionId[]) => Promise<unknown>;
+  saveRoleUsers: (
+    id: PermissionId,
+    userIds: PermissionId[],
+  ) => Promise<unknown>;
 }
 /** 套餐管理额外提供功能授权树。 */
 export interface PackageManagementAdapter extends ResourceManagementAdapter {

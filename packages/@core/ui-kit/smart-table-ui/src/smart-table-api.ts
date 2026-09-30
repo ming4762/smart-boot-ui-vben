@@ -28,12 +28,10 @@ class SmartTableApi {
     const { ...storeState } = options;
     const defaultState = getDefaultState();
 
-    this.store = new Store<SmartTableProps>(
-      {
-        ...defaultState,
-        ...storeState,
-      },
-    );
+    this.store = new Store<SmartTableProps>({
+      ...defaultState,
+      ...storeState,
+    });
 
     this.store.subscribe((state) => {
       this.state = state;

@@ -295,10 +295,7 @@ defineExpose({
 </script>
 
 <template>
-  <div
-    ref="layoutHostRef"
-    :class="cn('relative min-h-0 min-w-0', props.class)"
-  >
+  <div ref="layoutHostRef" :class="cn('relative min-h-0 min-w-0', props.class)">
     <ResizablePanelGroup
       v-if="splitterReady"
       v-bind="$attrs"

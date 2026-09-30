@@ -5,7 +5,6 @@ import { ApiServiceEnum, requestClient } from '@smart/common/api';
 enum Api {
   batchSaveUpdateSubscribe = '/sys/tenant/subscribe/saveUpdateBatch',
   bindTenantUser = '/sys/tenant/manager/bindTenantUser',
-  createTenantUserAccount = '/sys/tenant/manager/createTenantUserAccount',
   delete = '/sys/tenant/manager/batchDeleteById',
   getById = '/sys/tenant/manager/getById',
   getSubscribeById = '/sys/tenant/subscribe/getById',
@@ -146,16 +145,6 @@ export const listNoBindPackageByTenantIdApi = (data: any) => {
  */
 export const batchSaveUpdateSubscribeApi = (data: Recordable<any>) => {
   return requestClient.post(Api.batchSaveUpdateSubscribe, data, {
-    service: ApiServiceEnum.SMART_SYSTEM,
-  });
-};
-
-/**
- * 根据租户ID查询没有绑定的套餐
- * @param data
- */
-export const createTenantUserAccountApi = (data: Recordable<any>) => {
-  return requestClient.post(Api.createTenantUserAccount, data, {
     service: ApiServiceEnum.SMART_SYSTEM,
   });
 };

@@ -1,14 +1,12 @@
 <script lang="ts" setup>
-import {computed, toRefs} from 'vue';
+import { computed, toRefs } from 'vue';
 
-import {
-  ExceptionModal as ApiExceptionModal,
-} from '@vben/common-ui';
+import { ExceptionModal as ApiExceptionModal } from '@vben/common-ui';
 import { useAntdDesignTokens } from '@vben/hooks';
 import { preferences, usePreferences } from '@vben/preferences';
 import { useApiExceptionStore } from '@vben/stores';
 
-import {feedbackExceptionApi} from '@smart/common/api';
+import { feedbackExceptionApi } from '@smart/common/api';
 import { App, ConfigProvider, theme } from 'antdv-next';
 
 import { antdLocale } from '#/locales';

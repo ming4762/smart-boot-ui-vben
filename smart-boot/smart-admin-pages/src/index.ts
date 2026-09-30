@@ -1,5 +1,6 @@
-import type { ComponentRecordType } from '@vben/types';
 import type { RouteRecordRaw } from 'vue-router';
+
+import type { ComponentRecordType } from '@vben/types';
 
 import {
   VBEN_DOC_URL,
@@ -11,20 +12,18 @@ import {
 import { IFrameView } from '@vben/layouts';
 import { $t } from '@vben/locales';
 
+/** 后台公共页面加载器，同时供本地路由和服务端菜单映射复用。 */
+const aboutPage = () => import('./views/about/index.vue');
+const analyticsPage = () => import('./views/dashboard/analytics/index.vue');
+const workspacePage = () => import('./views/dashboard/workspace/index.vue');
+const antdDemoPage = () => import('./views/demos/antd/index.vue');
+
 /** 后台公共页面映射，键名保持与服务端菜单中的组件路径一致。 */
 const adminPageMap: ComponentRecordType = {
-  '/views/_core/about/index.vue': () =>
-    import('./views/about/index.vue').then((module) => module.default),
-  '/views/dashboard/analytics/index.vue': () =>
-    import('./views/dashboard/analytics/index.vue').then(
-      (module) => module.default,
-    ),
-  '/views/dashboard/workspace/index.vue': () =>
-    import('./views/dashboard/workspace/index.vue').then(
-      (module) => module.default,
-    ),
-  '/views/demos/antd/index.vue': () =>
-    import('./views/demos/antd/index.vue').then((module) => module.default),
+  '/views/_core/about/index.vue': aboutPage,
+  '/views/dashboard/analytics/index.vue': analyticsPage,
+  '/views/dashboard/workspace/index.vue': workspacePage,
+  '/views/demos/antd/index.vue': antdDemoPage,
 };
 
 /** Dashboard、演示和 Vben 外部链接路由。 */
@@ -41,7 +40,7 @@ const adminPageRoutes: RouteRecordRaw[] = [
       {
         name: 'Analytics',
         path: '/analytics',
-        component: adminPageMap['/views/dashboard/analytics/index.vue']!,
+        component: analyticsPage,
         meta: {
           affixTab: true,
           icon: 'lucide:area-chart',
@@ -51,7 +50,7 @@ const adminPageRoutes: RouteRecordRaw[] = [
       {
         name: 'Workspace',
         path: '/workspace',
-        component: adminPageMap['/views/dashboard/workspace/index.vue']!,
+        component: workspacePage,
         meta: {
           icon: 'carbon:workspace',
           title: $t('page.dashboard.workspace'),
@@ -73,7 +72,7 @@ const adminPageRoutes: RouteRecordRaw[] = [
         meta: { title: $t('demos.antd') },
         name: 'AntDesignDemos',
         path: '/demos/ant-design',
-        component: adminPageMap['/views/demos/antd/index.vue']!,
+        component: antdDemoPage,
       },
     ],
   },
@@ -134,7 +133,7 @@ const adminPageRoutes: RouteRecordRaw[] = [
   {
     name: 'VbenAbout',
     path: '/vben-admin/about',
-    component: adminPageMap['/views/_core/about/index.vue']!,
+    component: aboutPage,
     meta: {
       icon: 'lucide:copyright',
       order: 9999,

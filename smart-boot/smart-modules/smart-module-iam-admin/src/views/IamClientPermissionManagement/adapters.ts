@@ -178,7 +178,7 @@ export function createIamPermissionAdapters(
     },
     save: (id, selection) => {
       if (domain === 'role') {
-        requireTenant()
+        requireTenant();
       }
       return post(`${domain}/function/save`, { id, ...selection });
     },

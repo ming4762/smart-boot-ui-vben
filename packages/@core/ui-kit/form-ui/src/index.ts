@@ -1,8 +1,8 @@
 export { setupVbenForm } from './config';
 export { FormCodecError } from './form-codec';
-export { getFormFieldSchemas } from './form-render/schema';
-
 export type { FormCodecPhase } from './form-codec';
+
+export { getFormFieldSchemas } from './form-render/schema';
 
 export type {
   BaseFormComponentType,

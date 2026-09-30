@@ -65,7 +65,7 @@ vi.mock('../use-tabbar', () => ({
   }),
 }));
 
-describe('LayoutTabbar', () => {
+describe('layoutTabbar', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });

@@ -164,7 +164,6 @@ const [SmartTable, tableApi] = useSmartTable({
       wrapperClass: 'grid grid-cols-2',
       commonConfig: {
         // formItemClass: 'pb-2',
-
       },
       schema: getAddEditForm(),
     },
@@ -230,13 +229,21 @@ const [SmartTable, tableApi] = useSmartTable({
       {
         name: '导出 JSON',
         customRender: 'ant',
-        props: { preIcon: 'ant-design:export-outlined', onClick: handleExport, type: 'primary' },
+        props: {
+          preIcon: 'ant-design:export-outlined',
+          onClick: handleExport,
+          type: 'primary',
+        },
       },
       {
         name: '导入 JSON',
         auth: Permission.add,
         customRender: 'ant',
-        props: { preIcon: 'ant-design:import-outlined', onClick: handleImport, type: 'primary' },
+        props: {
+          preIcon: 'ant-design:import-outlined',
+          onClick: handleImport,
+          type: 'primary',
+        },
       },
     ],
   },

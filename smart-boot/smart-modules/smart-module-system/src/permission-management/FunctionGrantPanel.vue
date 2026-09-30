@@ -120,7 +120,8 @@ function resolveSelection() {
   const half = new Set<string>();
   const visit = (node: FunctionNode, inherited = false): number => {
     const selectedHere = inherited || selected.has(node.key);
-    const states = node.children?.map((child) => visit(child, selectedHere)) ?? [];
+    const states =
+      node.children?.map((child) => visit(child, selectedHere)) ?? [];
     if (
       selectedHere ||
       (states.length > 0 && states.every((state) => state === 2))

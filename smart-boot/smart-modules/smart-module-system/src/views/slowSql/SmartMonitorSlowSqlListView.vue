@@ -1,8 +1,11 @@
 <script lang="ts" setup>
-
 import type { SmartTableActionItem } from '@vben/common-ui';
 
-import { SmartVxeTableAction, useSmartTable, useVbenModal } from '@vben/common-ui';
+import {
+  SmartVxeTableAction,
+  useSmartTable,
+  useVbenModal,
+} from '@vben/common-ui';
 import { useSizeSetting } from '@vben/hooks';
 import { $t as t } from '@vben/locales';
 

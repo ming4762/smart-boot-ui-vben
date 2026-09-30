@@ -134,9 +134,7 @@ export function resetAllStores() {
  * @zh_CN 重置不依赖当前布局生命周期的 Store
  */
 export function resetStoresBeforeRouteLeave() {
-  resetStores(
-    (storeId) => !AFTER_ROUTE_LEAVE_RESET_STORE_IDS.has(storeId),
-  );
+  resetStores((storeId) => !AFTER_ROUTE_LEAVE_RESET_STORE_IDS.has(storeId));
 }
 
 /**

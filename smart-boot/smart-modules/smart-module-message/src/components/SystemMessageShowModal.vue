@@ -12,24 +12,39 @@ import { markAsReadApi } from '#/api';
 import { getMessagePriorityEnum } from '../SmartMessageConstants';
 import { getDetailByIdApi } from '../views/SystemMessage/SmartMessageSystemListView.api';
 
-const emit = defineEmits<{ confirm: [void] }>();
+/** 消息弹窗接收的消息标识，以及个人消息可选的已读状态。 */
+interface SystemMessageModalData {
+  id: number;
+  messageId: number;
+  readYn?: boolean;
+}
+
+const emit = defineEmits<{ confirm: [] }>();
 
 const messageDataRef = ref<any>({});
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<SystemMessageModalData>({
   title: t('common.button.look'),
   class: 'w-[800px] min-h-[500px]',
   onOpened: async () => {
-    const { messageId } = modalApi.getData();
+    const modalData = modalApi.getData();
+    if (!modalData) {
+      throw new Error('消息弹窗缺少消息数据');
+    }
     try {
       modalApi.setState({ loading: true });
-      messageDataRef.value = (await getDetailByIdApi(messageId)) || {};
+      messageDataRef.value =
+        (await getDetailByIdApi(modalData.messageId)) || {};
     } finally {
       modalApi.setState({ loading: false });
     }
   },
   onConfirm: async () => {
-    const { id, readYn } = modalApi.getData();
+    const modalData = modalApi.getData();
+    if (!modalData) {
+      throw new Error('消息弹窗缺少消息数据');
+    }
+    const { id, readYn } = modalData;
     if (readYn) {
       modalApi.close();
       return;

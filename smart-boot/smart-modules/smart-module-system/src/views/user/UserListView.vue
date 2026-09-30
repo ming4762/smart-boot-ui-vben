@@ -4,6 +4,8 @@ import type {
   SmartTableActionItem,
 } from '@vben/common-ui';
 
+import type { UserFields } from '#/api/UserApi';
+
 import { ref, unref } from 'vue';
 
 import { useAccess } from '@vben/access';
@@ -11,7 +13,7 @@ import {
   ResizableLayout,
   SmartVxeTableAction,
   useSmartTable,
-  useVbenModal
+  useVbenModal,
 } from '@vben/common-ui';
 import { $t as t } from '@vben/locales';
 import { useUserStore } from '@vben/stores';
@@ -26,17 +28,18 @@ import { SmartAuthButton, SysDeptTree } from '@smart/components';
 import { useClipboard } from '@vueuse/core';
 import { Tooltip } from 'antdv-next';
 
+import { createUserAccountApi, createUserApi } from '#/api/UserApi';
+
 import UserAccountUpdate from './components/UserAccountUpdateModal.vue';
 import UserSetRole from './components/UserSetRoleModal.vue';
 import UserUseYn from './components/UserUseYnModal.vue';
+import { showInitialPasswords } from './showInitialPasswords';
 import {
-  createAccountApi,
   deleteApi,
   getUserByIdWithDeptApi,
   listApi,
   resetPassword,
-  saveAndCreateAccountApi,
-  saveUpdateWithDeptApi,
+  saveUserApi,
   setUseYnApi,
   unlockUserAccountApi,
 } from './UserListView.api';
@@ -106,8 +109,11 @@ const handleCreateAccount = (tableApi: ExtendSmartTableApi) => {
     iconType: 'warning',
     title: t('system.views.user.validate.createAccountConfirm'),
     onOk: async () => {
-      await createAccountApi(userList);
+      const passwords = await createUserAccountApi({
+        userIdList: userList.map((item) => item.userId),
+      });
       successMessage(t('common.message.operationSucceeded'));
+      showInitialPasswords(passwords, copy);
       tableApi.query();
     },
   });
@@ -163,11 +169,14 @@ const handleSaveAndCreateAccount = async () => {
   try {
     addEditModalApi.setState({ confirmLoading: true });
     saveAndCreateAccountLoadingRef.value = true;
-    const formData = await addEditFormApi.getValues();
-    await saveAndCreateAccountApi(formData);
+    const formData = (await addEditFormApi.getValues()) as UserFields;
+    const result = await createUserApi({ ...formData, createAccount: true });
     successMessage(t('common.message.operationSucceeded'));
     tableApi.query();
     addEditModalApi.close();
+    if (result.initialPassword) {
+      showInitialPasswords({ [result.userId]: result.initialPassword }, copy);
+    }
   } finally {
     addEditModalApi.setState({ confirmLoading: false });
     saveAndCreateAccountLoadingRef.value = false;
@@ -239,7 +248,7 @@ const [SmartTable, tableApi] = useSmartTable({
         return listApi(parameter);
       },
       delete: deleteApi,
-      save: saveUpdateWithDeptApi,
+      save: saveUserApi,
       getById: getUserByIdWithDeptApi,
       useYn: setUseYnApi,
     },
@@ -478,7 +487,14 @@ const getAccountData = (status: null | string | undefined) => {
 
 <template>
   <div class="page-container h-full">
-    <ResizableLayout class="h-full" divider-size="5px" resize-mode="preview" resizable :first-size="280" size-unit="px">
+    <ResizableLayout
+      class="h-full"
+      divider-size="5px"
+      resize-mode="preview"
+      resizable
+      :first-size="280"
+      size-unit="px"
+    >
       <template #first>
         <div class="dept-container h-full bg-background">
           <SysDeptTree async show-search @select="handleDeptSelected" />

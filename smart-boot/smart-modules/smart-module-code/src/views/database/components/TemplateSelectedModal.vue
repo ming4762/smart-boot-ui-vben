@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TransferEmits } from 'antdv-next'
+import type { TransferEmits } from 'antdv-next';
 
 import type { ExtendedModalApi } from '@vben/common-ui';
 import type { HttpResponse } from '@vben/request';

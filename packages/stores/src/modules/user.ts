@@ -28,6 +28,9 @@ export const useUserStore = defineStore('core-user', {
     setUserRoles(roles: UserRole[]) {
       this.userRoles = roles;
     },
+    hasRole(roleCode: string) {
+      return this.userRoles.some((role) => role.roleCode === roleCode);
+    },
   },
   getters: {
     /**

@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import {ref, unref} from 'vue';
+import { ref, unref } from 'vue';
 
-import {useSmartTable, useVbenModal} from '@vben/common-ui';
-import {$ct as t} from '@vben/locales';
+import { useSmartTable, useVbenModal } from '@vben/common-ui';
+import { $ct as t } from '@vben/locales';
 
-import {successMessage, warnMessage} from '@smart/common/utils';
+import { successMessage, warnMessage } from '@smart/common/utils';
 
-import {listNoBindUserApi, setUserApi} from '../UserGroupListView.api';
-import {getUserGroupUserColumns} from '../UserGroupListView.config';
+import { listNoBindUserApi, setUserApi } from '../UserGroupListView.api';
+import { getUserGroupUserColumns } from '../UserGroupListView.config';
 
 const emit = defineEmits(['operationSuccess']);
 

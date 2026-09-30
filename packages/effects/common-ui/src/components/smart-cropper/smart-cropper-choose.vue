@@ -42,9 +42,10 @@ const [RenderSmartCropperModal, smartCropperModalApi] = useVbenModal({
 const getClass = computed(() => [b()]);
 const getWidth = computed(() => `${`${props.width}`.replace(/px/, '')}px`);
 const getStyle = computed((): CSSProperties => ({ width: unref(getWidth) }));
-const getImageWrapperStyle = computed(
-  (): CSSProperties => ({ width: unref(getWidth), height: unref(getWidth) }),
-);
+const getImageWrapperStyle = computed((): CSSProperties => ({
+  width: unref(getWidth),
+  height: unref(getWidth),
+}));
 
 const handleOpenModal = () => {
   smartCropperModalApi.open();

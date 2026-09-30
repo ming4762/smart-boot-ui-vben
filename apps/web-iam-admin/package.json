@@ -29,11 +29,11 @@
   },
   "dependencies": {
     "@smart-module/file": "workspace:*",
+    "@smart-module/iam-admin": "workspace:*",
     "@smart-module/message": "workspace:*",
     "@smart-module/system": "workspace:*",
-    "@smart-module/iam-admin": "workspace:*",
-    "@smart/common": "workspace:*",
     "@smart/app-shell": "workspace:*",
+    "@smart/common": "workspace:*",
     "@smart/components": "workspace:*",
     "@smart/wujie": "workspace:*",
     "@vben-core/code-editor-ui": "workspace:*",

@@ -76,10 +76,10 @@ const handleCheckboxChange = () => {
     v-model="sidebarAutoActivateChild"
     :disabled="
       !sidebarEnable ||
-      !['sidebar-mixed-nav', 'mixed-nav', 'header-mixed-nav'].includes(
-        currentLayout as string,
-      ) ||
-      disabled
+        !['sidebar-mixed-nav', 'mixed-nav', 'header-mixed-nav'].includes(
+          currentLayout as string,
+        ) ||
+        disabled
     "
     :tip="$t('preferences.sidebar.autoActivateChildTip')"
   >

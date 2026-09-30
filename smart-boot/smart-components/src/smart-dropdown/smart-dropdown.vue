@@ -16,7 +16,7 @@ interface DropMenu {
   disabled?: boolean;
   divider?: boolean;
   event: number | string;
-  onClick?: AnyNormalFunction<void[], void>;
+  onClick?: AnyNormalFunction<[], void>;
   preIcon?: string;
   text: string;
   to?: string;
@@ -37,9 +37,7 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits(['menuEvent']);
 
 function handleClickMenu(key: string) {
-  const item = props.dropMenuList.find(
-    (i) => `${i.event}` === key,
-  );
+  const item = props.dropMenuList.find((i) => `${i.event}` === key);
   if (item) {
     emit('menuEvent', item);
     item.onClick?.();
@@ -112,23 +110,12 @@ const menuProps = computed(() => {
     </span>
     <template #labelRender="menuItem">
       <Popconfirm
-        v-if="
-          popconfirm &&
-            menuItem &&
-            popConfirmMap.get(String(menuItem.key))
-        "
-        v-bind="
-          getPopConfirmAttrs(popConfirmMap.get(String(menuItem.key)))
-        "
+        v-if="popconfirm && menuItem && popConfirmMap.get(String(menuItem.key))"
+        v-bind="getPopConfirmAttrs(popConfirmMap.get(String(menuItem.key)))"
         :disabled="menuItem.disabled"
       >
-        <template
-          v-if="popConfirmMap.get(String(menuItem.key))?.icon"
-          #icon
-        >
-          <IconifyIcon
-            :icon="popConfirmMap.get(String(menuItem.key)).icon"
-          />
+        <template v-if="popConfirmMap.get(String(menuItem.key))?.icon" #icon>
+          <IconifyIcon :icon="popConfirmMap.get(String(menuItem.key)).icon" />
         </template>
         <span>
           <IconifyIcon

@@ -1,5 +1,3 @@
-/// <reference path="../../types/virtual-modules.d.ts" />
-
 import type {
   ComponentRecordType,
   GenerateMenuAndRoutesOptions,

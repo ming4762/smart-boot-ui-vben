@@ -9,7 +9,10 @@ import { $ct as t } from '@vben/locales';
 import { successMessage, warnMessage } from '@smart/common/utils';
 
 import { bindUserApi, listUnBindUserApi } from '../IamClientUserAcess.api';
-import { getBindModelFormSchema, getBindModelUserTableColumns } from '../IamClientUserAcess.config';
+import {
+  getBindModelFormSchema,
+  getBindModelUserTableColumns,
+} from '../IamClientUserAcess.config';
 
 const emit = defineEmits(['bindSuccess']);
 

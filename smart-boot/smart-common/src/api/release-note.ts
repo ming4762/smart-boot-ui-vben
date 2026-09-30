@@ -26,6 +26,10 @@ export const hasUnreadReleaseNotesApi = () =>
   });
 
 export const markReleaseNotesReadApi = (publishSequence: number) =>
-  requestClient.post(Api.markRead, { publishSequence }, {
-    service: ApiServiceEnum.SMART_SYSTEM,
-  });
+  requestClient.post(
+    Api.markRead,
+    { publishSequence },
+    {
+      service: ApiServiceEnum.SMART_SYSTEM,
+    },
+  );

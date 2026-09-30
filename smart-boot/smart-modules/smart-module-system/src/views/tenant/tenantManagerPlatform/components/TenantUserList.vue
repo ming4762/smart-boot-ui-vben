@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { SysTenantProps } from '../SysTenantManagerPlatformView.confg';
 
+import type { UserFields } from '#/api/UserApi';
+
 import { computed, ref, toRefs, unref } from 'vue';
 
 import { useSmartTable, useVbenModal } from '@vben/common-ui';
@@ -14,15 +16,20 @@ import {
   warnMessage,
 } from '@smart/common/utils';
 import { SmartAuthButton } from '@smart/components';
+import { useClipboard } from '@vueuse/core';
 
-import { deleteUserByIdApi } from '#/api/UserApi';
-import { createTenantUserAccountApi } from '#/views/tenant/tenantManager/SysTenantListView.api';
+import {
+  createUserAccountApi,
+  createUserApi,
+  deleteUserByIdApi,
+  updateUserApi,
+} from '#/api/UserApi';
+import { showInitialPasswords } from '#/views/user/showInitialPasswords';
 
 import {
   getUserByTenantIdWithDeptApi,
   listTenantUserApi,
   removeBindUserApi,
-  saveTenantUserApi,
 } from '../SysTenantManagerPlatformView.api';
 import {
   getAddEditUserFormSchemas,
@@ -44,6 +51,7 @@ const { tenantId: tenantIdRef, activated } = toRefs(props);
 useTabLazy(tenantIdRef, activated, () => tableApi.query());
 
 const { getIsPlatformTenant } = useUserStore();
+const { copy } = useClipboard({ legacy: true });
 
 const [RenderTenantBindUserModal, modalApi] = useVbenModal({
   connectedComponent: TenantBindUserModal,
@@ -112,15 +120,27 @@ const [SmartTable, tableApi] = useSmartTable({
         return deleteUserByIdApi(props.tenantId, userIdList);
       },
       save({ body: { insertRecords, updateRecords } }) {
+        if (!props.tenantId) {
+          throw new Error('租户ID不能为空');
+        }
         const dataList = [...insertRecords, ...updateRecords];
         if (dataList.length > 1) {
           throw new Error('不支持批量操作');
         }
-        return saveTenantUserApi({
-          ...dataList[0],
-          tenantId: props.tenantId,
-          createAccount: false,
-        });
+        if (insertRecords.length > 0) {
+          return createUserApi({
+            ...insertRecords[0],
+            createAccount: false,
+            tenantId: props.tenantId,
+          });
+        }
+        if (updateRecords.length > 0) {
+          return updateUserApi({
+            ...updateRecords[0],
+            tenantId: props.tenantId,
+          });
+        }
+        return Promise.resolve(false);
       },
       getById(params: any): Promise<any> {
         if (!props.tenantId) {
@@ -224,13 +244,14 @@ const handleCreateAccount = () => {
     content: t(i18nKey),
     iconType: 'warning',
     async onOk() {
-      await createTenantUserAccountApi({
+      const passwords = await createUserAccountApi({
         tenantId: props.tenantId,
         userIdList: createAccountList.map((item) => item.userId),
       });
       successMessage(
         t('system.views.tenant.manager.message.createAccountSuccess'),
       );
+      showInitialPasswords(passwords, copy);
       tableApi.query();
     },
   });
@@ -275,15 +296,21 @@ const handleSaveCreateAccount = async () => {
   try {
     addEditModalApi.setState({ confirmLoading: true });
     userSaveLoadingRef.value = true;
-    const formData = await addEditFormApi.getValues();
-    await saveTenantUserApi({
+    const formData = (await addEditFormApi.getValues()) as UserFields;
+    if (!props.tenantId) {
+      throw new Error('租户ID不能为空');
+    }
+    const result = await createUserApi({
       ...formData,
-      tenantId: props.tenantId,
       createAccount: true,
+      tenantId: props.tenantId,
     });
     successMessage(t('common.message.operationSucceeded'));
     tableApi.query();
     addEditModalApi.close();
+    if (result.initialPassword) {
+      showInitialPasswords({ [result.userId]: result.initialPassword }, copy);
+    }
   } finally {
     addEditModalApi.setState({ confirmLoading: false });
     userSaveLoadingRef.value = false;

@@ -62,9 +62,11 @@ const [SmartTable, tableApi] = useSmartTable({
 /** 数据加载后恢复默认套餐原有订阅租户的勾选状态。 */
 const restoreTenantSelection = () => {
   const grid = tableApi.getGrid();
-  const rows = grid.getData().filter((row: Record<string, any>) =>
-    subscribedTenantIds.value.has(String(row.id)),
-  );
+  const rows = grid
+    .getData()
+    .filter((row: Record<string, any>) =>
+      subscribedTenantIds.value.has(String(row.id)),
+    );
   grid.setCheckboxRow(rows, true);
 };
 
@@ -141,7 +143,7 @@ const [Modal, modalApi] = useVbenModal<ClientRow>({
     await tableApi.query();
   },
   onConfirm: () => {
-    handleConfirm(modalApi)
+    handleConfirm(modalApi);
   },
 });
 </script>

@@ -15,7 +15,6 @@ import {
 import { $t as t } from '@vben/locales';
 
 import { listNoBindPackageByTenantIdApi } from '../tenantManager/SysTenantListView.api';
-
 import { listDeptTreeByTenantApi } from './SysTenantManagerPlatformView.api';
 
 export interface SysTenantProps {

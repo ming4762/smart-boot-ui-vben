@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { PermissionId } from '../../../permission-management/types';
+
 import FunctionGrantPanel from '../../../permission-management/FunctionGrantPanel.vue';
 import { createLocalRoleGrant } from '../../../permission-management/local-adapters';
 
@@ -9,5 +10,9 @@ const adapter = createLocalRoleGrant();
 </script>
 
 <template>
-  <FunctionGrantPanel :adapter="adapter" :resource-id="roleId" :is-super-admin="isSuperAdmin" />
+  <FunctionGrantPanel
+    :adapter="adapter"
+    :resource-id="roleId"
+    :is-super-admin="isSuperAdmin"
+  />
 </template>

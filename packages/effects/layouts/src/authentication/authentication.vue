@@ -190,8 +190,8 @@ const computeImgStyle = computed(() => ({
 
 @media (min-width: 1024px) {
   .authentication-side-panel:has(.authentication-login--split) {
-    width: 60%;
     flex: none;
+    width: 60%;
   }
 
   .authentication-center-panel:has(.authentication-login--split) {

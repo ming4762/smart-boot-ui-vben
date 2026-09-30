@@ -24,7 +24,6 @@ const handleSsoLogin = () => {
   // 跳转到 SSO 地址
   window.location.href = props.ssoLoginUrl;
 };
-
 </script>
 
 <template>

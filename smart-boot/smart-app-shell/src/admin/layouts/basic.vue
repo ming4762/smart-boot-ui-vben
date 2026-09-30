@@ -32,9 +32,9 @@ import {
 } from '@smart/common/store';
 import { createConfirm } from '@smart/common/utils';
 
+import LoginForm from '../../auth/pages/login.vue';
 import FavoriteButton from '../components/menu-favorite/FavoriteButton.vue';
 import ReleaseNoteDrawer from '../components/ReleaseNoteDrawer.vue';
-import LoginForm from '../../auth/pages/login.vue';
 
 const notifications = ref<NotificationItem[]>([
   {

@@ -18,7 +18,7 @@ interface UserRole {
   /**
    * 角色名称
    */
-  roleName: string;
+  roleName?: string;
   /**
    * 是否超级管理员角色
    */

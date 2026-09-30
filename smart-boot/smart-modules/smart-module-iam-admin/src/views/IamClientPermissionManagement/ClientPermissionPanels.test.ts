@@ -2,6 +2,8 @@ import { createApp, h, nextTick, reactive } from 'vue';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import ClientPermissionPanels from './ClientPermissionPanels.vue';
+
 const { createIamPermissionAdapters } = vi.hoisted(() => ({
   createIamPermissionAdapters: vi.fn(() => ({
     functions: {},
@@ -27,8 +29,6 @@ vi.mock('antdv-next', () => ({
   Empty: { template: '<div />' },
 }));
 
-import ClientPermissionPanels from './ClientPermissionPanels.vue';
-
 function mountPanels(tab: string) {
   const props = reactive({
     activated: true,
@@ -37,14 +37,14 @@ function mountPanels(tab: string) {
     tenantId: 10,
   });
   const app = createApp({
-    setup: () => () => h(ClientPermissionPanels, props),
+    setup: () => () => h(ClientPermissionPanels, props as any),
   });
   const host = document.createElement('div');
   app.mount(host);
   return { app, props };
 }
 
-describe('ClientPermissionPanels', () => {
+describe('clientPermissionPanels', () => {
   beforeEach(() => {
     createIamPermissionAdapters.mockClear();
   });

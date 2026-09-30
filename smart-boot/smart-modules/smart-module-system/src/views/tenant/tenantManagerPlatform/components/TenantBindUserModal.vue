@@ -7,6 +7,9 @@ import { uniqueByField } from '@vben/utils';
 
 import { successMessage, warnMessage } from '@smart/common/utils';
 import { SmartAuthButton } from '@smart/components';
+import { useClipboard } from '@vueuse/core';
+
+import { showInitialPasswords } from '#/views/user/showInitialPasswords';
 
 import {
   bindTenantUserApi,
@@ -21,6 +24,7 @@ import {
 const emit = defineEmits(['afterBind']);
 
 const tenantIdRef = ref<null | number>(null);
+const { copy } = useClipboard({ legacy: true });
 
 const [SmartTable, tableApi] = useSmartTable({
   id: 'system-tenant-manager-add-user',
@@ -124,13 +128,16 @@ const handleBindUser = async (createAccount: boolean) => {
   try {
     bindLoadingRef.value = true;
     modalAPi.setState({ confirmLoading: true });
-    await bindTenantUserApi({
+    const passwords = await bindTenantUserApi({
       userIdList,
       createAccount,
       tenantId: unref(tenantIdRef),
     });
     successMessage(t('system.views.tenant.manager.message.bindUserSuccess'));
     modalAPi.close();
+    if (createAccount) {
+      showInitialPasswords(passwords, copy);
+    }
     emit('afterBind');
   } finally {
     modalAPi.setState({ confirmLoading: false });

@@ -32,11 +32,11 @@ const userStore = useUserStore();
 const router = useRouter();
 
 function roleButtonType(role: string) {
-  return userStore.userRoles.includes(role) ? 'primary' : 'default';
+  return userStore.hasRole(role) ? 'primary' : 'default';
 }
 
 async function changeAccount(role: string) {
-  if (userStore.userRoles.includes(role)) {
+  if (userStore.hasRole(role)) {
     return;
   }
 

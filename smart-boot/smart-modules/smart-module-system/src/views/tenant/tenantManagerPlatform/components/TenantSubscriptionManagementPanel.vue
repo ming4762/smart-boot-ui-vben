@@ -67,7 +67,10 @@ const [SmartTable, tableApi] = useSmartTable({
   pagerConfig: false,
   addEditConfig: {
     formConfig: {
-      schema: getSubscribeFormSchemas(computed(() => props.tenantId), props.adapter?.listPackages),
+      schema: getSubscribeFormSchemas(
+        computed(() => props.tenantId),
+        props.adapter?.listPackages,
+      ),
     },
   },
   proxyConfig: {
@@ -126,8 +129,7 @@ const [SmartTable, tableApi] = useSmartTable({
         return data;
       },
       useYn: adapter.setUseYn,
-      delete: ({ body: { removeRecords } }) =>
-        adapter.remove(removeRecords),
+      delete: ({ body: { removeRecords } }) => adapter.remove(removeRecords),
     },
   },
   toolbarConfig: {
@@ -168,4 +170,3 @@ const [SmartTable, tableApi] = useSmartTable({
 </template>
 
 <style scoped></style>
-

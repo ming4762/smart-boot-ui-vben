@@ -26,8 +26,7 @@ const UPPER_CASE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const LOWER_CASE = 'abcdefghijklmnopqrstuvwxyz';
 const DIGITS = '0123456789';
 const SPECIAL_CHARS = '%$#@&';
-const ALL_PASSWORD_CHARS =
-  UPPER_CASE + LOWER_CASE + DIGITS + SPECIAL_CHARS;
+const ALL_PASSWORD_CHARS = UPPER_CASE + LOWER_CASE + DIGITS + SPECIAL_CHARS;
 
 /** 提交给密码修改接口的表单数据。 */
 interface ChangePasswordData {

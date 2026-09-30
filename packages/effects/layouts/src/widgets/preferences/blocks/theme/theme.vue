@@ -88,8 +88,8 @@ function nameView(name: string) {
       v-model="themeSemiDarkSidebar"
       :disabled="
         modelValue === 'dark' ||
-        layout === 'header-nav' ||
-        layout === 'full-content'
+          layout === 'header-nav' ||
+          layout === 'full-content'
       "
       :tip="$t('preferences.theme.darkSidebarTip')"
       class="mt-6"
@@ -100,8 +100,8 @@ function nameView(name: string) {
       v-model="themeSemiDarkSidebarSub"
       :disabled="
         modelValue === 'dark' ||
-        (layout !== 'header-mixed-nav' && layout !== 'sidebar-mixed-nav') ||
-        !themeSemiDarkSidebar
+          (layout !== 'header-mixed-nav' && layout !== 'sidebar-mixed-nav') ||
+          !themeSemiDarkSidebar
       "
       :tip="$t('preferences.theme.darkSidebarSubTip')"
     >

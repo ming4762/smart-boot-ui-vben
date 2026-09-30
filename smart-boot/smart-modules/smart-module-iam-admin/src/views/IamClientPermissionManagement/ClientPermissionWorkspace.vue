@@ -68,6 +68,7 @@ const tenantId = defineModel<PermissionId | undefined>('tenantId');
   :deep(.ant-tabs-content) {
     height: 100%;
   }
+
   :deep(.ant-tabs-nav) {
     padding: 0 10px;
   }
