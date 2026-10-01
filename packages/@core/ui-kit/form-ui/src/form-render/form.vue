@@ -196,7 +196,8 @@ function getGroupWrapperClass(schema: NormalizedFormGroupSchema) {
           :rules="cSchema.rules"
         >
           <template #default="slotProps">
-            <slot v-bind="slotProps" :name="cSchema.fieldName"> </slot>
+            <slot v-bind="slotProps" :name="cSchema.slot || cSchema.fieldName">
+            </slot>
           </template>
         </FormField>
       </template>
