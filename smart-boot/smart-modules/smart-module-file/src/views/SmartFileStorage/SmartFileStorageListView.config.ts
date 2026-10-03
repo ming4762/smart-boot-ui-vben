@@ -1,6 +1,7 @@
 import type {
   SmartSearchFormSchema,
   SmartTableColumn,
+  VbenFormFieldSchema,
   VbenFormSchema,
 } from '@vben/common-ui';
 
@@ -9,6 +10,44 @@ import {
   getTableUseYnColumnClass,
 } from '@vben/common-ui';
 import { $t as t } from '@vben/locales';
+
+/**
+ * 凭证只展示配置状态，留空时由后端保留原值；切换类型后需填写新凭证。
+ *
+ * @param storageType 适用的存储器类型
+ * @param field 凭证字段名
+ * @param required 新配置是否必填
+ * @returns 不回填凭证明文或掩码的表单字段
+ */
+const getSecretFieldSchema = (
+  storageType: string,
+  field: string,
+  required = true,
+): VbenFormSchema => ({
+  fieldName: `storageConfig.${storageType}.${field}`,
+  component: 'InputPassword',
+  label: t(`smart.file.storage.title.${field}`),
+  dependencies: {
+    triggerFields: [
+      'storageType',
+      'configuredSecrets',
+      'configuredSecretStorageType',
+    ],
+    resolve({ values }) {
+      // 已配置状态只属于加载时的类型，不能让新类型误用旧凭证。
+      const configured =
+        values.configuredSecretStorageType === storageType &&
+        values.configuredSecrets?.[field] === true;
+      return {
+        show: values.storageType === storageType,
+        required: values.storageType === storageType && required && !configured,
+        componentProps: {
+          placeholder: configured ? '已配置，留空保持不变' : '请输入凭证',
+        },
+      };
+    },
+  },
+});
 
 /**
  * 表格列表
@@ -41,6 +80,12 @@ export const getTableColumns = (): SmartTableColumn[] => {
       slots: {
         default: 'table-storageType',
       },
+    },
+    {
+      field: 'versionNo',
+      title: '配置版本',
+      width: 120,
+      slots: { default: 'table-version' },
     },
     {
       field: 'seq',
@@ -131,34 +176,8 @@ const getAliyunOssFormSchemas = (): VbenFormSchema[] => {
         },
       },
     },
-    {
-      fieldName: 'storageConfig.ALIYUN_OSS.accessKey',
-      component: 'Input',
-      label: t('smart.file.storage.title.accessKey'),
-      dependencies: {
-        triggerFields: ['storageType'],
-        resolve({ values }) {
-          return {
-            show: values.storageType === 'ALIYUN_OSS',
-            required: values.storageType === 'ALIYUN_OSS',
-          };
-        },
-      },
-    },
-    {
-      fieldName: 'storageConfig.ALIYUN_OSS.secretKey',
-      component: 'Input',
-      label: t('smart.file.storage.title.secretKey'),
-      dependencies: {
-        triggerFields: ['storageType'],
-        resolve({ values }) {
-          return {
-            show: values.storageType === 'ALIYUN_OSS',
-            required: values.storageType === 'ALIYUN_OSS',
-          };
-        },
-      },
-    },
+    getSecretFieldSchema('ALIYUN_OSS', 'accessKey'),
+    getSecretFieldSchema('ALIYUN_OSS', 'secretKey'),
     {
       fieldName: 'storageConfig.ALIYUN_OSS.bucketName',
       component: 'Input',
@@ -178,34 +197,8 @@ const getAliyunOssFormSchemas = (): VbenFormSchema[] => {
 
 const getQiniuFormSchemas = (): VbenFormSchema[] => {
   return [
-    {
-      fieldName: 'storageConfig.QINIU.accessKey',
-      component: 'Input',
-      label: t('smart.file.storage.title.accessKey'),
-      dependencies: {
-        triggerFields: ['storageType'],
-        resolve({ values }) {
-          return {
-            show: values.storageType === 'QINIU',
-            required: values.storageType === 'QINIU',
-          };
-        },
-      },
-    },
-    {
-      fieldName: 'storageConfig.QINIU.secretKey',
-      component: 'InputPassword',
-      label: t('smart.file.storage.title.secretKey'),
-      dependencies: {
-        triggerFields: ['storageType'],
-        resolve({ values }) {
-          return {
-            show: values.storageType === 'QINIU',
-            required: values.storageType === 'QINIU',
-          };
-        },
-      },
-    },
+    getSecretFieldSchema('QINIU', 'accessKey'),
+    getSecretFieldSchema('QINIU', 'secretKey'),
     {
       fieldName: 'storageConfig.QINIU.bucketName',
       component: 'Input',
@@ -308,34 +301,8 @@ const getFtpFormSchemas = (): VbenFormSchema[] => {
         },
       },
     },
-    {
-      fieldName: 'storageConfig.FTP.username',
-      component: 'Input',
-      label: t('smart.file.storage.title.username'),
-      dependencies: {
-        triggerFields: ['storageType'],
-        resolve({ values }) {
-          return {
-            show: values.storageType === 'FTP',
-            required: values.storageType === 'FTP',
-          };
-        },
-      },
-    },
-    {
-      fieldName: 'storageConfig.FTP.password',
-      component: 'Input',
-      label: t('smart.file.storage.title.password'),
-      dependencies: {
-        triggerFields: ['storageType'],
-        resolve({ values }) {
-          return {
-            show: values.storageType === 'FTP',
-            required: values.storageType === 'FTP',
-          };
-        },
-      },
-    },
+    getSecretFieldSchema('FTP', 'username'),
+    getSecretFieldSchema('FTP', 'password'),
   ];
 };
 
@@ -343,7 +310,18 @@ const getFtpFormSchemas = (): VbenFormSchema[] => {
  * 添加修改表单
  */
 export const getFormSchemas = (): VbenFormSchema[] => {
-  return [
+  const schemas: VbenFormSchema[] = [
+    // 保留服务端的配置状态供凭证校验使用，不参与 storageConfig 提交。
+    ...[
+      'configuredSecrets',
+      'configuredSecretStorageType',
+      'revision',
+      'historyYn',
+    ].map((fieldName): VbenFormSchema => ({
+      fieldName,
+      component: 'Input',
+      hide: true,
+    })),
     {
       fieldName: 'id',
       label: t('smart.file.storage.title.id'),
@@ -444,34 +422,8 @@ export const getFormSchemas = (): VbenFormSchema[] => {
         },
       },
     },
-    {
-      fieldName: 'storageConfig.MINIO.accessKey',
-      component: 'Input',
-      label: t('smart.file.storage.title.accessKey'),
-      dependencies: {
-        triggerFields: ['storageType'],
-        resolve({ values }) {
-          return {
-            show: values.storageType === 'MINIO',
-            required: values.storageType === 'MINIO',
-          };
-        },
-      },
-    },
-    {
-      fieldName: 'storageConfig.MINIO.secretKey',
-      component: 'Input',
-      label: t('smart.file.storage.title.secretKey'),
-      dependencies: {
-        triggerFields: ['storageType'],
-        resolve({ values }) {
-          return {
-            show: values.storageType === 'MINIO',
-            required: values.storageType === 'MINIO',
-          };
-        },
-      },
-    },
+    getSecretFieldSchema('MINIO', 'accessKey'),
+    getSecretFieldSchema('MINIO', 'secretKey'),
     {
       fieldName: 'storageConfig.MINIO.bucketName',
       component: 'Input',
@@ -530,57 +482,91 @@ export const getFormSchemas = (): VbenFormSchema[] => {
         },
       },
     },
-    {
-      fieldName: 'storageConfig.SFTP.username',
+    getSecretFieldSchema('SFTP', 'username'),
+    getSecretFieldSchema('SFTP', 'password'),
+    getSecretFieldSchema('SFTP', 'privateKey', false),
+    // 两种 SFTP 均显式指定可信公钥文件，不提供自动接受远端公钥的开关。
+    ...['SFTP', 'SFTP_SSHJ'].map((storageType): VbenFormSchema => ({
+      fieldName: `storageConfig.${storageType}.knownHostsPath`,
       component: 'Input',
-      label: t('smart.file.storage.title.username'),
+      label: '可信主机文件路径',
+      componentProps: {
+        placeholder: '应用服务器上 known_hosts 文件的绝对路径',
+      },
       dependencies: {
         triggerFields: ['storageType'],
         resolve({ values }) {
           return {
-            show: values.storageType === 'SFTP',
-            required: values.storageType === 'SFTP',
+            show: values.storageType === storageType,
+            required: values.storageType === storageType,
           };
         },
       },
-    },
-    {
-      fieldName: 'storageConfig.SFTP.password',
-      component: 'Input',
-      label: t('smart.file.storage.title.password'),
-      dependencies: {
-        triggerFields: ['storageType'],
-        resolve({ values }) {
-          return {
-            show: values.storageType === 'SFTP',
-            required: values.storageType === 'SFTP',
-          };
-        },
-      },
-    },
-    {
-      fieldName: 'storageConfig.SFTP.privateKey',
-      component: 'Input',
-      label: t('smart.file.storage.title.privateKey'),
-      dependencies: {
-        triggerFields: ['storageType'],
-        resolve({ values }) {
-          return {
-            show: values.storageType === 'SFTP',
-          };
-        },
-      },
-    },
+    })),
     // --------------- 阿里云OSS
     ...getAliyunOssFormSchemas(),
     // --------------- 七牛云
     ...getQiniuFormSchemas(),
     ...getFtpFormSchemas(),
   ];
+  // 历史位置和管理状态固定，只开放凭证及不影响对象位置的访问参数。
+  const historyEditableFields = new Set([
+    'accessKey',
+    'connectTimeout',
+    'knownHostsPath',
+    'password',
+    'privateKey',
+    'privateKeyPath',
+    'secretKey',
+    'url',
+    'useHttps',
+    'username',
+  ]);
+  return schemas.map((schema): VbenFormSchema => {
+    if ('children' in schema) {
+      return schema;
+    }
+    const field = schema.fieldName.split('.').at(-1) ?? '';
+    // 登录用户及七牛账号可能改变对象命名空间，后端也会按位置变更拒绝历史修改。
+    const editable =
+      historyEditableFields.has(field) &&
+      field !== 'username' &&
+      schema.fieldName !== 'storageConfig.QINIU.accessKey';
+    if (editable || schema.hide) {
+      return schema;
+    }
+    const dependencies: NonNullable<VbenFormFieldSchema['dependencies']> = {
+      triggerFields: [
+        ...(schema.dependencies?.triggerFields ?? []),
+        'historyYn',
+      ],
+      async resolve(context) {
+        const original = await schema.dependencies?.resolve?.(context);
+        return {
+          ...original,
+          disabled: context.values.historyYn === true || original?.disabled,
+        };
+      },
+    };
+    return { ...schema, dependencies };
+  });
 };
 
 export const getSearchFormSchemas = (): SmartSearchFormSchema[] => {
   return [
+    {
+      fieldName: 'historyYn',
+      label: '配置状态',
+      component: 'RadioGroup',
+      searchSymbol: '=',
+      defaultValue: false,
+      componentProps: {
+        options: [
+          { label: '当前版本', value: false },
+          { label: '历史版本', value: true },
+        ],
+      },
+    },
     {
       fieldName: 'storageCode',
       label: t('smart.file.storage.title.storageCode'),

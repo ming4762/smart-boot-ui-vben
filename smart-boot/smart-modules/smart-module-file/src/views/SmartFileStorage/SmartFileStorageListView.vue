@@ -30,6 +30,15 @@ import {
 const { getTableSize } = useSizeSetting();
 
 const storageConfigPrefix = 'storageConfig';
+// 这些凭证字段的空值表示未修改，保存时应省略以保留原有配置。
+const secretFields = new Set([
+  'accessKey',
+  'password',
+  'privateKey',
+  'privateKeyPath',
+  'secretKey',
+  'username',
+]);
 const { pageDictRegister, pageDictMap } = useInjectPageDict();
 pageDictRegister('FILE_STORAGE_TYPE');
 
@@ -69,6 +78,11 @@ const [SmartTable, tableApi] = useSmartTable({
     formConfig: {
       schema: getFormSchemas(),
     },
+    // 修改可能生成新 ID，必须重查列表，不能只刷新编辑前的旧行。
+    afterSave: async () => {
+      await tableApi.query();
+      return true;
+    },
   },
   sortConfig: {
     remote: true,
@@ -87,27 +101,27 @@ const [SmartTable, tableApi] = useSmartTable({
         const params = {
           sortName: 'seq',
           ...ajaxParameter,
+          // 管理页可搜索历史版本；上传候选列表仍由后端默认过滤为当前版本。
+          parameter: { ...ajaxParameter?.parameter, INCLUDE_HISTORY: true },
         };
         return listApi(params);
       },
       save: ({ body: { insertRecords, updateRecords } }) => {
         const saveDatList = [...insertRecords, ...updateRecords];
         const formatDataList = saveDatList.map((item) => {
-          // const result: any = {};
-          // const storageConfig: Recordable = {};
-          // const configKeyPrefix = storageConfigPrefix + '.' + item.storageType + '.';
-          // Object.keys(item).forEach((key) => {
-          //   if (!key.startsWith(storageConfigPrefix)) {
-          //     result[key] = item[key];
-          //   } else if (key.startsWith(configKeyPrefix)) {
-          //     storageConfig[replace(key, configKeyPrefix, '')] = item[key];
-          //   }
-          // });
-          // result.storageConfig = JSON.stringify(storageConfig);
-          // return result;
+          // 空凭证不作为新值提交，避免把空输入或展示状态写回配置。
+          const storageConfig = Object.fromEntries(
+            Object.entries(item.storageConfig?.[item.storageType] ?? {}).filter(
+              ([field, value]) =>
+                !secretFields.has(field) ||
+                (value !== '' && value !== null && value !== undefined),
+            ),
+          );
+          const { configuredSecrets, configuredSecretStorageType, ...data } =
+            item;
           return {
-            ...item,
-            storageConfig: JSON.stringify(item.storageConfig[item.storageType]),
+            ...data,
+            storageConfig: JSON.stringify(storageConfig),
           };
         });
         return batchSaveUpdateApi(formatDataList);
@@ -125,6 +139,7 @@ const [SmartTable, tableApi] = useSmartTable({
           };
           return {
             ...result,
+            configuredSecretStorageType: storageType,
             ...formatData,
           };
         }
@@ -159,6 +174,10 @@ const [SmartTable, tableApi] = useSmartTable({
               warnMessage(t('smart.file.storage.message.selectedEncrypt'));
               return;
             }
+            if (selectRows.some((item) => item.historyYn === true)) {
+              warnMessage('历史版本不能改变文件加密方式，请选择当前版本');
+              return;
+            }
             createConfirm({
               content: t('smart.file.storage.message.confirmEncrypt'),
               onOk: async () => {
@@ -177,7 +196,7 @@ const [SmartTable, tableApi] = useSmartTable({
 const getActions = (row: Recordable<any>): SmartTableActionItem[] => {
   return [
     {
-      label: t('common.button.edit'),
+      label: row.historyYn === true ? '维护历史凭证' : t('common.button.edit'),
       auth: 'smart:fileStorage:update',
       onClick: () => tableApi.editByRowModal(row),
     },
@@ -195,7 +214,10 @@ const getDropDownActions = (row: Recordable<any>): SmartTableActionItem[] => {
     {
       label: t('smart.file.storage.button.setDefault'),
       preIcon: 'ant-design:check-outlined',
-      disabled: row.defaultStorage === true,
+      disabled:
+        row.defaultStorage === true ||
+        row.historyYn === true ||
+        row.useYn !== true,
       auth: 'smart:fileStorage:setDefault',
       onClick: () => {
         createConfirm({
@@ -219,6 +241,9 @@ const getDropDownActions = (row: Recordable<any>): SmartTableActionItem[] => {
           :actions="getActions(row)"
           :drop-down-actions="getDropDownActions(row)"
         />
+      </template>
+      <template #table-version="{ row }">
+        <span>{{ row.historyYn ? '历史' : '当前' }} · v{{ row.versionNo }}</span>
       </template>
       <template #table-storageType="{ row }">
         <span>{{
