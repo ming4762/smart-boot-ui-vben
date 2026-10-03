@@ -5,60 +5,75 @@ import type { Slots } from 'vue';
 
 import type { SmartAuthType } from '@vben-core/typings';
 
-import type { SmartTableRenderListeners } from '../types';
+import type { ExtendSmartTableApi, SmartTableRenderListeners } from './types';
 import type {
   SmartTableAction,
   SmartTableInnerActionType,
-} from '../types/SmartTableActionType';
-import type { SmartTableRenderProps } from '../types/SmartTableCommonType';
+} from './types/SmartTableActionType';
+import type { SmartTableRenderProps } from './types/SmartTableCommonType';
 import type {
   SmartTableContext,
   SmartTableContextHandler,
   SmartTableInnerContext,
-} from '../types/SmartTableInnerType';
+} from './types/SmartTableInnerType';
 
 import {
   computed,
+  onBeforeUnmount,
   onMounted,
   ref,
+  toRaw,
   unref,
   useAttrs,
   useSlots,
   useTemplateRef,
 } from 'vue';
 
-import { buildUUID, cn, isFunction, omit } from '@vben-core/shared/utils';
+import { useForwardPriorityValues } from '@vben-core/composables';
+import {
+  buildUUID,
+  cn,
+  isFunction,
+  mergeWithArrayOverride,
+  omit,
+} from '@vben-core/shared/utils';
 
 import { VxeGrid, VxeUI } from 'vxe-table';
 
-import { useSmartTableAjax } from '../hooks/useSmartTableAjax';
-import { useSmartTableCheckbox } from '../hooks/useSmartTableCheckbox';
-import { useSmartTableColumn } from '../hooks/useSmartTableColumn';
-import { createSmartTableContext } from '../hooks/useSmartTableContext';
-import { useSmartTableDynamicClassStyle } from '../hooks/useSmartTableDynamicClassStyle';
-import { useSmartTableLoading } from '../hooks/useSmartTableLoading';
-import { useSmartTableModalAddEditEdit } from '../hooks/useSmartTableModalAddEdit';
-import { useSmartTablePagerConfig } from '../hooks/useSmartTablePager';
-import { useSmartTableRow } from '../hooks/useSmartTableRow';
-import { useSmartTableSearchForm } from '../hooks/useSmartTableSearchForm';
-import { useSmartTableToolbar } from '../hooks/useSmartTableToolbar';
-import { DEFAULT_SETUP_HANDLER } from '../init';
+import { useSmartTableAjax } from './hooks/useSmartTableAjax';
+import { useSmartTableCheckbox } from './hooks/useSmartTableCheckbox';
+import { useSmartTableColumn } from './hooks/useSmartTableColumn';
+import { createSmartTableContext } from './hooks/useSmartTableContext';
+import { useSmartTableDynamicClassStyle } from './hooks/useSmartTableDynamicClassStyle';
+import { useSmartTableLoading } from './hooks/useSmartTableLoading';
+import { useSmartTableModalAddEditEdit } from './hooks/useSmartTableModalAddEdit';
+import { useSmartTablePagerConfig } from './hooks/useSmartTablePager';
+import { useSmartTableRow } from './hooks/useSmartTableRow';
+import { useSmartTableSearchForm } from './hooks/useSmartTableSearchForm';
+import { useSmartTableToolbar } from './hooks/useSmartTableToolbar';
+import { DEFAULT_SETUP_HANDLER } from './init';
+import { hasPermission } from './utils';
 
-interface Props extends SmartTableRenderProps {}
+/** 表格渲染与配置入口；不传 api 时支持直接通过 props 使用。 */
+interface Props extends SmartTableRenderProps {
+  api?: ExtendSmartTableApi;
+}
 
 defineOptions({
   name: 'SmartTable',
 });
 
 const props = withDefaults(defineProps<Props>(), {
-  column: [],
-  id: buildUUID(),
+  api: undefined,
+  id: () => buildUUID(),
   size: () => 'small',
   useSearchForm: () => true,
 });
 const emit = defineEmits<SmartTableRenderListeners>();
 const slots = useSlots();
 const attrs = useAttrs();
+const state = props.api?.useStore();
+const forward = useForwardPriorityValues(props, state);
 
 const smartTableContext: SmartTableContext = {} as never;
 const getSmartTableContext: SmartTableContextHandler = (): SmartTableContext =>
@@ -78,12 +93,28 @@ const vxeTableInstance = useTemplateRef<VxeGridInstance>('gridRef');
 const getVxeTableInstance = () => unref(vxeTableInstance);
 
 const innerPropsRef = ref<Partial<SmartTableRenderProps>>();
-const computedTableProps = computed(() => {
-  return {
-    ...props,
+/** 外部传入值优先于 Store，组件默认值兜底，内部交互配置保持最高优先级。 */
+const computedTableProps = computed<SmartTableRenderProps>(() => {
+  const resolvedProps = mergeWithArrayOverride(
+    {},
+    omit(toRaw(unref(forward)), ['api']),
+    // 仅补齐显式默认值，避免未传入的 Boolean props 被 Vue 转为 false 后覆盖 VXE 默认配置。
+    { id: props.id, size: props.size, useSearchForm: props.useSearchForm },
+  );
+  const tableProps = {
+    ...resolvedProps,
     ...unref(innerPropsRef),
   };
+  // 默认权限处理器在最终合并后补齐，避免遮蔽 options 中的权限配置。
+  if (props.api) {
+    tableProps.authConfig = {
+      authHandler: hasPermission,
+      ...tableProps.authConfig,
+    };
+  }
+  return tableProps;
 });
+/** 更新尺寸等组件内部交互产生的配置。 */
 const setSmartTableProps = (setProps: Partial<SmartTableRenderProps>) => {
   innerPropsRef.value = { ...unref(innerPropsRef), ...setProps };
 };
@@ -243,7 +274,11 @@ const defaultAuthHandler = (code?: SmartAuthType) => {
 
 const tableInnerAction: SmartTableInnerActionType = {
   getSearchFormParameter,
-  hasPermission: props.authConfig?.authHandler ?? defaultAuthHandler,
+  // 每次读取最终权限配置，使 Store 和外部 props 的权限更新保持一致。
+  hasPermission: (code) =>
+    (unref(computedTableProps).authConfig?.authHandler ?? defaultAuthHandler)(
+      code,
+    ),
   setSmartTableProps,
 };
 
@@ -257,7 +292,10 @@ const tableInnerContext: SmartTableInnerContext = {
  * 动态调整表格容器高度，让表格再次计算高度
  */
 const computedStyle = computed(() => {
-  if (unref(computedSearchFormVisible) || !props.useSearchForm) {
+  if (
+    unref(computedSearchFormVisible) ||
+    !unref(computedTableProps).useSearchForm
+  ) {
     return {};
   }
   return {
@@ -268,7 +306,7 @@ const computedStyle = computed(() => {
 Object.assign(smartTableContext, {
   ...tableAction,
   getBindValues: computedTableProps,
-  id: props.id as string,
+  id: unref(computedTableProps).id as string,
   t,
   tableInnerAction,
   tableInnerContext,
@@ -278,8 +316,14 @@ Object.assign(smartTableContext, {
 createSmartTableContext(smartTableContext);
 
 onMounted(() => {
+  // 先连接 API，再通知外部，确保初始化回调可以立即调用实例操作。
+  props.api?.mount(tableAction);
   emit('register', tableAction);
   emit('initialized');
+});
+
+onBeforeUnmount(() => {
+  props.api?.unmounted();
 });
 
 defineExpose({
@@ -290,7 +334,7 @@ defineExpose({
 <template>
   <div
     :style="computedStyle"
-    :class="cn('smart-table bg-background h-full', props.class)"
+    :class="cn('smart-table bg-background h-full', computedTableProps.class)"
   >
     <VxeGrid
       ref="gridRef"

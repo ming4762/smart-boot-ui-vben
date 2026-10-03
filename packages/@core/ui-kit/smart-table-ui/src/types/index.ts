@@ -46,14 +46,9 @@ interface SmartTableProps extends SmartTableRenderProps {
 }
 
 /**
- * Smart Table API
+ * SmartTable API 类型别名，所有方法由 SmartTableApi 固定提供。
  */
-type ExtendSmartTableApi = SmartTableAction &
-  SmartTableApi & {
-    useStore: <T = NoInfer<SmartTableProps>>(
-      selector?: (state: NoInfer<SmartTableProps>) => T,
-    ) => Readonly<Ref<T>>;
-  };
+type ExtendSmartTableApi = SmartTableApi;
 
 /**
  * 初始化表格接口
