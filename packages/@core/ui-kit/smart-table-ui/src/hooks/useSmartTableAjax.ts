@@ -2,6 +2,7 @@ import type { VxeGridPropTypes } from 'vxe-table';
 
 import type { ComputedRef } from 'vue';
 
+import type { SmartTableEmit } from '../types';
 import type {
   SmartTableAjaxQueryParams,
   SmartTableFetchParams,
@@ -24,7 +25,7 @@ import {
 const useSmartTableAjax = (
   tableProps: ComputedRef<SmartTableRenderProps>,
   getSmartTableContext: SmartTableContextHandler,
-  emit: (name: string, ...args: any[]) => void,
+  emit: SmartTableEmit,
   t: (args: string) => string,
 ) => {
   let initQuery = false;
@@ -137,23 +138,73 @@ const useSmartTableAjax = (
   });
 
   /**
-   * 查询函数
-   * @param params
+   * 等待代理查询结束，并将 VXE 返回的失败状态转换为异常。
+   * @param params 额外查询参数
+   * @returns 查询完成后结束
+   * @throws 代理查询抛出异常或返回失败状态时拒绝 Promise
    */
   const query = async (params?: SmartTableFetchParams) => {
     const { getGrid, setLoading } = getSmartTableContext();
     try {
       setLoading(true);
       const code = initQuery ? 'query' : 'initial';
-      await getGrid().commitProxy(code, params);
+      const result = await getGrid().commitProxy(code, params);
+      // VXE 会捕获请求异常并返回失败状态，必须显式检查，避免刷新失败仍报告操作成功。
+      if (result?.status === false) {
+        throw new Error('SmartTable 查询失败');
+      }
     } finally {
       setLoading(false);
     }
   };
 
   /**
+   * 确认后执行一次操作，将弹窗关闭和异步操作结果统一返回给调用方。
+   * @param options 确认弹窗的展示配置
+   * @param operation 请求及后续刷新流程
+   * @returns 未确认就取消或关闭时返回 false，操作全部完成时返回 true
+   * @throws 创建弹窗、请求或后续处理失败时拒绝 Promise
+   */
+  const confirmOperation = (
+    options: Record<string, any>,
+    operation: () => Promise<void>,
+  ): Promise<boolean> => {
+    return new Promise<boolean>((resolve, reject) => {
+      let handled = false;
+      /** 未确认时结束操作；确认后保留请求及刷新流程的最终结果。 */
+      const cancel = () => {
+        if (!handled) {
+          handled = true;
+          resolve(false);
+        }
+      };
+      confirmModal({
+        ...options,
+        afterClose: cancel,
+        onCancel: cancel,
+        onOk: async () => {
+          // 确认后关闭弹窗不能取消已发出的请求，重复确认也不能重复执行操作。
+          if (handled) {
+            return;
+          }
+          handled = true;
+          try {
+            await operation();
+            resolve(true);
+          } catch (error) {
+            // 错误通过 API Promise 传播；结束弹窗回调以关闭弹窗，避免重试已结束的调用。
+            reject(error);
+          }
+        },
+      });
+    });
+  };
+
+  /**
    * 执行删除操作
    * @param rows 需要删除的行
+   * @returns 取消或无数据时返回 false，请求及后续处理完成时返回 true
+   * @throws 删除配置缺失、请求或后续处理失败时拒绝 Promise
    */
   const doDelete = async (rows: any[]): Promise<boolean> => {
     const proxyConfig = unref(tableProps).proxyConfig;
@@ -165,31 +216,29 @@ const useSmartTableAjax = (
       return false;
     }
     const { getGrid } = getSmartTableContext();
-    return new Promise((resolve) => {
-      confirmModal({
+    return confirmOperation(
+      {
         content: t('smartTable.message.deleteConfirm'),
         icon: h(confirmIcon, { class: ['anticon'] }),
-        onCancel: () => {
-          resolve(false);
-        },
-        onOk: async () => {
-          const result = await deleteMethod({
-            $table: getGrid() as any,
-            $grid: getGrid(),
-            $gantt: null,
-            body: {
-              removeRecords: rows,
-            },
-          });
-          successMessage(t('smartTable.message.deleteSuccess'));
-          emit('proxyDelete', { status: true });
-          const afterDelete = proxyConfig?.afterDelete || query;
-          afterDelete && afterDelete(result);
-          resolve(true);
-        },
         title: t('smartTable.message.confirm'),
-      });
-    });
+      },
+      async () => {
+        const result = await deleteMethod({
+          $table: getGrid() as any,
+          $grid: getGrid(),
+          $gantt: null,
+          body: {
+            removeRecords: rows,
+          },
+        });
+        successMessage(t('smartTable.message.deleteSuccess'));
+        emit('proxyDelete', { status: true });
+        // 删除响应属于回调数据，不能作为 query 的额外查询参数传入。
+        await (proxyConfig?.afterDelete
+          ? proxyConfig.afterDelete(result)
+          : query());
+      },
+    );
   };
 
   /**
@@ -220,6 +269,14 @@ const useSmartTableAjax = (
     return doDelete([row]);
   };
 
+  /**
+   * 确认后更新启用状态，并等待自定义回调或默认刷新。
+   * @param rows 待更新的行
+   * @param useYn 是否启用
+   * @param params 额外操作参数
+   * @returns 取消或无数据时返回 false，全部完成时返回 true
+   * @throws 配置缺失、请求或后续处理失败时拒绝 Promise
+   */
   const doSetUseYn = async (
     rows: any[],
     useYn: boolean,
@@ -233,24 +290,21 @@ const useSmartTableAjax = (
     if (rows.length === 0) {
       return false;
     }
-    return new Promise<boolean>((resolve) => {
-      confirmModal({
+    return confirmOperation(
+      {
         content: useYn
           ? t('smartTable.message.useYnTrueConfirm')
           : t('smartTable.message.useYnFalseConfirm'),
         iconType: 'warning',
-        onCancel: () => {
-          resolve(false);
-        },
-        onOk: async () => {
-          const result = await useYnMethod(rows, useYn, params);
-          successMessage(t('smartTable.message.OperationSucceeded'));
-          const afterHandler = proxyConfig?.afterUserYn || query;
-          afterHandler && afterHandler(result);
-          resolve(true);
-        },
-      });
-    });
+      },
+      async () => {
+        const result = await useYnMethod(rows, useYn, params);
+        successMessage(t('smartTable.message.OperationSucceeded'));
+        await (proxyConfig?.afterUserYn
+          ? proxyConfig.afterUserYn(result)
+          : query());
+      },
+    );
   };
 
   const setUseYnByCheckbox = async (
@@ -266,13 +320,21 @@ const useSmartTableAjax = (
     return doSetUseYn(selectRows, useYn, params);
   };
 
+  /**
+   * 更新单行或多行的启用状态，两种调用均透传额外参数。
+   * @param row 待更新的单行或行数组
+   * @param useYn 是否启用
+   * @param params 额外操作参数
+   * @returns 取消或无数据时返回 false，操作及后续处理完成时返回 true
+   * @throws 配置缺失、请求或后续处理失败时拒绝 Promise
+   */
   const setUseYnByRow = (
     row: any | any[],
     useYn: boolean,
     params?: Record<string, any>,
   ) => {
     if (Array.isArray(row)) {
-      return doSetUseYn(row, useYn);
+      return doSetUseYn(row, useYn, params);
     }
     return doSetUseYn([row], useYn, params);
   };

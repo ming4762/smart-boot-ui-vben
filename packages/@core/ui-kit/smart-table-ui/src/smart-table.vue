@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends Record<string, any> = any">
 import type { VxeGridInstance, VxeGridProps } from 'vxe-table';
 
 import type { Slots } from 'vue';
@@ -21,7 +21,7 @@ import {
   computed,
   onBeforeUnmount,
   onMounted,
-  ref,
+  shallowRef,
   toRaw,
   unref,
   useAttrs,
@@ -54,9 +54,9 @@ import { useSmartTableToolbar } from './hooks/useSmartTableToolbar';
 import { DEFAULT_SETUP_HANDLER } from './init';
 import { hasPermission } from './utils';
 
-/** 表格渲染与配置入口；不传 api 时支持直接通过 props 使用。 */
-interface Props extends SmartTableRenderProps {
-  api?: ExtendSmartTableApi;
+/** 表格渲染与配置入口；行类型 T 贯穿 props、事件、实例操作，不传 api 时支持直接使用。 */
+interface Props extends SmartTableRenderProps<T> {
+  api?: ExtendSmartTableApi<T>;
 }
 
 defineOptions({
@@ -69,7 +69,7 @@ const props = withDefaults(defineProps<Props>(), {
   size: () => 'small',
   useSearchForm: () => true,
 });
-const emit = defineEmits<SmartTableRenderListeners>();
+const emit = defineEmits<SmartTableRenderListeners<T>>();
 const slots = useSlots();
 const attrs = useAttrs();
 const state = props.api?.useStore();
@@ -79,8 +79,6 @@ const smartTableContext: SmartTableContext = {} as never;
 const getSmartTableContext: SmartTableContextHandler = (): SmartTableContext =>
   smartTableContext;
 
-const emitHandler = (code: string, ...args: any[]) => emit(code as never, args);
-
 const t = VxeUI.getI18n;
 
 // table 外层 ref
@@ -89,12 +87,13 @@ const wrapRef = useTemplateRef<HTMLElement>('wrapRef');
 /**
  * vxe-grid对象实例
  */
-const vxeTableInstance = useTemplateRef<VxeGridInstance>('gridRef');
+const vxeTableInstance = useTemplateRef<VxeGridInstance<T>>('gridRef');
 const getVxeTableInstance = () => unref(vxeTableInstance);
 
-const innerPropsRef = ref<Partial<SmartTableRenderProps>>();
+// 内部配置通过合并后整体替换，保留泛型配置类型，避免深层 UnwrapRef 改写行类型。
+const innerPropsRef = shallowRef<Partial<SmartTableRenderProps<T>>>();
 /** 外部传入值优先于 Store，组件默认值兜底，内部交互配置保持最高优先级。 */
-const computedTableProps = computed<SmartTableRenderProps>(() => {
+const computedTableProps = computed<SmartTableRenderProps<T>>(() => {
   const resolvedProps = mergeWithArrayOverride(
     {},
     omit(toRaw(unref(forward)), ['api']),
@@ -115,7 +114,7 @@ const computedTableProps = computed<SmartTableRenderProps>(() => {
   return tableProps;
 });
 /** 更新尺寸等组件内部交互产生的配置。 */
-const setSmartTableProps = (setProps: Partial<SmartTableRenderProps>) => {
+const setSmartTableProps = (setProps: Partial<SmartTableRenderProps<T>>) => {
   innerPropsRef.value = { ...unref(innerPropsRef), ...setProps };
 };
 
@@ -149,7 +148,10 @@ const { computedTableClassStyle } =
 const { getLoading, setLoading } = useSmartTableLoading(computedTableProps);
 
 // 列调整
-const { computedTableColumns } = useSmartTableColumn(computedTableProps, t);
+const { computedEditRules, computedTableColumns } = useSmartTableColumn(
+  computedTableProps,
+  t,
+);
 const { updateRowByIdProxy } = useSmartTableRow(
   computedTableProps,
   getSmartTableContext,
@@ -160,7 +162,7 @@ const { computedPagerConfig, setPagerConfig } =
 // 复选框
 const { computeCheckboxTableProps } = useSmartTableCheckbox(
   computedTableProps,
-  emitHandler,
+  emit,
   getVxeTableInstance,
 );
 // 搜索表单
@@ -177,7 +179,7 @@ const {
 } = useSmartTableSearchForm(
   computedTableProps,
   getSmartTableContext,
-  emitHandler,
+  emit,
   t,
   computedSlots,
 );
@@ -192,7 +194,7 @@ const {
   query,
   setUseYnByCheckbox,
   setUseYnByRow,
-} = useSmartTableAjax(computedTableProps, getSmartTableContext, emitHandler, t);
+} = useSmartTableAjax(computedTableProps, getSmartTableContext, emit, t);
 
 const {
   AddEditModal,
@@ -205,7 +207,7 @@ const {
 } = useSmartTableModalAddEditEdit(
   computedTableProps,
   getSmartTableContext,
-  emitHandler,
+  emit,
   t,
   computedSlots,
 );
@@ -214,16 +216,17 @@ const { computedToolbarConfig, getToolbarEvents } = useSmartTableToolbar(
   computedTableProps,
   computedSlots,
   getSmartTableContext,
-  emitHandler,
+  emit,
 );
 
 /**
  * 表格计算属性
  */
-const getSmartTableBindValues = computed<VxeGridProps>(() => {
+const getSmartTableBindValues = computed<VxeGridProps<T>>(() => {
   return {
     ...omit(attrs, ['class', 'style']),
     ...omit(unref(computedTableProps), ['columns', 'class']),
+    editRules: unref(computedEditRules),
     pagerConfig: unref(computedPagerConfig),
     ...unref(computeCheckboxTableProps),
     loading: unref(getLoading),
@@ -231,7 +234,7 @@ const getSmartTableBindValues = computed<VxeGridProps>(() => {
     toolbarConfig: unref(computedToolbarConfig),
     ...unref(computedTableClassStyle),
     ...unref(getToolbarEvents),
-  } as VxeGridProps;
+  } as VxeGridProps<T>;
 });
 
 const computedTableSlots = computed(() => {
@@ -240,7 +243,7 @@ const computedTableSlots = computed(() => {
   };
 });
 
-const tableAction: SmartTableAction = {
+const tableAction: SmartTableAction<T> = {
   deleteByCheckbox: () => deleteByCheckbox(),
   deleteByRow: (row) => deleteByRow(row),
   editByCheckbox: () => editByCheckbox(),

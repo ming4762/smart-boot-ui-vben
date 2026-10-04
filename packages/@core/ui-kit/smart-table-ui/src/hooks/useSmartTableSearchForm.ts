@@ -4,6 +4,7 @@ import type { VbenFormProps } from '@vben-core/form-ui';
 import type { Recordable } from '@vben-core/typings';
 
 import type { VbenButtonProps } from '../../../shadcn-ui';
+import type { SmartTableEmit } from '../types';
 import type {
   SmartSearchFormParameter,
   SmartSearchFormProps,
@@ -36,7 +37,7 @@ const AntRedoOutlined = createIconifyIcon('ant-design:redo-outlined');
 const useSmartTableSearchForm = (
   tableProps: ComputedRef<SmartTableRenderProps>,
   getSmartTableContext: SmartTableContextHandler,
-  emit: (name: string, ...args: any[]) => void,
+  emit: SmartTableEmit,
   t: (args: string) => string,
   slots: Ref<Slots>,
 ) => {

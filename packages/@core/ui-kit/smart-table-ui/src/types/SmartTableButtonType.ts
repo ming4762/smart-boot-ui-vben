@@ -12,6 +12,7 @@ type SmartTableButtonStatus =
   | 'success'
   | 'warning';
 type SmartTableButtonCode =
+  // VXE 支持业务自定义编码，保留内置编码提示而不限制扩展。
   | 'delete'
   | 'export'
   | 'import'
@@ -28,7 +29,8 @@ type SmartTableButtonCode =
   | 'reset_custom'
   | 'save'
   | 'useYnFalse'
-  | 'useYnTrue';
+  | 'useYnTrue'
+  | (string & {});
 
 type SmartTableButtonCustomRender = 'ant' | 'element';
 type SmartTableToolCode = 'show_search';
@@ -67,7 +69,8 @@ interface SmartTableButton extends SmartTableBasicButtonDropdowns {
   // 是否是ant-design按钮，false：使用vxe-table原有的按钮，true使用VxeTableToolButtonRenderer进行渲染
   customRender?: SmartTableButtonCustomRender;
   'destroy-on-close'?: boolean;
-  dropdowns?: SmartTableBasicButtonDropdowns[];
+  /** 下拉项支持与顶层按钮相同的配置转换和权限约束。 */
+  dropdowns?: SmartTableButton[];
   placement?: string;
   props?:
     | ComputedRef<Record<string, any>>
@@ -88,4 +91,9 @@ interface SmartTableToolbarTool extends VxeToolbarPropTypes.ToolConfig {
   slot?: ((tool: SmartTableToolbarTool) => [VNode] | string | VNode) | string;
 }
 
-export type { SmartTableButton, SmartTableToolbarTool };
+export type {
+  SmartTableButton,
+  SmartTableButtonCode,
+  SmartTableButtonRender,
+  SmartTableToolbarTool,
+};

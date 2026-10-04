@@ -2,6 +2,7 @@ import type { ComputedRef, Ref, Slot, Slots } from 'vue';
 
 import type { ExtendedFormApi, VbenFormProps } from '@vben-core/form-ui';
 
+import type { SmartTableEmit } from '../types';
 import type {
   SmartAddEditModalCallbackData,
   SmartTableAddEditModalProps,
@@ -9,10 +10,10 @@ import type {
 import type { SmartTableRenderProps } from '../types/SmartTableCommonType';
 import type { SmartTableContextHandler } from '../types/SmartTableInnerType';
 
-import { computed, h, nextTick, unref } from 'vue';
+import { computed, h, unref } from 'vue';
 
 import { useVbenModal } from '@vben-core/popup-ui';
-import { isPromise, isString } from '@vben-core/shared/utils';
+import { isString } from '@vben-core/shared/utils';
 
 import SmartTableAddEditModal from '../components/SmartTableAddEditModal.vue';
 import { ADD_EDIT_MODAL_DEFAULT_PROPS } from '../const/default-props';
@@ -32,14 +33,26 @@ const getDefaultFormConfig = (): Partial<VbenFormProps> => {
   };
 };
 
+/**
+ * 创建新增、编辑弹窗及操作，协调打开校验、表单初始化和保存后刷新。
+ * @param tableProps 最终表格配置
+ * @param getSmartTableContext 获取当前表格操作
+ * @param emit 表格事件处理器
+ * @param t 国际化函数
+ * @param slotsRef 表格插槽
+ * @returns 弹窗组件、配置状态及新增编辑操作
+ * @throws 返回的操作在配置缺失、加载、校验或刷新失败时拒绝 Promise
+ */
 export const useSmartTableModalAddEditEdit = (
   tableProps: ComputedRef<SmartTableRenderProps>,
   getSmartTableContext: SmartTableContextHandler,
-  emit: (name: string, ...args: any[]) => void,
+  emit: SmartTableEmit,
   t: (code: string, ...args: string[]) => string,
   slotsRef: Ref<Slots>,
 ) => {
   let formApi: ExtendedFormApi | null = null;
+  // 后发的打开请求优先，避免异步打开前校验完成顺序改变最终打开的行。
+  let openRequestId = 0;
 
   /**
    * 是否有添加修改弹窗
@@ -88,16 +101,16 @@ export const useSmartTableModalAddEditEdit = (
       ...modalConfig,
       afterSave:
         afterSave ||
-        ((data) => {
+        (async (data) => {
           const { query, updateRowByIdProxy } = getSmartTableContext();
           const { isAdd, updateRecords } = data;
           if (isAdd) {
-            query();
+            await query();
             return true;
           }
           const keyField = unref(tableProps).rowConfig?.keyField;
           if (!keyField) {
-            query();
+            await query();
             return true;
           }
           // const grid = getGrid();
@@ -106,7 +119,12 @@ export const useSmartTableModalAddEditEdit = (
             // updateRecords.forEach((item) => {
             //   grid.setRow(item, item);
             // });
-            updateRowByIdProxy(updateRecords.map((item) => item[keyField]));
+            const updateResult = await updateRowByIdProxy(
+              updateRecords.map((item) => item[keyField]),
+            );
+            return typeof updateResult === 'boolean'
+              ? updateResult
+              : Object.values(updateResult).every(Boolean);
           }
           return true;
         }),
@@ -187,40 +205,71 @@ export const useSmartTableModalAddEditEdit = (
       unref(computedAddEditModalFormSlots),
     );
 
+  /**
+   * 校验打开条件，并等待弹窗表单初始化完成。
+   * @param isAdd 是否新增
+   * @param selectData 原选中行
+   * @param formData 额外表单值，覆盖加载数据中的同名字段
+   * @returns 初始化完成返回 true，校验失败、关闭或被后续打开取代返回 false
+   * @throws 配置缺失、校验或表单初始化失败时拒绝 Promise
+   */
   const doOpenModal = async (
     isAdd: boolean,
     selectData?: Record<string, any>,
     formData?: Record<string, any>,
-  ) => {
+  ): Promise<boolean> => {
+    const requestId = ++openRequestId;
     // 校验参数
     const saveUpdateValidate =
       unref(tableProps).addEditConfig?.saveUpdateValidate;
     if (saveUpdateValidate) {
-      const validateResult = saveUpdateValidate(isAdd, selectData, formData);
-      const realValidateResult = isPromise(validateResult)
-        ? await validateResult
-        : validateResult;
+      const realValidateResult = await saveUpdateValidate(
+        isAdd,
+        selectData,
+        formData,
+      );
       if (!realValidateResult) {
         return false;
       }
     }
-    nextTick(() => {
-      emit('addEditModalShow', { formData, isAdd, selectData });
-    });
-    modalApi.setData(getCallbackData(isAdd, selectData, formData));
+    if (requestId !== openRequestId) {
+      return false;
+    }
+    const data = getCallbackData(isAdd, selectData, formData);
+    if (modalApi.store.state.isOpen) {
+      await modalApi.close();
+      // 尊重关闭前校验，不能在弹窗拒绝关闭时替换当前编辑数据。
+      if (modalApi.store.state.isOpen || requestId !== openRequestId) {
+        return false;
+      }
+    }
     const title = isAdd
       ? t('smartTable.title.add')
       : t('smartTable.title.edit');
     modalApi.setState({
       title,
     });
-    modalApi.open();
+    const ready = await new Promise<boolean>((resolve, reject) => {
+      modalApi.setData({
+        ...data,
+        onInitializeError: reject,
+        onInitialized: resolve,
+      });
+      modalApi.open();
+    });
+    if (ready && requestId === openRequestId) {
+      emit('addEditModalShow', { formData, isAdd, selectData });
+      return true;
+    }
+    return false;
   };
 
   /**
-   * 显示修改弹窗
-   * @param selectData
-   * @param formData
+   * 打开新增弹窗并等待表单初始化。
+   * @param selectData 关联的选中数据
+   * @param formData 初始表单数据
+   * @returns 是否完成打开与初始化
+   * @throws 配置缺失、校验或初始化失败时拒绝 Promise
    */
   const showAddModal = (
     selectData?: Record<string, any>,
@@ -232,16 +281,16 @@ export const useSmartTableModalAddEditEdit = (
     return doOpenModal(true, selectData, formData);
   };
 
+  /** 编辑指定行，等待自定义处理或默认弹窗初始化，并保留取消结果和异常。 */
   const doEdit = async (row: any, formData?: Record<string, any>) => {
     if (!unref(computedHasAddEdit)) {
       throw new Error('addEditConfig未定义');
     }
-    if (unref(tableProps).addEditConfig?.openModalHandler) {
-      unref(tableProps).addEditConfig?.openModalHandler?.(row, formData);
-    } else {
-      doOpenModal(false, row, formData);
+    const openModalHandler = unref(tableProps).addEditConfig?.openModalHandler;
+    if (openModalHandler) {
+      return (await openModalHandler(row, formData)) !== false;
     }
-    return true;
+    return doOpenModal(false, row, formData);
   };
 
   /**

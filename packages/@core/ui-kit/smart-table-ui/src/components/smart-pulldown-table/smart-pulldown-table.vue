@@ -1,6 +1,12 @@
-<script setup lang="ts">
+<script
+  setup
+  lang="ts"
+  generic="T extends Record<string, any> = Record<string, any>"
+>
 import type { VxePulldownInstance } from 'vxe-pc-ui';
 import type { VxeGridInstance } from 'vxe-table';
+
+import type { Ref } from 'vue';
 
 import type { Recordable } from '@vben-core/typings';
 
@@ -14,6 +20,7 @@ import {
   computed,
   h,
   nextTick,
+  onMounted,
   ref,
   unref,
   useAttrs,
@@ -28,7 +35,8 @@ import { VxePulldown } from 'vxe-pc-ui';
 import { useSmartTable } from '../../use-smart-table';
 import { getComponent } from '../../utils';
 
-interface Props extends Omit<SmartPulldownTableProps, 'value'> {}
+/** value 由 defineModel 管理，其余配置沿用下拉表格契约。 */
+interface Props extends Omit<SmartPulldownTableProps<T>, 'value'> {}
 
 defineOptions({
   name: 'SmartPulldownTable',
@@ -43,8 +51,8 @@ const props = withDefaults(defineProps<Props>(), {
   searchIgnoreCase: true,
   showSearch: true,
 });
-const emit = defineEmits<Omit<SmartPulldownTableEvent, 'update:value'>>();
-const modelValue = defineModel<SmartPulldownTableProps['value']>('value');
+const emit = defineEmits<Omit<SmartPulldownTableEvent<T>, 'update:value'>>();
+const modelValue = defineModel<SmartPulldownTableProps<T>['value']>('value');
 
 watch(
   () => props.alwaysLoad,
@@ -69,22 +77,25 @@ const attrs = useAttrs();
 const pulldownRef = useTemplateRef<VxePulldownInstance>('pulldownRef');
 
 const dataLoadingRef = ref<boolean>(false);
-const tableDataRef = ref<Recordable<any>[]>([]);
+// 保留行数据的深层响应性；Vue 无法将泛型 UnwrapRef 还原为业务行类型，在此声明数组契约。
+const tableDataRef = ref<T[]>([]) as Ref<T[]>;
 const searchValueRef = ref<string>('');
 // 是否初始化加载
 const initLoad = ref<boolean>(false);
+// 初始化与展开可能同时发生，共用进行中的请求，避免重复加载和结果覆盖。
+let loadPromise: Promise<void> | undefined;
 /**
  * 下拉框是否显示
  */
 const isVisibleRef = ref(false);
 // 选中的行
-const selectRowRef = ref<null | Recordable<any> | undefined>(null);
+const selectRowRef = ref<null | T>(null) as Ref<null | T>;
 
-const [SmartTable, tableApi] = useSmartTable({});
+const [SmartTable, tableApi] = useSmartTable<T>({});
 
 const filterOptionFunction =
   props.filterOption ??
-  ((searchValue: string, row: Recordable<any>) => {
+  ((searchValue: string, row: T) => {
     if (!searchValue || searchValue.trim().length === 0) {
       return true;
     }
@@ -117,7 +128,7 @@ const computeTableData = computed(() => {
   if (!searchValue) {
     return tableData;
   }
-  return tableData.filter((item: any) =>
+  return tableData.filter((item) =>
     filterOptionFunction(
       props.searchIgnoreCase ? searchValue.toUpperCase() : searchValue,
       item,
@@ -141,18 +152,41 @@ const computedSelectRowValue = computed(() => {
 });
 
 /**
- * 加载表格数据函数
+ * 加载完整候选数据；成功后标记已加载，失败时保留下一次展开重试的机会。
+ * @returns 数据加载完成的 Promise；并发调用等待同一次请求
+ * @throws api 加载失败时拒绝 Promise，由 Vue 生命周期或事件错误处理接收
  */
 const loadTableData = async () => {
-  if (props.api) {
-    try {
-      dataLoadingRef.value = true;
-      tableDataRef.value = await props.api();
-    } finally {
-      dataLoadingRef.value = false;
-    }
+  const api = props.api;
+  if (!api) {
+    return;
   }
+  if (!loadPromise) {
+    dataLoadingRef.value = true;
+    // 延后执行 api，使同步抛错也进入统一的 Promise 清理流程。
+    loadPromise = Promise.resolve()
+      .then(() => api())
+      .then((data) => {
+        // 外部 JavaScript 配置可能绕过类型检查，错误响应不能进入数组筛选和选中流程。
+        if (!Array.isArray(data)) {
+          throw new TypeError('SmartPulldownTable api 必须返回数组');
+        }
+        tableDataRef.value = data;
+        initLoad.value = true;
+      })
+      .finally(() => {
+        dataLoadingRef.value = false;
+        loadPromise = undefined;
+      });
+  }
+  await loadPromise;
 };
+
+onMounted(async () => {
+  if (props.immediate) {
+    await loadTableData();
+  }
+});
 
 /**
  * 下拉容器样式
@@ -169,14 +203,16 @@ const computedDropdownContainerStyle = computed(() => {
 });
 
 /**
- * 设置当前行
+ * 数据更新后同步当前行；下拉内容尚未挂载时由 initialized 事件补齐。
+ * @returns 无返回值
  */
 const setCurrentRow = () => {
   nextTick(() => {
-    const tableInstance: VxeGridInstance = tableApi.getGrid?.();
-    if (!tableInstance) {
+    // 下拉表格可能延迟挂载或销毁，稳定 API 在这些阶段不允许访问实例。
+    if (!tableApi.isMounted) {
       return;
     }
+    const tableInstance: VxeGridInstance<T> = tableApi.getGrid();
     const row = unref(selectRowRef);
     if (row) {
       tableInstance.setCurrentRow(row);
@@ -186,32 +222,36 @@ const setCurrentRow = () => {
   });
 };
 
-watch([() => modelValue.value], ([value]) => {
-  let row: null | Recordable<any> | undefined = null;
-  if (value) {
-    const selectRows = unref(tableDataRef).filter(
-      (item) => item[props.valueField].toString() === value.toString(),
-    );
-    if (selectRows.length > 0) {
-      row = selectRows[0];
-    }
-  }
-  selectRowRef.value = row;
-  setCurrentRow();
-});
+watch(
+  [modelValue, tableDataRef, () => props.valueField],
+  ([value, data, valueField]) => {
+    // 0 和空字符串是合法值；未匹配时清空显示，但不修改业务绑定值。
+    selectRowRef.value =
+      value === null || value === undefined
+        ? null
+        : (data.find((item) => {
+            const rowValue = item[valueField];
+            return (
+              rowValue !== null &&
+              rowValue !== undefined &&
+              rowValue.toString() === value.toString()
+            );
+          }) ?? null);
+    setCurrentRow();
+  },
+  { immediate: true },
+);
 
 /**
- * 显示弹窗
+ * 展开下拉；首次未加载时请求数据，alwaysLoad 为 true 时每次展开刷新。
+ * @returns 数据加载及当前行同步安排完成的 Promise
+ * @throws api 加载失败时拒绝 Promise，由 Vue 事件错误处理接收
  */
 const handleShow = async () => {
   isVisibleRef.value = true;
   unref(pulldownRef)?.showPanel();
   if (props.alwaysLoad || !unref(initLoad)) {
     await loadTableData();
-    // 初始化加载
-    if (!unref(initLoad)) {
-      initLoad.value = true;
-    }
   }
   emit('visibleChange', true);
   setCurrentRow();
@@ -223,7 +263,7 @@ const handleHide = () => {
   emit('visibleChange', false);
 };
 
-const changeValue = (row?: Recordable<any>) => {
+const changeValue = (row?: T) => {
   emit('select', row);
   const value = row?.[props.valueField];
   if (Object.is(value, modelValue.value)) {
@@ -233,10 +273,10 @@ const changeValue = (row?: Recordable<any>) => {
   emit('change', value);
 };
 
-const dropdownTableProps: SmartTableRenderProps = {
+const dropdownTableProps: SmartTableRenderProps<T> = {
   size: 'mini',
   ...props.tableProps,
-  onCellClick: ({ row }: any) => {
+  onCellClick: ({ row }) => {
     changeValue(row);
     unref(pulldownRef)?.hidePanel();
     handleHide();
@@ -258,7 +298,7 @@ const handleSearchChange = (value: string) => {
 
 const handleUpdateValue = () => {
   changeValue();
-  handleShow();
+  return handleShow();
 };
 
 const computedPulldownProps = computed(() => {
@@ -315,7 +355,12 @@ const RenderIcon = createIconifyIcon('ant-design:table-outlined');
     </div>
     <template #dropdown>
       <div :style="computedDropdownContainerStyle">
-        <SmartTable :data="computeTableData" v-bind="dropdownTableProps" />
+        <SmartTable
+          :data="computeTableData"
+          v-bind="dropdownTableProps"
+          :loading="dataLoadingRef || props.tableProps?.loading"
+          @initialized="setCurrentRow"
+        />
       </div>
     </template>
   </VxePulldown>

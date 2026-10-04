@@ -12,23 +12,23 @@ import {
   mergeWithArrayOverride,
 } from '@vben-core/shared/utils';
 
-/** 表格配置与稳定操作入口；公开方法只转发到当前挂载的组件。 */
-class SmartTableApi implements SmartTableAction {
+/** 表格配置与稳定操作入口；行类型 T 贯穿配置、操作和 Grid 实例。 */
+class SmartTableApi<T = any> implements SmartTableAction<T> {
   /** 是否已连接表格组件，供外部判断实例操作的可用性。 */
   isMounted = false;
 
-  public state: null | SmartTableProps = null;
+  public state: null | SmartTableProps<T> = null;
 
-  public store: Store<SmartTableProps>;
+  public store: Store<SmartTableProps<T>>;
 
-  private smartTableAction: null | SmartTableAction = null;
+  private smartTableAction: null | SmartTableAction<T> = null;
 
   /**
    * 创建表格配置 Store 并绑定公开方法，保证解构后的方法仍访问当前实例。
    * @param options 表格初始配置
    */
-  constructor(options: SmartTableProps = {}) {
-    this.store = new Store<SmartTableProps>({
+  constructor(options: SmartTableProps<T> = {}) {
+    this.store = new Store<SmartTableProps<T>>({
       ...options,
     });
 
@@ -55,7 +55,7 @@ class SmartTableApi implements SmartTableAction {
    * @returns 删除操作的结果
    * @throws 未挂载或操作失败时拒绝 Promise
    */
-  public async deleteByRow(row: any | any[]): Promise<boolean> {
+  public async deleteByRow(row: T | T[]): Promise<boolean> {
     return this.getMountedAction().deleteByRow(row);
   }
 
@@ -76,7 +76,7 @@ class SmartTableApi implements SmartTableAction {
    * @throws 未挂载或操作失败时抛出错误，异步操作失败时拒绝 Promise
    */
   public editByRowModal(
-    row: any,
+    row: T,
     formData?: Record<string, any>,
   ): boolean | Promise<boolean> {
     return this.getMountedAction().editByRowModal(row, formData);
@@ -87,7 +87,7 @@ class SmartTableApi implements SmartTableAction {
    * @returns 表单 API；表单尚未创建时返回 null
    * @throws 未挂载时抛出错误
    */
-  public getAddEditForm(): ReturnType<SmartTableAction['getAddEditForm']> {
+  public getAddEditForm(): ReturnType<SmartTableAction<T>['getAddEditForm']> {
     return this.getMountedAction().getAddEditForm();
   }
 
@@ -96,7 +96,7 @@ class SmartTableApi implements SmartTableAction {
    * @returns 当前弹窗 API
    * @throws 未挂载时抛出错误
    */
-  public getAddEditModal(): ReturnType<SmartTableAction['getAddEditModal']> {
+  public getAddEditModal(): ReturnType<SmartTableAction<T>['getAddEditModal']> {
     return this.getMountedAction().getAddEditModal();
   }
 
@@ -105,7 +105,7 @@ class SmartTableApi implements SmartTableAction {
    * @returns 已挂载的表格实例
    * @throws 未挂载或实例不可用时抛出错误
    */
-  public getGrid(): ReturnType<SmartTableAction['getGrid']> {
+  public getGrid(): ReturnType<SmartTableAction<T>['getGrid']> {
     return this.getMountedAction().getGrid();
   }
 
@@ -114,7 +114,7 @@ class SmartTableApi implements SmartTableAction {
    * @returns 当前搜索表单 API
    * @throws 未挂载时抛出错误
    */
-  public getSearchForm(): ReturnType<SmartTableAction['getSearchForm']> {
+  public getSearchForm(): ReturnType<SmartTableAction<T>['getSearchForm']> {
     return this.getMountedAction().getSearchForm();
   }
 
@@ -124,7 +124,7 @@ class SmartTableApi implements SmartTableAction {
    * @returns 无返回值
    * @throws 表格实例不可用时抛出错误
    */
-  public mount(tableAction: SmartTableAction): void {
+  public mount(tableAction: SmartTableAction<T>): void {
     if (!this.isMounted && tableAction.getGrid()) {
       this.smartTableAction = tableAction;
       this.isMounted = true;
@@ -171,8 +171,8 @@ class SmartTableApi implements SmartTableAction {
    */
   public setState(
     stateOrFn:
-      | ((prev: SmartTableProps) => Partial<SmartTableProps>)
-      | Partial<SmartTableProps>,
+      | ((prev: SmartTableProps<T>) => Partial<SmartTableProps<T>>)
+      | Partial<SmartTableProps<T>>,
   ): void {
     if (isFunction(stateOrFn)) {
       this.store.setState((prev) => {
@@ -206,7 +206,7 @@ class SmartTableApi implements SmartTableAction {
    * @throws 未挂载或操作失败时拒绝 Promise
    */
   public async setUseYnByRow(
-    row: any | any[],
+    row: T | T[],
     useYn: boolean,
     params?: Record<string, any>,
   ): Promise<boolean> {
@@ -214,16 +214,16 @@ class SmartTableApi implements SmartTableAction {
   }
 
   /**
-   * 打开新增弹窗，保留组件操作的返回行为。
+   * 打开新增弹窗并等待表单初始化。
    * @param selectData 关联的选中数据
    * @param formData 初始表单数据
-   * @returns 与当前组件的新增操作返回值一致
-   * @throws 未挂载或配置无效时抛出错误
+   * @returns 初始化完成返回 true，取消或校验失败返回 false
+   * @throws 未挂载、配置无效或初始化失败时拒绝 Promise
    */
-  public showAddModal(
-    selectData?: Record<string, any>,
+  public async showAddModal(
+    selectData?: T,
     formData?: Record<string, any>,
-  ): void {
+  ): Promise<boolean> {
     return this.getMountedAction().showAddModal(selectData, formData);
   }
 
@@ -264,14 +264,14 @@ class SmartTableApi implements SmartTableAction {
    * @returns 所选状态的只读响应式引用
    * @throws 状态选择函数抛出异常时向调用方传播
    */
-  public useStore<T = NoInfer<SmartTableProps>>(
-    selector?: (state: NoInfer<SmartTableProps>) => T,
-  ): Readonly<Ref<T>> {
+  public useStore<S = NoInfer<SmartTableProps<T>>>(
+    selector?: (state: NoInfer<SmartTableProps<T>>) => S,
+  ): Readonly<Ref<S>> {
     return useStore(this.store, selector);
   }
 
   /** 实例操作必须显式检查生命周期，不能沿用上一次挂载的闭包。 */
-  private getMountedAction(): SmartTableAction {
+  private getMountedAction(): SmartTableAction<T> {
     if (!this.isMounted || !this.smartTableAction) {
       throw new Error('SmartTable 尚未挂载或已卸载');
     }

@@ -4,7 +4,7 @@ import type { VxeGridPropTypes, VxeTableDefines } from 'vxe-table';
  * 搜索参数类型
  */
 interface SmartTableAjaxQueryParams<
-  D,
+  D = any,
 > extends VxeGridPropTypes.ProxyAjaxQueryParams<D> {
   ajaxParameter?: Record<string, any>;
   searchForm?: Record<string, any>;
@@ -19,64 +19,27 @@ interface SmartTableFetchParams {
   sorts?: Partial<VxeGridPropTypes.ProxyAjaxQuerySortCheckedParams>[];
 }
 
-interface SmartTableProxyAjax<D = any> {
-  delete?(
-    params: VxeGridPropTypes.ProxyAjaxDeleteParams<D>,
-    ...args: any[]
-  ): Promise<any>;
-  deleteError?(
-    params: VxeGridPropTypes.ProxyAjaxDeleteParams<D> &
-      VxeGridPropTypes.ProxyAjaxResponseParams,
-  ): void;
-  deleteSuccess?(
-    params: VxeGridPropTypes.ProxyAjaxDeleteParams<D> &
-      VxeGridPropTypes.ProxyAjaxResponseParams,
-  ): void;
+/** 复用完整的 VXE Ajax 生命周期，仅覆盖查询参数并扩展按行加载、启停操作。 */
+interface SmartTableProxyAjax<D = any> extends Omit<
+  NonNullable<VxeGridPropTypes.ProxyConfig<D>['ajax']>,
+  'query'
+> {
+  /** 加载指定行的完整数据，参数沿用选中行，加载失败时拒绝 Promise。 */
   getById?(params: D): Promise<D>;
+  /** 查询数据；接收 SmartTable 整理后的搜索参数，失败时拒绝 Promise。 */
   query?(params: SmartTableAjaxQueryParams<D>, ...args: any[]): Promise<any>;
-  queryAll?(params: VxeGridPropTypes.ProxyAjaxQueryAllParams<D>): Promise<any>;
-  queryAllError?(
-    params: VxeGridPropTypes.ProxyAjaxQueryAllParams<D> &
-      VxeGridPropTypes.ProxyAjaxResponseParams,
-  ): void;
-  queryAllSuccess?(
-    params: VxeGridPropTypes.ProxyAjaxQueryAllParams<D> &
-      VxeGridPropTypes.ProxyAjaxResponseParams,
-  ): void;
-  queryError?(
-    params: VxeGridPropTypes.ProxyAjaxQueryParams<D> &
-      VxeGridPropTypes.ProxyAjaxResponseParams,
-  ): void;
-  querySuccess?(
-    params: VxeGridPropTypes.ProxyAjaxQueryParams<D> &
-      VxeGridPropTypes.ProxyAjaxResponseParams,
-  ): void;
-  save?(
-    params: VxeGridPropTypes.ProxyAjaxSaveParams<D>,
-    ...args: any[]
-  ): Promise<any>;
-  saveError?(
-    params: VxeGridPropTypes.ProxyAjaxResponseParams &
-      VxeGridPropTypes.ProxyAjaxSaveParams<D>,
-  ): void;
-  saveSuccess?(
-    params: VxeGridPropTypes.ProxyAjaxResponseParams &
-      VxeGridPropTypes.ProxyAjaxSaveParams<D>,
-  ): void;
-  useYn?(
-    rows: any[],
-    useYn: boolean,
-    params?: Record<string, any>,
-  ): Promise<any>;
+  /** 更新指定行的启用状态，返回后台结果，失败时拒绝 Promise。 */
+  useYn?(rows: D[], useYn: boolean, params?: Record<string, any>): Promise<any>;
 }
 
 interface SmartTableProxyConfig<T = any> extends Omit<
-  VxeGridPropTypes.ProxyConfig,
+  VxeGridPropTypes.ProxyConfig<T>,
   'ajax'
 > {
-  // 删除回调
-  afterDelete?: (result?: any) => void;
-  afterUserYn?: (result: any) => void;
+  /** 删除成功后的处理；替代默认查询，返回值忽略，返回 Promise 时等待完成并传播异常。 */
+  afterDelete?: (result?: any) => unknown;
+  /** 启停成功后的处理；替代默认查询，返回值忽略，返回 Promise 时等待完成并传播异常。 */
+  afterUserYn?: (result: any) => unknown;
   ajax?: SmartTableProxyAjax<T>;
 }
 

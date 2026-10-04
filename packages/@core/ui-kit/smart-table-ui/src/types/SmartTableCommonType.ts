@@ -1,8 +1,8 @@
 import type {
   VxeComponentSizeType,
+  VxeGridEventProps,
   VxeGridProps,
   VxeGridPropTypes,
-  VxeTableEventProps,
   VxeTablePropTypes,
 } from 'vxe-table';
 
@@ -42,7 +42,9 @@ type SmartTableSize = 'tiny' | VxeComponentSizeType;
 /**
  * 表格 checkbox配置
  */
-interface SmartCheckboxConfig extends VxeTablePropTypes.CheckboxConfig {
+interface SmartCheckboxConfig<
+  T = any,
+> extends VxeTablePropTypes.CheckboxConfig<T> {
   // 是否支持ctrl选中，rowTrigger必须为single
   rowCtrl?: boolean;
   // 是否支持shift多选，rowTrigger必须为single
@@ -69,39 +71,46 @@ interface SmartTableToolbarConfig extends Omit<
  */
 type TableHeightType = 'auto' | number | string;
 
-interface SmartTableBasicProps {
+/** SmartTable 扩展配置；行类型与原生 Grid、列及业务操作保持一致。 */
+interface SmartTableBasicProps<T = any> {
   // 添加修改配置
-  addEditConfig?: SmartTableAddEditConfig;
+  addEditConfig?: SmartTableAddEditConfig<T>;
   authConfig?: SmartTableAuthConfig;
   // checkbox配置
-  checkboxConfig?: boolean | SmartCheckboxConfig;
+  checkboxConfig?: boolean | SmartCheckboxConfig<T>;
   class?: ClassType;
-  columns?: SmartTableColumn[];
+  columns?: SmartTableColumn<T>[];
   height?: TableHeightType;
+  /** SmartTable 删除完成事件沿用 status 结果，区别于 VXE 原生代理删除事件参数。 */
+  onProxyDelete?: (result: { status: boolean }) => void;
   // 分页配置
   pagerConfig?: boolean | VxeGridPropTypes.PagerConfig;
-  proxyConfig?: SmartTableProxyConfig;
+  proxyConfig?: SmartTableProxyConfig<T>;
   // 搜索表单配置
   searchFormConfig?: SmartSearchFormProps;
-  seqConfig?: SmartTableSeqConfig;
+  seqConfig?: SmartTableSeqConfig<T>;
   size?: SmartTableSize;
   toolbarConfig?: SmartTableToolbarConfig;
   // 是否使用搜索表单
   useSearchForm?: boolean;
 }
 
-export type SmartTableRenderProps = Omit<
-  VxeGridProps,
-  | 'checkboxConfig'
-  | 'columns'
-  | 'pagerConfig'
-  | 'proxyConfig'
-  | 'seqConfig'
-  | 'size'
-  | 'toolbarConfig'
+/** 原生 Grid 配置与事件，使用 SmartTable 扩展替换同名配置。 */
+export type SmartTableRenderProps<T = any> = Omit<
+  VxeGridEventProps<T>,
+  'onProxyDelete'
 > &
-  SmartTableBasicProps &
-  VxeTableEventProps;
+  Omit<
+    VxeGridProps<T>,
+    | 'checkboxConfig'
+    | 'columns'
+    | 'pagerConfig'
+    | 'proxyConfig'
+    | 'seqConfig'
+    | 'size'
+    | 'toolbarConfig'
+  > &
+  SmartTableBasicProps<T>;
 
 export type {
   SmartCheckboxConfig,

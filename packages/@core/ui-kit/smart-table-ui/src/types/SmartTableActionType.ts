@@ -20,17 +20,17 @@ interface SmartTableInnerActionType {
 /**
  * SmartTable 支持的函数
  */
-interface SmartTableAction {
+interface SmartTableAction<T = any> {
   deleteByCheckbox: () => Promise<boolean>;
-  deleteByRow: (row: any | any[]) => Promise<boolean>;
+  deleteByRow: (row: T | T[]) => Promise<boolean>;
   editByCheckbox: () => boolean | Promise<boolean>;
   editByRowModal: (
-    row: any,
+    row: T,
     formData?: Record<string, any>,
   ) => boolean | Promise<boolean>;
   getAddEditForm: () => ExtendedFormApi | null;
   getAddEditModal: () => ExtendedModalApi;
-  getGrid: () => VxeGridInstance;
+  getGrid: () => VxeGridInstance<T>;
   getSearchForm: () => ExtendedFormApi;
   query: (params?: SmartTableFetchParams) => Promise<void>;
   setLoading: (loading: boolean) => void;
@@ -40,15 +40,15 @@ interface SmartTableAction {
     params?: Record<string, any>,
   ) => Promise<boolean>;
   setUseYnByRow: (
-    row: any | any[],
+    row: T | T[],
     useYn: boolean,
     params?: Record<string, any>,
   ) => Promise<boolean>;
-  // 打开添加modal
+  /** 打开新增弹窗；初始化完成返回 true，取消或校验失败返回 false，失败拒绝 Promise。 */
   showAddModal: (
-    selectData?: Record<string, any>,
+    selectData?: T,
     formData?: Record<string, any>,
-  ) => void;
+  ) => Promise<boolean>;
   // 切换搜索表单显示隐藏状态，如果visible为null，则取反
   switchSearchFormVisible: (visible?: boolean) => void;
   /**

@@ -106,9 +106,9 @@ const getActions = computed(() => {
     })
     .map((action) => {
       const { popConfirm } = action;
+      const hasAuth = hasPermission(action.auth);
       return {
         ...getCodeActionProps(action),
-        disabled: !hasPermission(action.auth) || action.disabled,
         getPopupContainer: () =>
           unref((table as any)?.wrapRef.value) ?? document.body,
         mode: 'text',
@@ -116,8 +116,10 @@ const getActions = computed(() => {
         status: action.danger ? 'danger' : 'primary',
         ...action,
         ...popConfirm,
+        // 权限约束最后应用，业务或确认弹窗配置不能用 disabled: false 解除禁用。
+        disabled: !hasAuth || action.disabled,
         enable: !!popConfirm,
-        hasAuth: hasPermission(action.auth),
+        hasAuth,
         onCancel: popConfirm?.cancel,
         onConfirm: popConfirm?.confirm,
       };

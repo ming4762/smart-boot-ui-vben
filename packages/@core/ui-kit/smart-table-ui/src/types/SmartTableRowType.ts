@@ -8,7 +8,7 @@ type RowTriggerMode = 'multiple' | 'single';
 /**
  * 序号配置项
  */
-interface SmartTableSeqConfig extends VxeTablePropTypes.SeqConfig {
+interface SmartTableSeqConfig<T = any> extends VxeTablePropTypes.SeqConfig<T> {
   // 序号是否绑定分页
   seqBindPage?: boolean;
 }

@@ -109,10 +109,11 @@ export const useSmartTableDynamicClassStyle = (
         if (!dynamicStyle) {
           return undefined;
         }
-        if (isObject(dynamicStyle)) {
-          return dynamicStyle;
+        if (typeof dynamicStyle === 'function') {
+          return dynamicStyle(params);
         }
-        return dynamicStyle(params);
+        // JavaScript 或外部配置可能绕过类型检查，忽略非法值，避免渲染时调用非函数。
+        return isObject(dynamicStyle) ? dynamicStyle : undefined;
       };
     },
   );

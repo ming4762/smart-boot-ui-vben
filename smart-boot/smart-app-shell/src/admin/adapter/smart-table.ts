@@ -13,11 +13,10 @@ import { usePreferences } from '@vben/preferences';
 import { isFunction } from '@vben/utils';
 
 import { $ct as t } from '@smart/common/locales';
-import VxeUIPluginExportXLSX from '@vxe-ui/plugin-export-xlsx';
 import VxeUIPluginRenderAntd from '@vxe-ui/plugin-render-antd';
-import ExcelJS from 'exceljs';
 
 import { SmartTableCustomStorageDBPlugin } from './plugins/smart-table-custom-storage-plugin';
+import { SmartTableLazyXlsxPlugin } from './plugins/smart-table-lazy-xlsx-plugin';
 
 const preference = usePreferences();
 
@@ -44,7 +43,7 @@ const doSetupSmartTable = () => {
         .use(VxeUIPluginRenderAntd)
         // 用户配置信息存储到数据库中
         .use(SmartTableCustomStorageDBPlugin)
-        .use(VxeUIPluginExportXLSX, { ExcelJS })
+        .use(SmartTableLazyXlsxPlugin)
         .setConfig({
           size: 'small',
         });

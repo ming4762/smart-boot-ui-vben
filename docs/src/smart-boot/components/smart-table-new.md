@@ -125,6 +125,10 @@ const [SmartTable, tableApi] = useSmartTable({
 
 ### 2. 完整示例
 
+可以通过 `useSmartTable<UserRow>(options)` 指定行类型；`SmartTableProps<UserRow>`、`SmartTableColumn<UserRow>`、`SmartTableProxyConfig<UserRow>` 和 `ExtendSmartTableApi<UserRow>` 均可从 `@vben/common-ui` 导入。行类型会传递至列回调、Ajax、保存回调、行操作和 `tableApi.getGrid()`；无法推断且未指定时继续使用 `any`。
+
+Grid 事件配置沿用 VXE 的完整接口，但 `onProxyDelete` 保留 SmartTable 的 `{ status: boolean }` 参数契约。Ajax 保留原生生命周期钩子，如 `beforeQuery`、`afterQuery`；工具栏按钮编码及编辑渲染器名称允许业务自定义。
+
 ::: details 查看完整示例
 
 ```typescript
@@ -214,6 +218,8 @@ SmartTableColumn 继承自 vxe-table 的 `VxeGridPropTypes.Column`，扩展属�
 | `type` | `string` | 列类型，在 vxe-table 基础上扩展了 `date`、`dateTime` |
 | `flag` | `string` | 列标识：`ACTION \| CHECKBOX \| DEFAULT \| INDEX \| RADIO` |
 
+`booleanTag`、`useYnTag`、`button`、`tag` 使用 `componentProps.default` 作为显示值，仅在它为 `null` 或 `undefined` 时回退到行字段值；显式的 `false`、`0`、空字符串会被保留。布尔标签仍只渲染布尔值。
+
 **可编辑列 editRender 扩展属性：**
 
 | 属性 | 类型 | 默认值 | 说明 |
@@ -222,6 +228,8 @@ SmartTableColumn 继承自 vxe-table 的 `VxeGridPropTypes.Column`，扩展属�
 | `required` | `boolean` | - | 是否必填 |
 | `rules` | `VxeTableDefines.ValidatorRule[]` | - | 校验规则 |
 | `stopEnterBubbling` | `boolean` | `true` | 是否阻止回车键冒泡，阻止后回车不会跳至下一行 |
+
+列级规则支持分组子列；显式 `rules` 优先于 `required` 自动生成规则。表格级 `editRules` 覆盖同字段的列级规则，同字段配置为空数组可关闭该字段的列级校验。
 
 ```typescript
 const columns: SmartTableColumn[] = [
@@ -377,9 +385,11 @@ proxyConfig: {
 | `modalConfig` | `SmartTableAddEditModalConfig` | 弹窗配置，参考 VbenModal；`slots` 支持 `prepend-footer \| center-footer \| append-footer` |
 | `openModalHandler` | `Function` | 自定义弹窗打开逻辑，设置后接管默认弹窗行为 |
 | `beforeSave` | `(data) => data \| Promise<data>` | 保存前对表单数据进行处理 |
-| `afterSave` | `(result?) => boolean \| Promise<boolean>` | 保存成功后回调，默认刷新表格 |
-| `afterLoadData` | `(data) => boolean \| Promise<boolean>` | 编辑时加载完数据后的回调 |
-| `saveUpdateValidate` | `(isAdd, selectData?, formData?) => boolean \| Promise<boolean>` | 保存前业务校验，返回 `false` 阻止保存 |
+| `afterSave` | `(data) => boolean \| void \| Promise<boolean \| void>` | 接收 `{ isAdd, saveResult, insertRecords, updateRecords }`，等待处理完成；返回 `false` 阻止完成事件与关闭，默认等待表格或行刷新 |
+| `afterLoadData` | `(data, selectData?) => boolean \| void \| Promise<boolean \| void>` | 接收加载结果及原选中行；返回 `false` 取消本次打开 |
+| `saveUpdateValidate` | `(isAdd, selectData?, formData?) => boolean \| Promise<boolean>` | 打开前业务校验，返回 `false` 阻止打开 |
+
+新增和编辑的额外 `formData` 都展开到表单顶层，编辑时覆盖加载结果的同名字段，`isAdd` 由组件最后写入。异步 `openModalHandler` 会被等待，返回 `false` 表示未打开。异步保存后处理需要返回或等待对应 Promise，组件才能等待实际刷新完成。
 
 ```typescript
 addEditConfig: {
@@ -530,8 +540,8 @@ const [SmartTable, tableApi] = useSmartTable(options);
 await tableApi.query();
 
 // 打开新增弹窗
-tableApi.showAddModal();
-tableApi.showAddModal({ parentId: 1 }, { type: 'admin' }); // 传递附加数据
+await tableApi.showAddModal();
+await tableApi.showAddModal({ parentId: 1 }, { type: 'admin' }); // 传递附加数据并等待初始化
 
 // 编辑
 await tableApi.editByRowModal(row);
@@ -562,14 +572,16 @@ const searchForm = tableApi.getSearchForm(); // 搜索表单 API
 
 **tableApi 方法列表：**
 
+新增、编辑打开 API 在表单初始化完成时返回 `true`，取消、校验失败或被后续打开取代时返回 `false`，加载或初始化失败会拒绝 Promise。初始化期间不能通过默认确认按钮保存。
+
 | 方法                                   | 说明                         |
 | -------------------------------------- | ---------------------------- |
 | `query(params?)`                       | 重新查询表格数据             |
 | `setLoading(loading)`                  | 设置表格 loading 状态        |
 | `setPagerConfig(config)`               | 动态设置分页配置             |
 | `updateRowByIdProxy(id)`               | 根据 ID 调用后台更新单行数据 |
-| `showAddModal(selectData?, formData?)` | 打开新增弹窗                 |
-| `editByRowModal(row, formData?)`       | 打开编辑弹窗                 |
+| `showAddModal(selectData?, formData?)` | 打开新增弹窗并等待初始化，返回 `Promise<boolean>` |
+| `editByRowModal(row, formData?)`       | 打开编辑弹窗并等待初始化，返回 `Promise<boolean>` |
 | `editByCheckbox()`                     | 编辑 checkbox 选中行         |
 | `deleteByRow(row)`                     | 删除指定行                   |
 | `deleteByCheckbox()`                   | 删除 checkbox 选中行         |
@@ -592,7 +604,7 @@ SmartTable 支持 vxe-table 的所有事件，扩展事件如下：
 | `@formQuery` | - | 搜索表单查询触发 |
 | `@proxy-query` | `params` | 代理查询触发 |
 | `@proxyDelete` | `{ status: boolean }` | 代理删除触发 |
-| `@addEditModalShow` | `{ formData, isAdd, selectData }` | 添加/编辑弹窗显示 |
+| `@addEditModalShow` | `{ formData?, isAdd, selectData? }` | 添加/编辑弹窗完成初始化后触发 |
 | `@afterSaveUpdate` | `isAdd: boolean` | 保存/更新完成后 |
 | `@cellClick` | `VxeGridDefines.CellClickEventParams` | 单元格点击 |
 | `@toolbar-tool-click` | `params` | 工具栏工具点击 |

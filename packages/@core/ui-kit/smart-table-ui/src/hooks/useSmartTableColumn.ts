@@ -29,7 +29,7 @@ const getComponentProps = (
 };
 
 /**
- * 组件map
+ * 内置列组件映射；default 仅在 null/undefined 时回退到行值，保留显式假值。
  */
 const componentMap: {
   [index: string]: (
@@ -41,7 +41,7 @@ const componentMap: {
     return (params) => {
       const componentProps = getComponentProps(params, column);
       const defaultValue =
-        componentProps?.default || params.row[params.column.field];
+        componentProps?.default ?? params.row[params.column.field];
       if (!isBoolean(defaultValue)) {
         return '';
       }
@@ -66,7 +66,7 @@ const componentMap: {
         size: params.$table.props.size,
         ...getComponentProps(params, column),
       };
-      const defaultValue = props?.default || params.row[params.column.field];
+      const defaultValue = props?.default ?? params.row[params.column.field];
       return h(ButtonComponent, props, { default: () => defaultValue });
     };
   },
@@ -82,7 +82,7 @@ const componentMap: {
   tag: (column) => {
     return (params: VxeColumnSlotTypes.DefaultSlotParams) => {
       const props = getComponentProps(params, column);
-      const defaultValue = props?.default || params.row[params.column.field];
+      const defaultValue = props?.default ?? params.row[params.column.field];
       return h(getComponent('Tag') as Component, props, {
         default: () => defaultValue,
       });
@@ -92,7 +92,7 @@ const componentMap: {
     return (params) => {
       const componentProps = getComponentProps(params, column);
       const defaultValue =
-        componentProps?.default || params.row[params.column.field];
+        componentProps?.default ?? params.row[params.column.field];
       if (!isBoolean(defaultValue)) {
         return '';
       }
@@ -201,6 +201,12 @@ const convertComponent = (
   });
 };
 
+/**
+ * 转换表格列并合并编辑校验规则。
+ * @param tableProps 最终表格配置
+ * @param t 国际化函数
+ * @returns 响应式列及规则；同字段表格级规则覆盖列级规则
+ */
 const useSmartTableColumn = (
   tableProps: ComputedRef<SmartTableRenderProps>,
   t: (args: string) => string,
@@ -216,36 +222,32 @@ const useSmartTableColumn = (
   );
 
   /**
-   * 可编辑表格计算属性
+   * 收集列级编辑规则；表格级同字段配置优先，显式空数组可关闭该字段的列级规则。
    */
-  const computedEditRules = computed<null | VxeTablePropTypes.EditRules>(() => {
-    const rules: VxeTablePropTypes.EditRules = {};
-    const propsColumns = unref(tableProps).columns || [];
-    for (const { editRender, field } of propsColumns) {
-      if (!editRender) {
-        continue;
-      }
-      if (editRender.rules && field) {
-        rules[field] = editRender.rules;
-        continue;
-      }
-      if (!editRender.required) {
-        continue;
-      }
-      if (field) {
-        rules[field] = [
-          {
-            content: '请输入',
-            required: true,
-          },
-        ];
-      }
-    }
-    if (Object.keys(rules).length === 0) {
-      return null;
-    }
-    return rules;
-  });
+  const computedEditRules = computed<undefined | VxeTablePropTypes.EditRules>(
+    () => {
+      const rules: VxeTablePropTypes.EditRules = {};
+      /** 遍历分组列，保留显式 rules 优先于 required 自动生成规则的行为。 */
+      const collectRules = (columns: SmartTableColumn[]) => {
+        for (const { children, editRender, field } of columns) {
+          if (field && editRender) {
+            if (editRender.rules) {
+              rules[field] = editRender.rules;
+            } else if (editRender.required) {
+              rules[field] = [{ content: '请输入', required: true }];
+            }
+          }
+          if (children) {
+            collectRules(children);
+          }
+        }
+      };
+      const { columns, editRules } = unref(tableProps);
+      collectRules(columns || []);
+      const mergedRules = { ...rules, ...editRules };
+      return Object.keys(mergedRules).length > 0 ? mergedRules : editRules;
+    },
+  );
   return {
     computedEditRules,
     computedTableColumns,

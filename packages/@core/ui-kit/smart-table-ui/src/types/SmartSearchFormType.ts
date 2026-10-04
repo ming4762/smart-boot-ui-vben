@@ -68,7 +68,9 @@ interface SmartSearchFormProps extends SmartTableBasicFormConfig {
 }
 
 export type {
+  SearchSymbol,
   SmartSearchFormParameter,
   SmartSearchFormProps,
   SmartSearchFormSchema,
+  SmartSearchFormSeparator,
 };

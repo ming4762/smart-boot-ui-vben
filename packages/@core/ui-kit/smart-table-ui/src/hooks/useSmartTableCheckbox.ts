@@ -1,11 +1,8 @@
-import type {
-  VxeGridDefines,
-  VxeGridInstance,
-  VxeTableDefines,
-} from 'vxe-table';
+import type { VxeGridDefines, VxeGridInstance } from 'vxe-table';
 
 import type { ComputedRef } from 'vue';
 
+import type { SmartTableEmit } from '../types';
 import type { SmartTableRenderProps } from '../types/SmartTableCommonType';
 
 import { computed, unref } from 'vue';
@@ -22,7 +19,7 @@ import { defaultCheckboxConfig } from '../defaultConfig';
  */
 export const useSmartTableCheckbox = (
   tableProps: ComputedRef<SmartTableRenderProps>,
-  emit: (name: string, ...args: any) => void,
+  emit: SmartTableEmit,
   getTableInstance: () => null | undefined | VxeGridInstance,
 ) => {
   let lastRowIndex: null | number = null;
@@ -31,7 +28,7 @@ export const useSmartTableCheckbox = (
    * 单元格被点击事件
    */
   const handleCellClick = async (
-    params: VxeTableDefines.CellClickEventParams,
+    params: VxeGridDefines.CellClickEventParams,
     rowShift: boolean | undefined,
     rowCtrl: boolean | undefined,
   ) => {
@@ -103,9 +100,9 @@ export const useSmartTableCheckbox = (
       checkboxConfig: {
         ...checkboxConfig,
       },
-      onCellClick: (params: VxeTableDefines.CellClickEventParams) =>
+      onCellClick: (params: VxeGridDefines.CellClickEventParams) =>
         handleCellClick(params, rowShift, rowCtrl),
-    } as Partial<SmartTableRenderProps>;
+    };
   });
 
   return {

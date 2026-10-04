@@ -2,6 +2,7 @@ import type { VxeGridListeners, VxeToolbarPropTypes } from 'vxe-table';
 
 import type { ComputedRef, Ref, Slots } from 'vue';
 
+import type { SmartTableEmit } from '../types';
 import type {
   SmartTableButton,
   SmartTableToolbarTool,
@@ -127,14 +128,14 @@ const getDefaultUseYnButtonConfig = (
 const getModalAddButton = (
   button: SmartTableButton,
   buttonSize: string | undefined,
-  handler: () => void,
+  handler: () => unknown,
 ) => {
   return merge(
     button,
     {
       props: {
         onClick: () => {
-          handler();
+          return handler();
         },
       },
     },
@@ -152,14 +153,14 @@ const getModalAddButton = (
 const getModalEditButton = (
   button: SmartTableButton,
   buttonSize: string | undefined,
-  handler: () => void,
+  handler: () => unknown,
 ) => {
   return merge(
     button,
     {
       props: {
         onClick: () => {
-          handler();
+          return handler();
         },
       },
     },
@@ -270,10 +271,10 @@ export const useSmartTableToolbar = (
   tableProps: ComputedRef<SmartTableRenderProps>,
   slots: Ref<Slots>,
   getSmartTableContext: SmartTableContextHandler,
-  emit: (event: string, ...args: any[]) => void,
+  emit: SmartTableEmit,
 ) => {
   /**
-   * 转换按钮
+   * 转换业务和自定义按钮，保留原生配置，并递归处理下拉项。
    * @param buttonList
    * @param tableSize
    */
@@ -291,7 +292,13 @@ export const useSmartTableToolbar = (
       showAddModal,
     } = getSmartTableContext();
     const buttonSize = tableSize ? tableButtonSizeMap[tableSize] : undefined;
-    return buttonList.map((item) => {
+    return buttonList.map((originalItem) => {
+      const item = originalItem.dropdowns
+        ? {
+            ...originalItem,
+            dropdowns: convertButtons(originalItem.dropdowns, tableSize),
+          }
+        : originalItem;
       const { code } = item;
       if (code === 'ModalAdd') {
         return getModalAddButton(item, buttonSize, showAddModal);
@@ -335,7 +342,8 @@ export const useSmartTableToolbar = (
           props,
         };
       }
-      return {};
+      // 原生 code 和显式 buttonRender 由 VXE 处理，保留按钮及下拉配置。
+      return { ...item, props };
     });
   };
 
@@ -370,21 +378,26 @@ export const useSmartTableToolbar = (
     }
     return buttonList
       .map((button) => {
-        const { auth: buttonAuth } = button;
+        const currentButton = button.dropdowns
+          ? { ...button, dropdowns: convertButtonAuth(button.dropdowns) }
+          : button;
+        const { auth: buttonAuth } = currentButton;
         if (!buttonAuth) {
-          return button;
+          return currentButton;
         }
         const hasAuth = authHandler(buttonAuth);
         if (hasAuth) {
-          return button;
+          return currentButton;
         }
         // todo: 添加tooltip
         return displayMode === 'hide'
           ? null
           : {
-              ...button,
+              ...currentButton,
+              // 原生 VXE 按钮读取顶层 disabled，自定义渲染器读取 props.disabled。
+              disabled: true,
               props: {
-                ...unref(button.props),
+                ...unref(currentButton.props),
                 disabled: true,
                 hasAuth,
               },
