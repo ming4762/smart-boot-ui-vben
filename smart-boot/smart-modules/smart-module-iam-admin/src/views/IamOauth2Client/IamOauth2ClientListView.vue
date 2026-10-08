@@ -8,6 +8,7 @@ import {
 } from '@vben/common-ui';
 import { useSizeSetting } from '@vben/hooks';
 import { $t as t } from '@vben/locales';
+import { convertToTimezone } from '@vben/utils';
 
 import { CheckableTagGroup } from 'antdv-next';
 
@@ -86,7 +87,11 @@ const [SmartTable, tableApi] = useSmartTable({
       save: ({ body: { insertRecords, updateRecords } }) =>
         batchSaveUpdateApi([...insertRecords, ...updateRecords]),
       delete: ({ body: { removeRecords } }) => deleteApi(removeRecords),
-      getById: (params) => getByIdApi(params.id),
+      getById: async (params) => {
+        return convertToTimezone(await getByIdApi(params.id), [
+          'clientSecretExpire',
+        ]);
+      },
       useYn: setUseYnApi,
     },
   },

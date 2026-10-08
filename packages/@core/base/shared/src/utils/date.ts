@@ -65,9 +65,12 @@ export function formatDateTime(time?: FormatDate) {
  * @param fieldList
  */
 export function convertToTimezone(
-  obj: Record<string, any>,
+  obj: null | Record<string, any> | undefined,
   fieldList: string[],
 ) {
+  if (!obj) {
+    return obj;
+  }
   if (fieldList.length === 0) {
     return obj;
   }
