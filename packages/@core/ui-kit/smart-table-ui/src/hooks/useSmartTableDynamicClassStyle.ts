@@ -9,7 +9,7 @@ import type {
   SmartTableColumnDynamicClass,
   SmartTableColumnDynamicStyle,
 } from '../types/SmartTableColumnType';
-import type { SmartTableRenderProps } from '../types/SmartTableCommonType';
+import type { SmartTableRenderProps } from '../types/SmartTablePropsType';
 
 import { computed, unref } from 'vue';
 

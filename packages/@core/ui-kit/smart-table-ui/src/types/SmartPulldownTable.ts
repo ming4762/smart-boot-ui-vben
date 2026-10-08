@@ -2,7 +2,7 @@ import type { VxePulldownProps } from 'vxe-pc-ui';
 
 import type { Recordable } from '@vben-core/typings';
 
-import type { SmartTableProps } from './index';
+import type { SmartTableProps } from './SmartTablePropsType';
 
 /** 下拉表格绑定值；null/undefined 表示清空。 */
 type SmartPulldownTableValue = null | number | string | undefined;

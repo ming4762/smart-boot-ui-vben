@@ -4,7 +4,7 @@ import type { ExtendedFormApi } from '@vben-core/form-ui';
 import type {
   SmartAddEditModalCallbackData,
   SmartTableAddEditModalProps,
-} from '../types/SmartTableAddEditType';
+} from '../types/SmartTableInnerType';
 
 import {
   computed,

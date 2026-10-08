@@ -4,14 +4,14 @@ import type { VbenFormProps } from '@vben-core/form-ui';
 import type { Recordable } from '@vben-core/typings';
 
 import type { VbenButtonProps } from '../../../shadcn-ui';
-import type { SmartTableEmit } from '../types';
 import type {
   SmartSearchFormParameter,
   SmartSearchFormProps,
   SmartSearchFormSchema,
 } from '../types/SmartSearchFormType';
-import type { SmartTableRenderProps } from '../types/SmartTableCommonType';
+import type { SmartTableEmit } from '../types/SmartTableEventType';
 import type { SmartTableContextHandler } from '../types/SmartTableInnerType';
+import type { SmartTableRenderProps } from '../types/SmartTablePropsType';
 
 import { computed, h, ref, unref, watch } from 'vue';
 

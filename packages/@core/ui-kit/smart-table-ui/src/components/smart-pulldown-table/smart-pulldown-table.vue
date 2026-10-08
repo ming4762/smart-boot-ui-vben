@@ -14,7 +14,7 @@ import type {
   SmartPulldownTableEvent,
   SmartPulldownTableProps,
 } from '../../types/SmartPulldownTable';
-import type { SmartTableRenderProps } from '../../types/SmartTableCommonType';
+import type { SmartTableRenderProps } from '../../types/SmartTablePropsType';
 
 import {
   computed,

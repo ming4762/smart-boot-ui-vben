@@ -28,6 +28,7 @@
     "#/*": "./src/*"
   },
   "dependencies": {
+    "@smart-module/bpm": "workspace:*",
     "@smart-module/file": "workspace:*",
     "@smart-module/message": "workspace:*",
     "@smart-module/system": "workspace:*",

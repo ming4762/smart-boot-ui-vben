@@ -6,34 +6,29 @@ import type {
   VxeTablePropTypes,
 } from 'vxe-table';
 
-import type { VNode } from 'vue';
-
-import type { VbenFormProps } from '@vben-core/form-ui';
 import type { ClassType } from '@vben-core/typings';
 
 import type { SmartSearchFormProps } from './SmartSearchFormType';
+import type { SmartTableAuthConfig } from './SmartTableAdapterType';
 import type { SmartTableAddEditConfig } from './SmartTableAddEditType';
 import type { SmartTableProxyConfig } from './SmartTableAjaxType';
-import type { SmartTableAuthConfig } from './SmartTableAuthType';
-import type {
-  SmartTableButton,
-  SmartTableToolbarTool,
-} from './SmartTableButtonType';
 import type { SmartTableColumn } from './SmartTableColumnType';
-import type { RowTriggerMode, SmartTableSeqConfig } from './SmartTableRowType';
-import type {
-  SmartTableToolbarColumnConfig,
-  SmartTableToolbarSizeSetting,
-} from './SmartTableToolbarConfigType';
+import type { SmartTableProxyDeleteEventData } from './SmartTableEventType';
+import type { SmartTableToolbarConfig } from './SmartTableToolbarType';
 
-type SmartTableFormSlots =
-  | Record<string, (data: any) => VNode | VNode[]>
-  | string[];
+/**
+ * 行触发模式，单选/多选
+ */
+type RowTriggerMode = 'multiple' | 'single';
 
-interface SmartTableBasicFormConfig extends VbenFormProps {
-  class?: string;
-  slots?: SmartTableFormSlots;
+/**
+ * 序号配置项
+ */
+interface SmartTableSeqConfig<T = any> extends VxeTablePropTypes.SeqConfig<T> {
+  // 序号是否绑定分页
+  seqBindPage?: boolean;
 }
+
 /**
  * 表格尺寸 TODO：tiny未支持
  */
@@ -53,23 +48,10 @@ interface SmartCheckboxConfig<
   rowTrigger?: RowTriggerMode;
 }
 
-interface SmartTableToolbarConfig extends Omit<
-  VxeGridPropTypes.ToolbarConfig,
-  'buttons'
-> {
-  buttons?: SmartTableButton[];
-  column?: boolean | SmartTableToolbarColumnConfig;
-  // 是否显示搜索
-  showSearch?: boolean | SmartTableToolbarTool;
-  // 尺寸配置
-  sizeSetting?: boolean | SmartTableToolbarSizeSetting;
-  tools?: SmartTableToolbarTool[];
-}
-
 /**
  * 表格高度
  */
-type TableHeightType = 'auto' | number | string;
+type TableHeightType = number | string;
 
 /** SmartTable 扩展配置；行类型与原生 Grid、列及业务操作保持一致。 */
 interface SmartTableBasicProps<T = any> {
@@ -82,7 +64,7 @@ interface SmartTableBasicProps<T = any> {
   columns?: SmartTableColumn<T>[];
   height?: TableHeightType;
   /** SmartTable 删除完成事件沿用 status 结果，区别于 VXE 原生代理删除事件参数。 */
-  onProxyDelete?: (result: { status: boolean }) => void;
+  onProxyDelete?: (result: SmartTableProxyDeleteEventData) => void;
   // 分页配置
   pagerConfig?: boolean | VxeGridPropTypes.PagerConfig;
   proxyConfig?: SmartTableProxyConfig<T>;
@@ -96,10 +78,7 @@ interface SmartTableBasicProps<T = any> {
 }
 
 /** 原生 Grid 配置与事件，使用 SmartTable 扩展替换同名配置。 */
-export type SmartTableRenderProps<T = any> = Omit<
-  VxeGridEventProps<T>,
-  'onProxyDelete'
-> &
+type SmartTableProps<T = any> = Omit<VxeGridEventProps<T>, 'onProxyDelete'> &
   Omit<
     VxeGridProps<T>,
     | 'checkboxConfig'
@@ -112,9 +91,14 @@ export type SmartTableRenderProps<T = any> = Omit<
   > &
   SmartTableBasicProps<T>;
 
+/** 保留原有名称兼容调用方；公共属性统一由 SmartTableProps 定义。 */
+type SmartTableRenderProps<T = any> = SmartTableProps<T>;
+
 export type {
+  RowTriggerMode,
   SmartCheckboxConfig,
-  SmartTableBasicFormConfig,
+  SmartTableProps,
+  SmartTableRenderProps,
+  SmartTableSeqConfig,
   SmartTableSize,
-  SmartTableToolbarConfig,
 };

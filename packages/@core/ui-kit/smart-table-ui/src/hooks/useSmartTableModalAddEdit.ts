@@ -2,13 +2,13 @@ import type { ComputedRef, Ref, Slot, Slots } from 'vue';
 
 import type { ExtendedFormApi, VbenFormProps } from '@vben-core/form-ui';
 
-import type { SmartTableEmit } from '../types';
+import type { SmartTableEmit } from '../types/SmartTableEventType';
 import type {
   SmartAddEditModalCallbackData,
   SmartTableAddEditModalProps,
-} from '../types/SmartTableAddEditType';
-import type { SmartTableRenderProps } from '../types/SmartTableCommonType';
-import type { SmartTableContextHandler } from '../types/SmartTableInnerType';
+  SmartTableContextHandler,
+} from '../types/SmartTableInnerType';
+import type { SmartTableRenderProps } from '../types/SmartTablePropsType';
 
 import { computed, h, unref } from 'vue';
 

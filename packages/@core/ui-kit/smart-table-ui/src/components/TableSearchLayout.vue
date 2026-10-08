@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SmartTableLayoutProps } from '../types';
+import type { SmartTableLayoutProps } from '../types/SmartTableInnerType';
 
 import { computed, unref } from 'vue';
 

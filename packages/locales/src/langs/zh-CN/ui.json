@@ -126,6 +126,8 @@
       "internalServerError": "内部服务器错误，请稍后再试。"
     },
     "exceptionTitle": "系统发生错误，请提交错误，并联系管理员",
+    "feedbackFailed": "反馈尚未确认保存，请稍后重试；当前内容已保留。",
+    "feedbackUnavailable": "反馈服务暂不可用，请联系管理员；当前内容已保留。",
     "loginExpired": "登录过期"
   },
   "widgets": {

@@ -7,15 +7,18 @@ import { $t as t } from '@vben/locales';
 import { useVbenModal } from '@vben-core/popup-ui';
 import { globalShareState } from '@vben-core/shared/global-state';
 
+/** 弹窗向业务反馈接口提交的编号和反馈内容。 */
 interface FeedBack {
   exceptionNoList: number[];
   feedBackContent: string;
 }
 
+/** 异常反馈弹窗配置；反馈回调必须明确确认保存成功。 */
 interface Props {
   open?: boolean;
   exceptionNoList?: number[];
-  feedbackApi?: (feedback: FeedBack) => Promise<void>;
+  /** 返回 true 表示整批保存成功，失败可返回 false 或抛出请求错误。 */
+  feedbackApi?: (feedback: FeedBack) => Promise<boolean>;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -30,6 +33,7 @@ const model = reactive({
   feedbackMessage: '',
 });
 const submitLoading = ref(false);
+const submitError = ref('');
 
 const RenderTextarea = globalShareState.getComponents().Textarea;
 const RenderDefaultButton = globalShareState.getComponents().DefaultButton;
@@ -46,6 +50,7 @@ const [Modal, modalApi] = useVbenModal({
   onOpenChange: (isOpen) => {
     if (isOpen) {
       model.feedbackMessage = '';
+      submitError.value = '';
     }
   },
 });
@@ -68,16 +73,31 @@ watch(
   },
 );
 
+/** 提交反馈，只有收到保存成功确认才关闭；失败时保留用户输入供重试。 */
 const handleSubmit = async () => {
+  if (submitLoading.value) {
+    return;
+  }
+  submitError.value = '';
+  if (!props.feedbackApi) {
+    submitError.value = t('ui.fallback.feedbackUnavailable');
+    return;
+  }
   submitLoading.value = true;
   try {
-    await props.feedbackApi?.({
+    const saved = await props.feedbackApi({
       exceptionNoList: props.exceptionNoList || [],
       feedBackContent: model.feedbackMessage,
     });
+    // 同时防止旧后端返回 success(false)，或回调未返回确认值时误关闭。
+    if (saved !== true) {
+      submitError.value = t('ui.fallback.feedbackFailed');
+      return;
+    }
     handleHideModal();
   } catch {
-    // do nothing
+    // 请求拦截器可显示具体原因，弹窗仍保留未保存的内容并提供持续可见的提示。
+    submitError.value = t('ui.fallback.feedbackFailed');
   } finally {
     submitLoading.value = false;
   }
@@ -103,6 +123,9 @@ const handleSubmit = async () => {
             :rows="5"
             style="margin-top: 10px"
           />
+          <p v-if="submitError" class="text-destructive mt-2" role="alert">
+            {{ submitError }}
+          </p>
         </div>
       </div>
       <div class="exception-modal-button">

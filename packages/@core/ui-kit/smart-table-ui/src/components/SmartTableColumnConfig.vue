@@ -9,7 +9,7 @@ import type {
 
 import type { Recordable } from '@vben-core/typings';
 
-import type { SmartTableToolbarColumnConfig } from '../types/SmartTableToolbarConfigType';
+import type { SmartTableToolbarColumnConfig } from '../types/SmartTableToolbarType';
 
 import { computed, h, ref, unref, useTemplateRef } from 'vue';
 

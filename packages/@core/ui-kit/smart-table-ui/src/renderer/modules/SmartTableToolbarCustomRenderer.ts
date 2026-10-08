@@ -1,6 +1,6 @@
 import type { VxeComponentSlotType, VxeGlobalRendererHandles } from 'vxe-table';
 
-import type { SmartTableButton } from '../../types/SmartTableButtonType';
+import type { SmartTableButton } from '../../types/SmartTableToolbarType';
 
 import { h, unref } from 'vue';
 
@@ -9,8 +9,8 @@ import { omit } from '@vben-core/shared/utils';
 
 import VXETable from 'vxe-table';
 
-import { SmartTableToolbarCustomRenderer } from '../../types/SmartTableRenderType';
 import { getComponent } from '../../utils';
+import { SmartTableToolbarCustomRenderer } from '../constants';
 
 export default function smartTableToolbarCustomRenderer() {
   VXETable.renderer.add(SmartTableToolbarCustomRenderer, {

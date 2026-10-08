@@ -5,17 +5,16 @@ import type { Slots } from 'vue';
 
 import type { SmartAuthType } from '@vben-core/typings';
 
-import type { ExtendSmartTableApi, SmartTableRenderListeners } from './types';
-import type {
-  SmartTableAction,
-  SmartTableInnerActionType,
-} from './types/SmartTableActionType';
-import type { SmartTableRenderProps } from './types/SmartTableCommonType';
+import type { SmartTableApi } from './smart-table-api';
+import type { SmartTableAction } from './types/SmartTableActionType';
+import type { SmartTableRenderListeners } from './types/SmartTableEventType';
 import type {
   SmartTableContext,
   SmartTableContextHandler,
+  SmartTableInnerActionType,
   SmartTableInnerContext,
 } from './types/SmartTableInnerType';
+import type { SmartTableRenderProps } from './types/SmartTablePropsType';
 
 import {
   computed,
@@ -56,7 +55,7 @@ import { hasPermission } from './utils';
 
 /** 表格渲染与配置入口；行类型 T 贯穿 props、事件、实例操作，不传 api 时支持直接使用。 */
 interface Props extends SmartTableRenderProps<T> {
-  api?: ExtendSmartTableApi<T>;
+  api?: SmartTableApi<T>;
 }
 
 defineOptions({

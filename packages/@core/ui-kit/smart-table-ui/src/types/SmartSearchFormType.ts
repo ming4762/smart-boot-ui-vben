@@ -1,6 +1,6 @@
 import type { VbenFormFieldSchema } from '@vben-core/form-ui';
 
-import type { SmartTableBasicFormConfig } from './SmartTableCommonType';
+import type { SmartTableBasicFormConfig } from './SmartTableFormType';
 
 /**
  * 支持的搜索符号

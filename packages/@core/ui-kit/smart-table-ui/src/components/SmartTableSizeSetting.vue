@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { SmartTableSize } from '../types';
-import type { SmartTableToolbarSizeSetting } from '../types/SmartTableToolbarConfigType';
+import type { SmartTableToolbarSizeSetting } from '../types/SmartTableToolbarType';
 
 import { computed, onMounted, reactive, unref } from 'vue';
 

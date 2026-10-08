@@ -1,4 +1,5 @@
-import type { VxeToolbarPropTypes } from 'vxe-table';
+import type { VxeButtonProps } from 'vxe-pc-ui';
+import type { VxeGridPropTypes, VxeToolbarPropTypes } from 'vxe-table';
 
 import type { Component, ComputedRef, Ref, VNode } from 'vue';
 
@@ -33,7 +34,6 @@ type SmartTableButtonCode =
   | (string & {});
 
 type SmartTableButtonCustomRender = 'ant' | 'element';
-type SmartTableToolCode = 'show_search';
 
 /**
  * 下拉按钮配置
@@ -44,7 +44,7 @@ interface SmartTableBasicButtonDropdowns {
   code?: SmartTableButtonCode;
   disabled?: boolean | ComputedRef<boolean>;
   icon?: string;
-  name?: 'smart-auto' | string;
+  name?: string;
   round?: boolean;
   // 按钮状态
   status?: SmartTableButtonStatus;
@@ -62,6 +62,7 @@ interface SmartTableButtonRender {
   props?: any;
 }
 
+/** 工具栏按钮及递归下拉项配置。 */
 interface SmartTableButton extends SmartTableBasicButtonDropdowns {
   buttonRender?: SmartTableButtonRender;
   // 点击事件是否触发加载状态
@@ -81,8 +82,9 @@ interface SmartTableButton extends SmartTableBasicButtonDropdowns {
   transfer?: boolean;
 }
 
+/** 工具栏工具配置，可通过组件或插槽扩展。 */
 interface SmartTableToolbarTool extends VxeToolbarPropTypes.ToolConfig {
-  code?: SmartTableToolCode | string;
+  code?: string;
 
   component?: Component;
 
@@ -91,9 +93,39 @@ interface SmartTableToolbarTool extends VxeToolbarPropTypes.ToolConfig {
   slot?: ((tool: SmartTableToolbarTool) => [VNode] | string | VNode) | string;
 }
 
+/**
+ * 工具栏列设置配置
+ */
+interface SmartTableToolbarColumnConfig {
+  buttonProps?: VxeButtonProps;
+  trigger?: 'click' | 'hover' | 'manual';
+}
+
+/** 工具栏尺寸设置按钮配置。 */
+interface SmartTableToolbarSizeSetting {
+  buttonProps?: VxeButtonProps;
+}
+
+/** SmartTable 工具栏配置，组合按钮、工具及内置列和尺寸设置。 */
+interface SmartTableToolbarConfig extends Omit<
+  VxeGridPropTypes.ToolbarConfig,
+  'buttons'
+> {
+  buttons?: SmartTableButton[];
+  column?: boolean | SmartTableToolbarColumnConfig;
+  // 是否显示搜索
+  showSearch?: boolean | SmartTableToolbarTool;
+  // 尺寸配置
+  sizeSetting?: boolean | SmartTableToolbarSizeSetting;
+  tools?: SmartTableToolbarTool[];
+}
+
 export type {
   SmartTableButton,
   SmartTableButtonCode,
   SmartTableButtonRender,
+  SmartTableToolbarColumnConfig,
+  SmartTableToolbarConfig,
+  SmartTableToolbarSizeSetting,
   SmartTableToolbarTool,
 };

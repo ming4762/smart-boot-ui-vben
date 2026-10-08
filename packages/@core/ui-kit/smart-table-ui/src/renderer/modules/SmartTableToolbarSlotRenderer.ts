@@ -3,13 +3,13 @@ import type { VxeComponentSlotType, VxeGlobalRendererHandles } from 'vxe-table';
 import type {
   SmartTableButton,
   SmartTableToolbarTool,
-} from '../../types/SmartTableButtonType';
+} from '../../types/SmartTableToolbarType';
 
 import { isString } from '@vben-core/shared/utils';
 
 import VXETable from 'vxe-table';
 
-import { SmartTableToolbarSlotRenderer } from '../../types/SmartTableRenderType';
+import { SmartTableToolbarSlotRenderer } from '../constants';
 
 /**
  * 添加toolbar按钮插槽渲染器

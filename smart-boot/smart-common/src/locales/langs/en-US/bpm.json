@@ -1,0 +1,13 @@
+{
+  "title": "Approvals",
+  "category": "Categories",
+  "model": "Process models",
+  "instance": "Instances",
+  "workbench": "My approvals",
+  "refresh": "Load overview",
+  "loading": "Loading",
+  "forbidden": "You do not have permission to access this page.",
+  "empty": "No records",
+  "retry": "Loading failed. Please retry.",
+  "total": "{total} records"
+}

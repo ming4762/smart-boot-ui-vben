@@ -5,7 +5,7 @@ import { h, unref } from 'vue';
 import { VxeButton } from 'vxe-pc-ui';
 import VXETable from 'vxe-table';
 
-import { SmartTableToolbarVxeButtonRenderer } from '../../types/SmartTableRenderType';
+import { SmartTableToolbarVxeButtonRenderer } from '../constants';
 
 export default function smartTableToolbarVxeButtonRenderer() {
   VXETable.renderer.add(SmartTableToolbarVxeButtonRenderer, {

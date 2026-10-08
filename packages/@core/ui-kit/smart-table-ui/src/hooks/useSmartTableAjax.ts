@@ -2,14 +2,14 @@ import type { VxeGridPropTypes } from 'vxe-table';
 
 import type { ComputedRef } from 'vue';
 
-import type { SmartTableEmit } from '../types';
 import type {
   SmartTableAjaxQueryParams,
   SmartTableFetchParams,
   SmartTableProxyAjax,
 } from '../types/SmartTableAjaxType';
-import type { SmartTableRenderProps } from '../types/SmartTableCommonType';
+import type { SmartTableEmit } from '../types/SmartTableEventType';
 import type { SmartTableContextHandler } from '../types/SmartTableInnerType';
+import type { SmartTableRenderProps } from '../types/SmartTablePropsType';
 
 import { computed, h, nextTick, unref } from 'vue';
 

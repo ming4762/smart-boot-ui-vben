@@ -116,6 +116,8 @@
     "offlineError": "哎呀！網路錯誤",
     "offlineErrorDesc": "抱歉，無法連線到網際網路，請檢查您的網路連線並重試。",
     "comingSoon": "即將推出",
+    "feedbackFailed": "回饋尚未確認儲存，請稍後重試；目前內容已保留。",
+    "feedbackUnavailable": "回饋服務暫不可用，請聯絡管理員；目前內容已保留。",
     "http": {
       "requestTimeout": "請求超時，請稍後再試。",
       "networkError": "網路異常，請檢查您的網路連線後重試。",

@@ -2,8 +2,8 @@ import type { VxeGridDefines, VxeGridInstance } from 'vxe-table';
 
 import type { ComputedRef } from 'vue';
 
-import type { SmartTableEmit } from '../types';
-import type { SmartTableRenderProps } from '../types/SmartTableCommonType';
+import type { SmartTableEmit } from '../types/SmartTableEventType';
+import type { SmartTableRenderProps } from '../types/SmartTablePropsType';
 
 import { computed, unref } from 'vue';
 

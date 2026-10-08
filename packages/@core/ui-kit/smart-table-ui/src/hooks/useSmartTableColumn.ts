@@ -10,7 +10,7 @@ import type { SmartTableColumn } from '../types/SmartTableColumnType';
 import type {
   SmartTableRenderProps,
   SmartTableSize,
-} from '../types/SmartTableCommonType';
+} from '../types/SmartTablePropsType';
 
 import { computed, h, unref } from 'vue';
 

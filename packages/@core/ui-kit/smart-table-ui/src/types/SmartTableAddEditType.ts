@@ -2,7 +2,7 @@ import type { VNode } from 'vue';
 
 import type { ModalApiOptions } from '@vben-core/popup-ui';
 
-import type { SmartTableBasicFormConfig } from './SmartTableCommonType';
+import type { SmartTableBasicFormConfig } from './SmartTableFormType';
 
 interface SmartTableModalSlotProps {
   isAdd: boolean;
@@ -72,39 +72,10 @@ interface AfterSaveData<T = any> {
   updateRecords: T[];
 }
 
-/**
- * SmartTableAddEditProps
- */
-interface SmartTableAddEditModalProps<T = any> {
-  /** 等待保存后处理，仅返回 false 时停止完成事件与关闭流程，异常保留弹窗并反馈。 */
-  afterSave?: SmartTableAddEditConfig<T>['afterSave'];
-  beforeSave?: SmartTableAddEditConfig<T>['beforeSave'];
-  formConfig?: Partial<SmartTableAddEditFormConfig>;
-  saveFunction?: (data: any) => Promise<any>;
-  t: (code: string, ...args: string[]) => string;
-  tableId?: string;
-}
-
-/** 弹窗初始化数据及结果通知，用于等待生命周期中的异步加载和处理关闭竞态。 */
-interface SmartAddEditModalCallbackData<T = any> {
-  afterSave?: () => void;
-  formData?: Record<string, any>;
-  getFunction?: (data: T) => Promise<T>;
-  isAdd: boolean;
-  /** 初始化失败时向打开弹窗的 API 调用方传播异常。 */
-  onInitializeError?: (error: unknown) => void;
-  /** 初始化完成返回 true，关闭或校验失败返回 false；重复通知由 Promise 忽略。 */
-  onInitialized?: (ready: boolean) => void;
-  selectData?: T;
-  validateFunction?: SmartTableAddEditConfig<T>['afterLoadData'];
-}
-
 export type {
   AfterSaveData,
-  SmartAddEditModalCallbackData,
   SmartTableAddEditConfig,
   SmartTableAddEditFormConfig,
   SmartTableAddEditModalConfig,
-  SmartTableAddEditModalProps,
   SmartTableModalSlots,
 };

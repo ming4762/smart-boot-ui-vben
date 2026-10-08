@@ -2,8 +2,9 @@ import type { VxeGridPropTypes } from 'vxe-table';
 
 import type { Ref } from 'vue';
 
-import type { SmartTableAction, SmartTableProps } from './types';
+import type { SmartTableAction } from './types/SmartTableActionType';
 import type { SmartTableFetchParams } from './types/SmartTableAjaxType';
+import type { SmartTableProps } from './types/SmartTablePropsType';
 
 import { Store, useStore } from '@vben-core/shared/store';
 import {

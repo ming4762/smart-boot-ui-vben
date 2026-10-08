@@ -2,8 +2,10 @@ import type { Component, Slots } from 'vue';
 
 import type { SmartAuthType } from '@vben-core/typings';
 
-import type { SetupSmartTable } from './types';
-import type { SmartTableMessageHandler } from './types/SmartTableMessageType';
+import type {
+  SetupSmartTable,
+  SmartTableMessageHandler,
+} from './types/SmartTableAdapterType';
 
 import { defineComponent, watch } from 'vue';
 

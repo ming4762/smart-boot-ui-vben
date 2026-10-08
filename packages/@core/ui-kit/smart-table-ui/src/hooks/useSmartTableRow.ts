@@ -1,7 +1,7 @@
 import type { ComputedRef } from 'vue';
 
-import type { SmartTableRenderProps } from '../types/SmartTableCommonType';
 import type { SmartTableContextHandler } from '../types/SmartTableInnerType';
+import type { SmartTableRenderProps } from '../types/SmartTablePropsType';
 
 import { unref } from 'vue';
 

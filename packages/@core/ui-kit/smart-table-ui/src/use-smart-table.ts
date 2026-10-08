@@ -1,4 +1,4 @@
-import type { SmartTableProps } from './types';
+import type { SmartTableProps } from './types/SmartTablePropsType';
 
 import { defineComponent, h, isReactive, watch } from 'vue';
 

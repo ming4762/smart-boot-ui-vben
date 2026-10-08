@@ -2,18 +2,18 @@ import type { VxeGridListeners, VxeToolbarPropTypes } from 'vxe-table';
 
 import type { ComputedRef, Ref, Slots } from 'vue';
 
-import type { SmartTableEmit } from '../types';
-import type {
-  SmartTableButton,
-  SmartTableToolbarTool,
-} from '../types/SmartTableButtonType';
+import type { SmartTableEmit } from '../types/SmartTableEventType';
+import type { SmartTableContextHandler } from '../types/SmartTableInnerType';
 import type {
   SmartTableRenderProps,
   SmartTableSize,
+} from '../types/SmartTablePropsType';
+import type {
+  SmartTableButton,
   SmartTableToolbarConfig,
-} from '../types/SmartTableCommonType';
-import type { SmartTableContextHandler } from '../types/SmartTableInnerType';
-import type { SmartTableToolbarSizeSetting } from '../types/SmartTableToolbarConfigType';
+  SmartTableToolbarSizeSetting,
+  SmartTableToolbarTool,
+} from '../types/SmartTableToolbarType';
 
 import { computed, ref, unref } from 'vue';
 
@@ -29,7 +29,7 @@ import {
   SmartTableToolbarCustomRenderer,
   SmartTableToolbarSlotRenderer,
   SmartTableToolbarVxeButtonRenderer,
-} from '../types/SmartTableRenderType';
+} from '../renderer/constants';
 
 interface RefreshConfig {
   refresh: VxeToolbarPropTypes.Refresh;

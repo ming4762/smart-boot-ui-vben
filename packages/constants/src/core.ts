@@ -32,6 +32,8 @@ export const SUPPORT_LANGUAGES: LanguageOption<SupportedLanguagesType>[] = [
 export enum ApiServiceEnum {
   NONE = '',
   SMART_AUTH = 'smart-auth',
+  /** BPM 用户管理接口，独立网关服务标识。 */
+  SMART_BPM = 'smart-bpm',
   // 代码生成器
   SMART_CODE = 'smart-code',
   SMART_FILE = 'smart-file',

@@ -1,0 +1,13 @@
+{
+  "title": "流程审批",
+  "category": "流程分类",
+  "model": "流程模型",
+  "instance": "审批实例",
+  "workbench": "我的审批",
+  "refresh": "刷新",
+  "loading": "加载中",
+  "forbidden": "您没有此入口的访问权限。",
+  "empty": "暂无数据",
+  "retry": "加载失败，请重试。",
+  "total": "共 {total} 条"
+}

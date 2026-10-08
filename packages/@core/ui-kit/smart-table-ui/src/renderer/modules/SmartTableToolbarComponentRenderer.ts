@@ -4,7 +4,7 @@ import { h } from 'vue';
 
 import VXETable from 'vxe-table';
 
-import { SmartTableToolbarComponentRenderer } from '../../types/SmartTableRenderType';
+import { SmartTableToolbarComponentRenderer } from '../constants';
 
 export default function smartTableToolbarComponentRenderer() {
   VXETable.renderer.add(SmartTableToolbarComponentRenderer, {

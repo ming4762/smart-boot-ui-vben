@@ -1,6 +1,6 @@
 import type { Slot, Slots } from 'vue';
 
-import type { SmartTableBasicFormConfig } from '../types/SmartTableCommonType';
+import type { SmartTableBasicFormConfig } from '../types/SmartTableFormType';
 
 import { getFormFieldSchemas } from '@vben-core/form-ui';
 import { isString } from '@vben-core/shared/utils';

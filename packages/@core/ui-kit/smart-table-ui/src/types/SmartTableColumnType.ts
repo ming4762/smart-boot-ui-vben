@@ -18,8 +18,6 @@ type SmartTableColumnComponent =
   | 'tag'
   | 'useYnTag';
 
-type SmartColumnAutoClass = 'Boolean';
-
 /**
  * 可编辑表格组件
  */
@@ -107,7 +105,7 @@ interface SmartTableColumn<T = any> extends Omit<
   'children' | 'editRender' | 'type'
 > {
   // 自动class
-  autoClass?: SmartColumnAutoClass;
+  autoClass?: SmartTableColumnAutoClass;
   /** 分组子列同样支持 SmartTable 的编辑校验扩展。 */
   children?: SmartTableColumn<T>[];
   component?: SmartTableColumnComponent;

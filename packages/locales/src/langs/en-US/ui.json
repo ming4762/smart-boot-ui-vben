@@ -126,6 +126,8 @@
       "internalServerError": "Internal Server Error. Something went wrong on our end. Please try again later."
     },
     "exceptionTitle": "An error has occurred in the system, please submit the error and contact the administrator",
+    "feedbackFailed": "Feedback has not been confirmed as saved. Please try again later; your input has been kept.",
+    "feedbackUnavailable": "Feedback is currently unavailable. Please contact the administrator; your input has been kept.",
     "loginExpired": "Login has expired"
   },
   "widgets": {

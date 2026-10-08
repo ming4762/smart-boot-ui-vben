@@ -8,6 +8,13 @@ export const MODULE_PATH_MAPPING: Map<string, ModulePathMapping> = new Map<
   ModulePathMapping
 >([
   [
+    '/modules/smart-bpm',
+    {
+      filePath: '/smart-boot/smart-modules/smart-module-bpm/src',
+      moduleName: '@smart-module/bpm',
+    },
+  ],
+  [
     '/modules/smart-code',
     {
       filePath: '/smart-boot/smart-modules/smart-module-code/src',
