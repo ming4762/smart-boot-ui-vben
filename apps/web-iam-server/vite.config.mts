@@ -7,14 +7,14 @@ export default defineConfig(async () => {
       plugins: [SmartModulesVirtualPlugin()],
       server: {
         allowedHosts: true,
-        // proxy: {
-        //   '/api': {
-        //     changeOrigin: true,
-        //     rewrite: (path) => path.replace(/^\/api/, ''),
-        //     target: 'http://localhost:7080',
-        //     ws: true,
-        //   },
-        // },
+        proxy: {
+          '/api': {
+            changeOrigin: true,
+            rewrite: (path) => path.replace(/^\/api/, ''),
+            target: 'http://localhost:7080',
+            ws: true,
+          },
+        },
       },
     },
   };
