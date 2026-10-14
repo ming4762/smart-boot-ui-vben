@@ -48,6 +48,37 @@ let activeData: SmartAddEditModalCallbackData | undefined;
 const [From, formApi] = useVbenForm({});
 
 /**
+ * 提示尚未由请求层展示的异常，兼容本地 Error 和请求错误对象。
+ * @param error 保存或初始化过程中捕获的异常
+ * @returns 展示错误提示，已处理的异常不再提示
+ */
+const showUnprocessedError = (error: unknown): void => {
+  const requestError = error as
+    | null
+    | undefined
+    | {
+        data?: { message?: unknown };
+        isProcessed?: boolean;
+        message?: unknown;
+        response?: { data?: { message?: unknown } };
+      };
+  // 请求层提示后仍会拒绝 Promise，弹窗只负责未提示的异常。
+  if (requestError?.isProcessed) {
+    return;
+  }
+  const message =
+    typeof error === 'string'
+      ? error
+      : (requestError?.data?.message ??
+        requestError?.response?.data?.message ??
+        requestError?.message);
+  // 未提供有效消息时使用通用提示，避免普通对象被转成 [object Object]。
+  errorMessage(
+    typeof message === 'string' && message ? message : '操作失败，请稍后再试',
+  );
+};
+
+/**
  * 获取所有on开头的函数
  */
 const computedOnFunction = computed(() => {
@@ -159,9 +190,9 @@ const [Modal, modalApi] = useVbenModal<SmartAddEditModalCallbackData>({
       // 关闭弹窗
       await modalApi.close();
     } catch (error) {
-      // ModalApi 不等待 onConfirm 的返回值，保存错误在当前弹窗反馈，保留表单供用户处理。
+      // ModalApi 不等待 onConfirm 的返回值，在此处理未提示的错误并保留表单。
       if (version === openVersion) {
-        errorMessage(error instanceof Error ? error.message : String(error));
+        showUnprocessedError(error);
       }
       return false;
     } finally {
@@ -234,7 +265,7 @@ const [Modal, modalApi] = useVbenModal<SmartAddEditModalCallbackData>({
         if (data?.onInitializeError) {
           data.onInitializeError(error);
         } else {
-          errorMessage(error instanceof Error ? error.message : String(error));
+          showUnprocessedError(error);
         }
         await modalApi.close();
       }

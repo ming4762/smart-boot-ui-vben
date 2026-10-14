@@ -193,8 +193,11 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
           content: errorMessageStr,
           zIndex: 10_000,
         });
+        // 保留异常传播，并告知调用方错误已展示，避免重复提示。
+        error.isProcessed = true;
       } else if (!errorMessageMode || errorMessageMode === 'message') {
         errorMessage(responseData.code ? responseData : errorMessageStr);
+        error.isProcessed = true;
       } else {
         console.error(errorMessageStr);
       }
