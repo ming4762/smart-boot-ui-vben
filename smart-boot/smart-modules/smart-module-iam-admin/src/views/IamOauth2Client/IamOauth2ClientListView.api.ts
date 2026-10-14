@@ -3,6 +3,7 @@ import { ApiServiceEnum, requestClient } from '@smart/common/api';
 enum Api {
   batchSaveUpdate = 'iam/oauth2/client/saveUpdateBatch',
   delete = 'iam/oauth2/client/batchDeleteById',
+  generateSecret = 'iam/oauth2/client/generateSecret',
   getById = 'iam/oauth2/client/getById',
   initializationStatus = 'iam/oauth2/client/initializationStatus',
   initialize = 'iam/oauth2/client/initialize',
@@ -10,6 +11,24 @@ enum Api {
   listTenant = '/sys/tenant/manager/list',
   setUseYn = 'iam/oauth2/client/setUseYn',
 }
+
+/** OAuth2 客户端密钥对：明文供客户端使用，编码后的密钥供服务端保存。 */
+export interface ClientSecretPair {
+  clientSecret: string;
+  serverSecret: string;
+}
+
+/**
+ * 生成 OAuth2 客户端密钥对，不直接修改已保存的客户端。
+ *
+ * @returns 客户端明文密钥和服务端编码密钥
+ * @throws 请求失败时由 requestClient 抛出异常
+ */
+export const generateClientSecretApi = () => {
+  return requestClient.post<ClientSecretPair>(Api.generateSecret, undefined, {
+    service: ApiServiceEnum.SMART_SSO_SERVER,
+  });
+};
 
 export interface ClientInitializationStatus {
   initialized: boolean;

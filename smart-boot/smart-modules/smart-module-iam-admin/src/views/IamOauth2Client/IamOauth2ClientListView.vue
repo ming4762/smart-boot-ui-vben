@@ -10,8 +10,9 @@ import { useSizeSetting } from '@vben/hooks';
 import { $t as t } from '@vben/locales';
 import { convertToTimezone } from '@vben/utils';
 
-import { CheckableTagGroup } from 'antdv-next';
+import { Button, CheckableTagGroup, Input } from 'antdv-next';
 
+import { useClientSecret } from './hooks/useClientSecret';
 import IamOauth2ClientInitializeModal from './IamOauth2ClientInitializeModal.vue';
 import {
   batchSaveUpdateApi,
@@ -121,6 +122,8 @@ const [SmartTable, tableApi] = useSmartTable({
   },
 });
 
+const { generateClientSecret, generatingSecret } = useClientSecret(tableApi);
+
 /**
  * 复制指定客户端并以新增模式打开表单。
  *
@@ -170,6 +173,20 @@ const getActions = (row: Record<string, any>): SmartTableActionItem[] => {
     <SmartTable class="smart-table-padding" :size="getTableSize as never">
       <template #table-operation="{ row }">
         <SmartVxeTableAction :actions="getActions(row)" />
+      </template>
+      <template #form-clientSecret="{ componentProps }">
+        <div class="flex w-full items-center gap-2">
+          <Input v-bind="componentProps" />
+          <Button
+            type="primary"
+            class="shrink-0"
+            :loading="generatingSecret"
+            :size="componentProps.size"
+            @click="generateClientSecret"
+          >
+            生成密钥
+          </Button>
+        </div>
       </template>
       <template #form-clientAuthenticationMethods="{ componentField, values }">
         <CheckableTagGroup

@@ -254,10 +254,12 @@ export const getFormSchemas = (): VbenFormSchema[] => {
       fieldName: 'clientSecret',
       label: t('sso.oauth2.client.title.clientSecret'),
       component: 'Input',
+      slot: 'form-clientSecret',
       componentProps: {
-        placeholder: '如果不配置，使用全局秘钥',
+        placeholder: '请输入服务端密钥或点击生成密钥',
       },
       formItemClass: 'col-span-2',
+      rules: 'required',
     },
     {
       fieldName: 'clientSecretExpire',
