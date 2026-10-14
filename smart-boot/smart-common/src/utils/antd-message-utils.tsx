@@ -130,9 +130,16 @@ const createError500Modal = (e: HttpResponse) => {
   handleShow(exceptionNo);
 };
 
+/**
+ * 展示错误提示，相同文本通过稳定 key 更新已有消息，避免并发请求重复弹出。
+ *
+ * @param e 错误对象、接口响应或提示文本
+ * @returns 普通消息的关闭句柄；500 异常详情处理返回 undefined 或 false
+ * @throws 消息组件或异常详情处理发生的异常会向调用方传播
+ */
 const errorMessage = (e: Error | HttpResponse | string) => {
   if (isString(e)) {
-    return Message.error(e);
+    return Message.error({ content: e, key: `smart-error-message:${e}` });
   }
   console.error(e);
   const code = (e as any).code;
@@ -141,7 +148,10 @@ const errorMessage = (e: Error | HttpResponse | string) => {
       return createError500Modal(e as HttpResponse);
     }
     default: {
-      return Message.error(e.message);
+      return Message.error({
+        content: e.message,
+        key: `smart-error-message:${e.message}`,
+      });
     }
   }
 };
