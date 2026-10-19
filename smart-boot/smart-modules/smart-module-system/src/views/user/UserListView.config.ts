@@ -136,7 +136,21 @@ export const getTableColumns = (): SmartTableColumn[] => {
   ];
 };
 
-export const getAddEditFormSchemas = (): VbenFormSchema[] => {
+/** 用户表单的场景差异；部门查询始终由对应租户上下文提供。 */
+interface UserFormOptions {
+  listDepts?: typeof getDeptTreeListApi;
+  mode?: 'current' | 'tenant';
+}
+
+/**
+ * 创建用户共用表单，保留当前租户的扩展字段和系统用户部门限制。
+ * @param options 场景及部门查询接口，默认使用当前租户
+ * @returns 用户新增和编辑表单字段
+ */
+export const getAddEditFormSchemas = (
+  options: UserFormOptions = {},
+): VbenFormSchema[] => {
+  const isCurrentTenant = options.mode !== 'tenant';
   return [
     {
       label: '',
@@ -157,14 +171,18 @@ export const getAddEditFormSchemas = (): VbenFormSchema[] => {
       component: 'Input',
       rules: 'required',
     },
-    {
-      label: 'SN Code',
-      fieldName: 'snCode',
-      component: 'Input',
-      componentProps: {
-        maxlength: 50,
-      },
-    },
+    ...(isCurrentTenant
+      ? [
+          {
+            label: 'SN Code',
+            fieldName: 'snCode',
+            component: 'Input' as const,
+            componentProps: {
+              maxlength: 50,
+            },
+          },
+        ]
+      : []),
     {
       label: t('system.views.user.table.fullName'),
       fieldName: 'fullName',
@@ -181,15 +199,19 @@ export const getAddEditFormSchemas = (): VbenFormSchema[] => {
       fieldName: 'mobile',
       component: 'Input',
     },
-    {
-      label: t('system.views.user.table.timezone'),
-      fieldName: 'timezone',
-      component: 'ApiDictSelect',
-      componentProps: {
-        dictCode: 'SYSTEM_TIMEZONE_OPTIONS',
-        class: 'w-full',
-      },
-    },
+    ...(isCurrentTenant
+      ? [
+          {
+            label: t('system.views.user.table.timezone'),
+            fieldName: 'timezone',
+            component: 'ApiDictSelect' as const,
+            componentProps: {
+              dictCode: 'SYSTEM_TIMEZONE_OPTIONS',
+              class: 'w-full',
+            },
+          },
+        ]
+      : []),
     {
       label: t('common.table.seq'),
       fieldName: 'seq',
@@ -206,19 +228,20 @@ export const getAddEditFormSchemas = (): VbenFormSchema[] => {
       label: t('system.views.user.form.dept'),
       fieldName: 'deptIdList',
       component: 'ApiTreeSelect',
-      dependencies: {
-        triggerFields: ['userType'],
-        resolve({ values }) {
-          return {
-            disabled: values.userType === SYS_USER_TYPE,
-          };
-        },
-      },
+      // 系统用户部门保护沿用当前租户页面规则，绑定页签保留原有编辑行为。
+      dependencies: isCurrentTenant
+        ? {
+            triggerFields: ['userType'],
+            resolve({ values }) {
+              return { disabled: values.userType === SYS_USER_TYPE };
+            },
+          }
+        : undefined,
       controlClass: 'w-full',
       componentProps: {
         showSearch: true,
         multiple: true,
-        api: getDeptTreeListApi,
+        api: options.listDepts ?? getDeptTreeListApi,
         allowClear: true,
         childrenField: 'children',
         labelField: 'deptName',

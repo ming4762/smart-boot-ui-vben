@@ -14,6 +14,7 @@ import {
 } from '@vben/common-ui';
 import { $t as t } from '@vben/locales';
 
+import { getAddEditFormSchemas } from '../../user/UserListView.config';
 import { listNoBindPackageByTenantIdApi } from '../tenantManager/SysTenantListView.api';
 import { listDeptTreeByTenantApi } from './SysTenantManagerPlatformView.api';
 
@@ -522,74 +523,15 @@ export enum Permission {
 }
 
 /**
- * 租户管理 添加修改用户表单
+ * 使用共用用户表单，并将部门查询固定到平台选择的租户。
+ * @param tenantIdRef 目标租户ID
+ * @returns 租户用户新增和编辑表单
  */
 export const getAddEditUserFormSchemas = (
   tenantIdRef: Ref<number | string | undefined>,
 ): VbenFormSchema[] => {
-  return [
-    {
-      label: '',
-      fieldName: 'userId',
-      component: 'Input',
-      dependencies: {
-        triggerFields: ['id'],
-        resolve() {
-          return {
-            show: false,
-          };
-        },
-      },
-    },
-    {
-      label: t('system.views.user.table.username'),
-      fieldName: 'username',
-      component: 'Input',
-      rules: 'required',
-    },
-    {
-      label: t('system.views.user.table.fullName'),
-      fieldName: 'fullName',
-      component: 'Input',
-      rules: 'required',
-    },
-    {
-      label: t('system.views.user.table.email'),
-      fieldName: 'email',
-      component: 'Input',
-    },
-    {
-      label: t('system.views.user.table.mobile'),
-      fieldName: 'mobile',
-      component: 'Input',
-    },
-    {
-      label: t('common.table.seq'),
-      fieldName: 'seq',
-      component: 'Input',
-      rules: 'required',
-      defaultValue: 1,
-      componentProps: {
-        style: {
-          width: '100%',
-        },
-      },
-    },
-    {
-      label: t('system.views.user.form.dept'),
-      fieldName: 'deptIdList',
-      component: 'ApiTreeSelect',
-      controlClass: 'w-full',
-      componentProps: {
-        showSearch: true,
-        multiple: true,
-        api: () => listDeptTreeByTenantApi(unref(tenantIdRef)),
-        allowClear: true,
-        childrenField: 'children',
-        labelField: 'deptName',
-        valueField: 'deptId',
-        placeholder: t('system.views.user.validate.selectDept'),
-      },
-    },
-  ];
+  return getAddEditFormSchemas({
+    mode: 'tenant',
+    listDepts: () => listDeptTreeByTenantApi(unref(tenantIdRef)),
+  });
 };

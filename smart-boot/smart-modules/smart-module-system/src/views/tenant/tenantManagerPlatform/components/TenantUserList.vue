@@ -1,31 +1,19 @@
 <script setup lang="ts">
+import type { ExtendSmartTableApi } from '@vben/common-ui';
+
+import type { UserManagementAdapter } from '../../../user/UserManagementPanel.types';
 import type { SysTenantProps } from '../SysTenantManagerPlatformView.confg';
 
-import type { UserFields } from '#/api/UserApi';
+import { toRefs, unref, useTemplateRef } from 'vue';
 
-import { computed, ref, toRefs, unref } from 'vue';
-
-import { useSmartTable, useVbenModal } from '@vben/common-ui';
-import { useTabLazy } from '@vben/hooks';
+import { useVbenModal } from '@vben/common-ui';
 import { $t as t } from '@vben/locales';
 import { useUserStore } from '@vben/stores';
 
-import {
-  createConfirm,
-  successMessage,
-  warnMessage,
-} from '@smart/common/utils';
-import { SmartAuthButton } from '@smart/components';
-import { useClipboard } from '@vueuse/core';
+import { createConfirm, warnMessage } from '@smart/common/utils';
 
-import {
-  createUserAccountApi,
-  createUserApi,
-  deleteUserByIdApi,
-  updateUserApi,
-} from '#/api/UserApi';
-import { showInitialPasswords } from '#/views/user/showInitialPasswords';
-
+import { Permission as UserPermission } from '../../../user/UserListView.config';
+import UserManagementPanel from '../../../user/UserManagementPanel.vue';
 import {
   getUserByTenantIdWithDeptApi,
   listTenantUserApi,
@@ -39,191 +27,153 @@ import {
 } from '../SysTenantManagerPlatformView.confg';
 import TenantBindUserModal from './TenantBindUserModal.vue';
 
+/** 平台租户用户页签，保留指定租户及激活状态。 */
 interface Props extends SysTenantProps {}
 
 const props = defineProps<Props>();
-const { tenantId: tenantIdRef, activated } = toRefs(props);
+const { tenantId: tenantIdRef } = toRefs(props);
 
-/**
- * 监控当前tab是否激活
- * 激活时，自动查询数据
- */
-useTabLazy(tenantIdRef, activated, () => tableApi.query());
+const panelRef =
+  useTemplateRef<InstanceType<typeof UserManagementPanel>>('panel');
 
 const { getIsPlatformTenant } = useUserStore();
-const { copy } = useClipboard({ legacy: true });
 
 const [RenderTenantBindUserModal, modalApi] = useVbenModal({
   connectedComponent: TenantBindUserModal,
 });
 
-const [SmartTable, tableApi] = useSmartTable({
-  id: 'system-tenant-userList',
-  border: true,
-  height: 'auto',
-  stripe: true,
-  customConfig: { storage: true },
-  columns: getTabUserListColumns(),
-  showOverflow: 'tooltip',
-  rowConfig: {
-    isHover: true,
-    isCurrent: true,
-  },
-  columnConfig: {
-    resizable: true,
-  },
-  checkboxConfig: true,
-  pagerConfig: true,
-  useSearchForm: true,
-  searchFormConfig: {
-    layout: 'inline',
-    schema: getTabUserListSearchSchemas(),
-    actionWrapperClass: 'col-span-1 pb-2 ml-1.5 gap-1',
-    commonConfig: {
-      componentProps: {
-        style: {
-          maxWidth: '150px',
+/** 租户绑定列表保留绑定审计字段及独立查询，用户写入由公共面板负责。 */
+const adapter: UserManagementAdapter = {
+  prepareCreateAccounts,
+  createTableOptions({ getTableApi, createAccounts }) {
+    return {
+      id: 'system-tenant-userList',
+      columns: getTabUserListColumns(),
+      rowConfig: {
+        isHover: true,
+        isCurrent: true,
+      },
+      searchFormConfig: {
+        layout: 'inline',
+        schema: getTabUserListSearchSchemas(),
+        actionWrapperClass: 'col-span-1 pb-2 ml-1.5 gap-1',
+        commonConfig: {
+          componentProps: {
+            style: {
+              maxWidth: '150px',
+            },
+          },
+          labelWidth: 70,
+          formItemClass: 'pb-2',
         },
       },
-      labelWidth: 70,
-      formItemClass: 'pb-2',
-    },
-  },
-  addEditConfig: {
-    modalConfig: {
-      class: 'w-[700px]',
-      slots: {
-        'center-footer': 'save-and-create-account',
+      addEditConfig: {
+        formConfig: {
+          schema: getAddEditUserFormSchemas(tenantIdRef),
+        },
       },
-    },
-    formConfig: {
-      schema: getAddEditUserFormSchemas(tenantIdRef),
-    },
-  },
-  proxyConfig: {
-    ajax: {
-      async query({ ajaxParameter }) {
-        const tenantId = props.tenantId;
-        if (!tenantId) {
-          return {
-            rows: [],
-            total: 0,
-          };
-        }
-        return listTenantUserApi({
-          ...ajaxParameter,
-          tenantId,
-        });
-      },
-      delete({ body: { removeRecords } }) {
-        const userIdList = removeRecords.map((item) => item.userId);
-        return deleteUserByIdApi(props.tenantId, userIdList);
-      },
-      save({ body: { insertRecords, updateRecords } }) {
-        if (!props.tenantId) {
-          throw new Error('租户ID不能为空');
-        }
-        const dataList = [...insertRecords, ...updateRecords];
-        if (dataList.length > 1) {
-          throw new Error('不支持批量操作');
-        }
-        if (insertRecords.length > 0) {
-          return createUserApi({
-            ...insertRecords[0],
-            createAccount: false,
-            tenantId: props.tenantId,
-          });
-        }
-        if (updateRecords.length > 0) {
-          return updateUserApi({
-            ...updateRecords[0],
-            tenantId: props.tenantId,
-          });
-        }
-        return Promise.resolve(false);
-      },
-      getById(params: any): Promise<any> {
-        if (!props.tenantId) {
-          return Promise.resolve({});
-        }
-        return getUserByTenantIdWithDeptApi(props.tenantId, params.userId);
-      },
-    },
-  },
-  toolbarConfig: {
-    zoom: true,
-    refresh: true,
-    custom: true,
-    buttons: [
-      {
-        code: 'ModalAdd',
-        props: computed(() => {
-          return {
-            onClick: () => {
-              if (!props.tenantId) {
-                warnMessage(
-                  t('system.views.tenant.manager.message.selectTenant'),
-                );
-                return false;
-              }
-              tableApi.showAddModal();
-            },
-          };
-        }),
-      },
-      {
-        code: 'ModalEdit',
-      },
-      {
-        name: t('system.views.tenant.manager.button.user.bind'),
-        customRender: 'ant',
-        auth: Permission.bindUser,
-        props: {
-          type: 'primary',
-          preIcon: 'ant-design:plus-outlined',
-          onClick: () => {
-            if (!props.tenantId) {
-              warnMessage(
-                t('system.views.tenant.manager.message.selectTenant'),
-              );
-              return false;
+      proxyConfig: {
+        ajax: {
+          async query({ ajaxParameter }) {
+            const tenantId = props.tenantId;
+            if (!tenantId) {
+              return {
+                rows: [],
+                total: 0,
+              };
             }
-            modalApi.setData({
-              tenantId: props.tenantId,
+            return listTenantUserApi({
+              ...ajaxParameter,
+              tenantId,
             });
-            modalApi.open();
+          },
+          getById(params: any): Promise<any> {
+            if (!props.tenantId) {
+              return Promise.resolve({});
+            }
+            return getUserByTenantIdWithDeptApi(props.tenantId, params.userId);
           },
         },
       },
-      {
-        name: t('system.views.tenant.manager.button.user.unBind'),
-        customRender: 'ant',
-        props: {
-          type: 'primary',
-          danger: true,
-          preIcon: 'ant-design:close-outlined',
-          onClick: () => handleRemoveBind(),
-        },
+      toolbarConfig: {
+        zoom: true,
+        refresh: true,
+        custom: true,
+        buttons: [
+          {
+            code: 'ModalAdd',
+            auth: UserPermission.add,
+            props: {
+              onClick: () => {
+                if (!props.tenantId) {
+                  warnMessage(
+                    t('system.views.tenant.manager.message.selectTenant'),
+                  );
+                  return false;
+                }
+                getTableApi().showAddModal();
+              },
+            },
+          },
+          {
+            code: 'ModalEdit',
+            auth: UserPermission.update,
+          },
+          {
+            name: t('system.views.tenant.manager.button.user.bind'),
+            customRender: 'ant',
+            auth: Permission.bindUser,
+            props: {
+              type: 'primary',
+              preIcon: 'ant-design:plus-outlined',
+              onClick: () => {
+                if (!props.tenantId) {
+                  warnMessage(
+                    t('system.views.tenant.manager.message.selectTenant'),
+                  );
+                  return false;
+                }
+                modalApi.setData({
+                  tenantId: props.tenantId,
+                });
+                modalApi.open();
+              },
+            },
+          },
+          {
+            name: t('system.views.tenant.manager.button.user.unBind'),
+            auth: Permission.bindUser,
+            customRender: 'ant',
+            props: {
+              type: 'primary',
+              danger: true,
+              preIcon: 'ant-design:close-outlined',
+              onClick: () => handleRemoveBind(getTableApi()),
+            },
+          },
+          {
+            name: t('system.views.tenant.manager.button.user.createAccount'),
+            auth: UserPermission.createAccount,
+            customRender: 'ant',
+            visible: unref(getIsPlatformTenant),
+            props: {
+              type: 'primary',
+              preIcon: 'ant-design:user-add-outlined',
+              onClick: () => createAccounts(),
+            },
+          },
+          {
+            code: 'delete',
+            auth: UserPermission.delete,
+          },
+        ],
       },
-      {
-        name: t('system.views.tenant.manager.button.user.createAccount'),
-        customRender: 'ant',
-        visible: unref(getIsPlatformTenant),
-        props: {
-          type: 'primary',
-          preIcon: 'ant-design:user-add-outlined',
-          onClick: () => handleCreateAccount(),
-        },
-      },
-      {
-        code: 'delete',
-      },
-    ],
+    };
   },
-});
+};
 
-const handleCreateAccount = () => {
-  const selectRows = tableApi.getGrid().getCheckboxRecords();
+/** 绑定列表仅为尚未创建账户的用户创建账户，保留部分选择时的确认提示。 */
+function prepareCreateAccounts(selectRows: any[]) {
   if (selectRows.length === 0) {
     warnMessage(t('system.views.tenant.manager.message.selectUser'));
     return false;
@@ -240,27 +190,23 @@ const handleCreateAccount = () => {
   if (createAccountList.length < selectRows.length) {
     i18nKey = 'system.views.tenant.manager.message.hasCreateAccount';
   }
-  createConfirm({
-    content: t(i18nKey),
-    iconType: 'warning',
-    async onOk() {
-      const passwords = await createUserAccountApi({
-        tenantId: props.tenantId,
-        userIdList: createAccountList.map((item) => item.userId),
-      });
-      successMessage(
-        t('system.views.tenant.manager.message.createAccountSuccess'),
-      );
-      showInitialPasswords(passwords, copy);
-      tableApi.query();
-    },
-  });
-};
+  return {
+    userIdList: createAccountList.map((item) => item.userId),
+    confirmContent: t(i18nKey),
+    successText: t('system.views.tenant.manager.message.createAccountSuccess'),
+  };
+}
 
 /**
  * 解绑用户
  */
-const handleRemoveBind = () => {
+const handleRemoveBind = (tableApi: ExtendSmartTableApi) => {
+  // 确认框期间可能切换租户，固定用户选择对应的租户。
+  const tenantId = props.tenantId;
+  if (!tenantId) {
+    warnMessage(t('system.views.tenant.manager.message.selectTenant'));
+    return false;
+  }
   const selectRows = tableApi.getGrid().getCheckboxRecords();
   if (selectRows.length === 0) {
     warnMessage(t('system.views.tenant.manager.message.selectUser'));
@@ -272,67 +218,31 @@ const handleRemoveBind = () => {
     async onOk() {
       await removeBindUserApi({
         userIdList: selectRows.map((item) => item.userId),
-        tenantId: props.tenantId,
+        tenantId,
       });
-      tableApi.query();
+      // 切换租户会销毁原表格，旧确认操作完成后无需刷新已卸载的实例。
+      if (tableApi.isMounted) {
+        await tableApi.query();
+      }
     },
   });
 };
 
-/**
- * 保存用户并创建账户
- */
-const userSaveLoadingRef = ref(false);
-const handleSaveCreateAccount = async () => {
-  const addEditModalApi = tableApi.getAddEditModal();
-  const addEditFormApi = tableApi.getAddEditForm();
-  if (!addEditFormApi || !addEditModalApi) {
-    return false;
-  }
-  const { valid } = await addEditFormApi.validate();
-  if (!valid) {
-    return false;
-  }
-  try {
-    addEditModalApi.setState({ confirmLoading: true });
-    userSaveLoadingRef.value = true;
-    const formData = (await addEditFormApi.getValues()) as UserFields;
-    if (!props.tenantId) {
-      throw new Error('租户ID不能为空');
-    }
-    const result = await createUserApi({
-      ...formData,
-      createAccount: true,
-      tenantId: props.tenantId,
-    });
-    successMessage(t('common.message.operationSucceeded'));
-    tableApi.query();
-    addEditModalApi.close();
-    if (result.initialPassword) {
-      showInitialPasswords({ [result.userId]: result.initialPassword }, copy);
-    }
-  } finally {
-    addEditModalApi.setState({ confirmLoading: false });
-    userSaveLoadingRef.value = false;
-  }
-};
+/** 绑定完成后刷新当前租户的用户列表。 */
+const handleAfterBind = () => panelRef.value?.query();
 </script>
 
 <template>
   <div class="tenant-user-container h-full">
-    <SmartTable>
-      <template #save-and-create-account="{ isAdd }">
-        <SmartAuthButton
-          v-if="isAdd"
-          :loading="userSaveLoadingRef"
-          @click="handleSaveCreateAccount"
-          type="primary"
-        >
-          {{ t('system.views.user.button.saveAndCreateAccount') }}
-        </SmartAuthButton>
-      </template>
-    </SmartTable>
-    <RenderTenantBindUserModal @after-bind="tableApi.query" />
+    <UserManagementPanel
+      :key="props.tenantId"
+      ref="panel"
+      :adapter="adapter"
+      mode="tenant"
+      :tenant-id="props.tenantId"
+      :activated="props.activated"
+    />
+    <RenderTenantBindUserModal @after-bind="handleAfterBind" />
   </div>
 </template>
 

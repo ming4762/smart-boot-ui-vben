@@ -4,8 +4,6 @@ import { listToTree } from '@vben/utils';
 
 import { ApiServiceEnum, requestClient } from '@smart/common/api';
 
-import { createUserApi, deleteUserByIdApi, updateUserApi } from '#/api/UserApi';
-
 enum Api {
   deptTreeList = 'sys/dept/list',
   getById = 'sys/user/getDetailById',
@@ -23,24 +21,6 @@ export const listApi = (ajaxParameter: any) => {
   return requestClient.post(Api.list, ajaxParameter, {
     service: ApiServiceEnum.SMART_SYSTEM,
   });
-};
-
-export const deleteApi = (params: any) => {
-  return deleteUserByIdApi(
-    null,
-    params.body.removeRecords.map((item: any) => item.userId),
-  );
-};
-
-/** 根据表格的新增或修改记录调用对应接口。 */
-export const saveUserApi = async ({ body }: any) => {
-  if (body.insertRecords.length > 0) {
-    return createUserApi({ ...body.insertRecords[0], createAccount: false });
-  }
-  if (body.updateRecords.length > 0) {
-    return updateUserApi(body.updateRecords[0]);
-  }
-  return false;
 };
 
 export const getUserByIdWithDeptApi = async (params: any) => {
