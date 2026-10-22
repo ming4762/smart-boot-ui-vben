@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { PermissionId } from '@smart-module/system';
 
-import type { ManagedClient } from './api';
-import type { ClientPermissionTab } from './config';
+import type { ManagedClient } from '../IamClientPermissionManagementView.api';
+import type { ClientPermissionTab } from '../IamClientPermissionManagementView.config';
 
 import { SysTenantSelect } from '@smart/components';
 import { Empty, Tabs } from 'antdv-next';
@@ -38,8 +38,10 @@ const tenantId = defineModel<PermissionId | undefined>('tenantId');
           />
         </label>
       </div>
+      <!-- 客户端变化时销毁全部页签，清除旧表格勾选、弹窗及请求范围。 -->
       <Tabs
         v-if="tabs.length"
+        :key="selected.clientId"
         v-model:active-key="activeTab"
         :items="tabs"
         class="min-h-0 flex-1"
@@ -49,6 +51,7 @@ const tenantId = defineModel<PermissionId | undefined>('tenantId');
             :activated="activeTab === item.key"
             :application-code="selected.applicationCode"
             :client-id="selected.clientId"
+            :client-type="selected.clientType"
             :tenant-id="tenantId"
             :tab="String(item.key)"
           />

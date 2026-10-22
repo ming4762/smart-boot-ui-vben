@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PermissionId } from '@smart-module/system';
 
-import type { ManagedClient } from './api';
+import type { ManagedClient } from '../IamClientPermissionManagementView.api';
 
 import { computed, ref } from 'vue';
 

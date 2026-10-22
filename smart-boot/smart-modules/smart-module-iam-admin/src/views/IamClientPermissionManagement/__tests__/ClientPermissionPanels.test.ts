@@ -2,7 +2,7 @@ import { createApp, h, nextTick, reactive } from 'vue';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import ClientPermissionPanels from './ClientPermissionPanels.vue';
+import ClientPermissionPanels from '../components/ClientPermissionPanels.vue';
 
 const { createIamPermissionAdapters } = vi.hoisted(() => ({
   createIamPermissionAdapters: vi.fn(() => ({
@@ -13,7 +13,7 @@ const { createIamPermissionAdapters } = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock('./adapters', () => ({ createIamPermissionAdapters }));
+vi.mock('../adapters', () => ({ createIamPermissionAdapters }));
 
 vi.mock('@smart-module/system', () => {
   const panel = { template: '<div />' };

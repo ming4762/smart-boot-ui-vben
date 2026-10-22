@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import type { PermissionId } from '@smart-module/system';
 
-import { computed, onBeforeUnmount, ref, shallowRef, toRef } from 'vue';
+import type { IamClientType } from '../IamClientPermissionManagementView.config';
+
+import {
+  computed,
+  defineAsyncComponent,
+  onBeforeUnmount,
+  ref,
+  shallowRef,
+  toRef,
+} from 'vue';
 
 import { useTabLazy } from '@vben/hooks';
 
@@ -13,16 +22,22 @@ import {
 } from '@smart-module/system';
 import { Empty } from 'antdv-next';
 
-import { createIamPermissionAdapters } from './adapters';
+import { createIamPermissionAdapters } from '../adapters';
 
 /** 每个 Tab 保留实例，仅在激活且自身请求范围变化时切换请求范围。 */
 const props = defineProps<{
   activated: boolean;
   applicationCode: null | string;
   clientId: PermissionId;
+  clientType?: IamClientType | null;
   tab: string;
   tenantId?: PermissionId;
 }>();
+
+/** 用户访问控制按需加载，避免未访问该页签时初始化表格和绑定弹窗。 */
+const ClientUserAccessPanel = defineAsyncComponent(
+  () => import('./IamClientUserList.vue'),
+);
 const activated = toRef(props, 'activated');
 const scopeTenantId = computed(() =>
   props.tab === 'role' || props.tab === 'subscription'
@@ -39,14 +54,19 @@ const scopeSignal = shallowRef<AbortSignal>();
 const adapters = shallowRef<ReturnType<typeof createIamPermissionAdapters>>();
 let controller: AbortController | undefined;
 
+/** 固定当前面板的客户端与租户范围，切换时取消尚未完成的请求。 */
 function loadScope() {
   controller?.abort();
   controller = new AbortController();
-  adapters.value = createIamPermissionAdapters(
-    props.clientId,
-    scopeTenantId.value,
-    controller.signal,
-  );
+  // 用户访问控制不依赖应用资源适配器，也不要求选择目标租户。
+  adapters.value =
+    props.tab === 'user-access'
+      ? undefined
+      : createIamPermissionAdapters(
+          props.clientId,
+          scopeTenantId.value,
+          controller.signal,
+        );
   scopeSignal.value = controller.signal;
   loadedTenantId.value = scopeTenantId.value;
   loadedScopeKey.value = scopeKey.value;
@@ -57,8 +77,16 @@ onBeforeUnmount(() => controller?.abort());
 </script>
 
 <template>
+  <ClientUserAccessPanel
+    v-if="scopeSignal && tab === 'user-access'"
+    :key="`user-access:${loadedScopeKey}`"
+    :activated="activated"
+    :client-id="clientId"
+    :client-type="clientType"
+    :signal="scopeSignal"
+  />
   <FunctionManagementPanel
-    v-if="adapters && tab === 'function'"
+    v-else-if="adapters && tab === 'function'"
     :key="`function:${loadedScopeKey}`"
     :adapter="adapters.functions"
     :application-code="applicationCode"

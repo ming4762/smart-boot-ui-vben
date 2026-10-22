@@ -10,13 +10,13 @@ import type {
   SubscriptionManagementAdapter,
 } from '@smart-module/system';
 
-import { createClientPermissionApi } from './api';
+import { createClientPermissionApi } from './IamClientPermissionManagementView.api';
 import {
   functionTypeValues,
   getResourcePermissions,
   resourceFields,
   subscriptionPermissions,
-} from './config';
+} from './IamClientPermissionManagementView.config';
 
 /**
  * IAM 列表无服务端分页，按既有表格搜索条件在当前客户端结果内过滤及排序。
