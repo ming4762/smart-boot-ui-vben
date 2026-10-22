@@ -6,20 +6,15 @@ import { ApiServiceEnum, requestClient } from '@smart/common/api';
 
 enum Api {
   batchSaveUpdateSubscribe = '/sys/tenant/subscribe/saveUpdateBatch',
-  bindTenantUser = '/sys/tenant/manager/bindTenantUser',
   cancelTenantSubscribe = 'sys/tenant/subscribe/batchDeleteById',
   getRoleById = 'sys/tenant/manager/getRoleById',
   getSubscribeById = '/sys/tenant/subscribe/getById',
-  getUserByTenantIdWithDept = 'sys/user/getUserByTenantIdWithDept',
   listDeptTreeByTenant = '/sys/tenant/manager/listDeptByTenant',
-  listNoBindUser = '/sys/tenant/manager/listNoBindUser',
   listRoleByTenantId = 'sys/role/listRoleByTenantId',
   listSubscribe = '/sys/tenant/subscribe/listWithPackage',
   listTenant = '/sys/tenant/manager/list',
-  listTenantUser = '/sys/tenant/manager/listTenantUser',
   listUserByRoleTenant = 'sys/user/listUserByRoleTenant',
   listUserByTenant = 'sys/user/listByTenant',
-  removeBindUser = '/sys/tenant/manager/removeBindUser',
   setRoleUserWithTenant = 'sys/role/setRoleUserWithTenant',
   setSubscribeUseYn = '/sys/tenant/subscribe/setUseYn',
 }
@@ -30,30 +25,6 @@ enum Api {
  */
 export const listTenantApi = (params: any) => {
   return requestClient.post(Api.listTenant, params, {
-    service: ApiServiceEnum.SMART_SYSTEM,
-  });
-};
-
-export const bindTenantUserApi = (data: any) => {
-  return requestClient.post(Api.bindTenantUser, data, {
-    service: ApiServiceEnum.SMART_SYSTEM,
-  });
-};
-
-export const listNoBindUserApi = (data: any) => {
-  return requestClient.post(Api.listNoBindUser, data, {
-    service: ApiServiceEnum.SMART_SYSTEM,
-  });
-};
-
-export const removeBindUserApi = (data: any) => {
-  return requestClient.post(Api.removeBindUser, data, {
-    service: ApiServiceEnum.SMART_SYSTEM,
-  });
-};
-
-export const listTenantUserApi = (data: any) => {
-  return requestClient.post(Api.listTenantUser, data, {
     service: ApiServiceEnum.SMART_SYSTEM,
   });
 };
@@ -159,22 +130,6 @@ export const listDeptTreeByTenantApi = async (
       (item) => item.parentId,
       0,
     ) || []
-  );
-};
-
-export const getUserByTenantIdWithDeptApi = (
-  tenantId: number | string,
-  userId: number,
-) => {
-  return requestClient.post(
-    Api.getUserByTenantIdWithDept,
-    {
-      tenantId,
-      id: userId,
-    },
-    {
-      service: ApiServiceEnum.SMART_SYSTEM,
-    },
   );
 };
 

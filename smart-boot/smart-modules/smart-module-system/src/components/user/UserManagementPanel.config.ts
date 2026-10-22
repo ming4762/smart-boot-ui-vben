@@ -6,6 +6,8 @@ import type {
   VbenFormSchema,
 } from '@vben/common-ui';
 
+import type { UserId } from './UserManagementPanel.types';
+
 import { unref } from 'vue';
 
 import {
@@ -14,12 +16,20 @@ import {
 } from '@vben/common-ui';
 import { $t as t } from '@vben/locales';
 
-import { getDeptTreeListApi } from './UserListView.api';
+import { getDeptTreeListApi } from './UserManagementPanel.api';
 
+/** 用户与账户操作权限；新增、修改兼容后端已有的租户管理权限。 */
 export const Permission = {
-  add: 'sys:user:save',
+  add: {
+    permission: ['sys:user:save', 'sys:tenant:manager:save'],
+    multipleMode: 'or' as const,
+  },
   delete: 'sys:user:delete',
-  update: 'sys:user:update',
+  update: {
+    permission: ['sys:user:update', 'sys:tenant:manager:update'],
+    multipleMode: 'or' as const,
+  },
+  bind: 'sys:tenant:manager:bindUser',
   setRole: 'sys:user:setRole',
   useYn: 'sys:user:setUseYn',
   createAccount: 'sys:account:add',
@@ -28,10 +38,9 @@ export const Permission = {
 };
 
 /**
- * 系统用户标识
+ * 两个入口使用同一套列，关系审计与全局用户审计分别展示。
+ * @returns 用户管理表格列
  */
-export const SYS_USER_TYPE = 'SYSTEM_USER';
-
 export const getTableColumns = (): SmartTableColumn[] => {
   return [
     {
@@ -87,8 +96,9 @@ export const getTableColumns = (): SmartTableColumn[] => {
       width: 120,
     },
     {
-      ...getTableUseYnColumnClass(),
-      sortable: true,
+      ...getTableUseYnColumnClass('tenantUseYn'),
+      title: '租户启停',
+      field: 'tenantUseYn',
     },
     // {
     //   ...tableDeleteYn(t).createColumn(),
@@ -100,6 +110,8 @@ export const getTableColumns = (): SmartTableColumn[] => {
       width: 100,
       sortable: true,
     },
+    { title: '绑定时间', field: 'bindTime', width: 165, formatter: 'datetime' },
+    { title: '绑定人', field: 'bindBy', width: 120 },
     {
       title: '{common.table.createTime}',
       field: 'createTime',
@@ -136,21 +148,12 @@ export const getTableColumns = (): SmartTableColumn[] => {
   ];
 };
 
-/** 用户表单的场景差异；部门查询始终由对应租户上下文提供。 */
-interface UserFormOptions {
-  listDepts?: typeof getDeptTreeListApi;
-  mode?: 'current' | 'tenant';
-}
-
 /**
- * 创建用户共用表单，保留当前租户的扩展字段和系统用户部门限制。
- * @param options 场景及部门查询接口，默认使用当前租户
- * @returns 用户新增和编辑表单字段
+ * 完整用户表单；目标租户只决定部门来源，不再决定表单字段。
+ * @param tenantId 目标租户ID
+ * @returns 共用的新增、编辑字段
  */
-export const getAddEditFormSchemas = (
-  options: UserFormOptions = {},
-): VbenFormSchema[] => {
-  const isCurrentTenant = options.mode !== 'tenant';
+export const getAddEditFormSchemas = (tenantId: UserId): VbenFormSchema[] => {
   return [
     {
       label: '',
@@ -171,18 +174,14 @@ export const getAddEditFormSchemas = (
       component: 'Input',
       rules: 'required',
     },
-    ...(isCurrentTenant
-      ? [
-          {
-            label: 'SN Code',
-            fieldName: 'snCode',
-            component: 'Input' as const,
-            componentProps: {
-              maxlength: 50,
-            },
-          },
-        ]
-      : []),
+    {
+      label: 'SN Code',
+      fieldName: 'snCode',
+      component: 'Input',
+      componentProps: {
+        maxlength: 50,
+      },
+    },
     {
       label: t('system.views.user.table.fullName'),
       fieldName: 'fullName',
@@ -199,19 +198,15 @@ export const getAddEditFormSchemas = (
       fieldName: 'mobile',
       component: 'Input',
     },
-    ...(isCurrentTenant
-      ? [
-          {
-            label: t('system.views.user.table.timezone'),
-            fieldName: 'timezone',
-            component: 'ApiDictSelect' as const,
-            componentProps: {
-              dictCode: 'SYSTEM_TIMEZONE_OPTIONS',
-              class: 'w-full',
-            },
-          },
-        ]
-      : []),
+    {
+      label: t('system.views.user.table.timezone'),
+      fieldName: 'timezone',
+      component: 'ApiDictSelect',
+      componentProps: {
+        dictCode: 'SYSTEM_TIMEZONE_OPTIONS',
+        class: 'w-full',
+      },
+    },
     {
       label: t('common.table.seq'),
       fieldName: 'seq',
@@ -228,20 +223,11 @@ export const getAddEditFormSchemas = (
       label: t('system.views.user.form.dept'),
       fieldName: 'deptIdList',
       component: 'ApiTreeSelect',
-      // 系统用户部门保护沿用当前租户页面规则，绑定页签保留原有编辑行为。
-      dependencies: isCurrentTenant
-        ? {
-            triggerFields: ['userType'],
-            resolve({ values }) {
-              return { disabled: values.userType === SYS_USER_TYPE };
-            },
-          }
-        : undefined,
       controlClass: 'w-full',
       componentProps: {
         showSearch: true,
         multiple: true,
-        api: options.listDepts ?? getDeptTreeListApi,
+        api: () => getDeptTreeListApi(tenantId),
         allowClear: true,
         childrenField: 'children',
         labelField: 'deptName',
@@ -252,6 +238,10 @@ export const getAddEditFormSchemas = (
   ];
 };
 
+/**
+ * 用户搜索默认包含启用和停用的租户用户。
+ * @returns 共用搜索表单字段
+ */
 export const getSearchSchemas = (): SmartSearchFormSchema[] => {
   return [
     {
@@ -295,19 +285,19 @@ export const getSearchSchemas = (): SmartSearchFormSchema[] => {
       label: t('common.title.useYn'),
       fieldName: 'useYn',
       component: 'Select',
-      defaultValue: 1,
       componentProps: {
+        allowClear: true,
         style: {
           width: '100px',
         },
         options: [
           {
             label: 'Y',
-            value: 1,
+            value: true,
           },
           {
             label: 'N',
-            value: 0,
+            value: false,
           },
         ],
       },
@@ -317,7 +307,8 @@ export const getSearchSchemas = (): SmartSearchFormSchema[] => {
 
 /**
  * 获取账户表单项
- * @param computedHasEditPermission
+ * @param computedHasEditPermission 当前操作者是否可以修改账户设置
+ * @returns 账户设置字段
  */
 export const getAccountFormSchemas = (
   computedHasEditPermission: ComputedRef<boolean>,
@@ -434,3 +425,16 @@ export const getAccountFormSchemas = (
     },
   ];
 };
+
+/**
+ * 绑定候选复用用户字段定义，账户及租户关系字段不适用于未绑定用户。
+ * @returns 绑定候选表格列
+ */
+export const getBindUserColumns = (): SmartTableColumn[] =>
+  getTableColumns().filter(
+    (column) =>
+      column.type === 'checkbox' ||
+      ['email', 'fullName', 'mobile', 'snCode', 'username'].includes(
+        String(column.field),
+      ),
+  );

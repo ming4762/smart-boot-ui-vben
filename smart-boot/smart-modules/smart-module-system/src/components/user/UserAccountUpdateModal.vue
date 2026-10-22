@@ -4,6 +4,11 @@ import type { DescriptionsItemType } from 'antdv-next';
 import type { ExtendedModalApi } from '@vben/common-ui';
 import type { Recordable } from '@vben/types';
 
+import type {
+  UserAccount,
+  UserManagementSelection,
+} from './UserManagementPanel.types';
+
 import { computed, ref, unref } from 'vue';
 
 import { useAccess } from '@vben/access';
@@ -14,13 +19,17 @@ import { formatDateTime } from '@vben/utils';
 import { errorMessage, successMessage } from '@smart/common/utils';
 import { Descriptions, Divider, Tag } from 'antdv-next';
 
-import { getByIdApi, saveAccountSettingApi } from '../UserListView.api';
-import { getAccountFormSchemas } from '../UserListView.config';
+import { getByIdApi, saveAccountSettingApi } from './UserManagementPanel.api';
+import { getAccountFormSchemas } from './UserManagementPanel.config';
+
+const emit = defineEmits<{ changed: [] }>();
 
 const { hasAccessByAuth } = useAccess();
 
 const userDataRef = ref<Recordable<any>>({});
 const accountData = ref<Recordable<any>>({});
+let openVersion = 0;
+let readyVersion = -1;
 
 /**
  * 是否有编辑权限
@@ -38,43 +47,86 @@ const [VbenForm, formApi] = useVbenForm({
   },
 });
 
+/** 保存共享账户设置，同时提交目标租户和用户供后端校验。 */
 const handleSave = async (modalApi: ExtendedModalApi) => {
-  await formApi.validate();
+  const selection = modalApi.getData() as UserManagementSelection;
+  const version = openVersion;
+  const accountId = accountData.value.id;
+  const { valid } = await formApi.validate();
+  if (
+    !valid ||
+    readyVersion !== version ||
+    !hasAccessByAuth('sys:account:update') ||
+    !accountId
+  ) {
+    return;
+  }
   const data = await formApi.getValues();
   try {
     modalApi.setState({ confirmLoading: true });
-    await saveAccountSettingApi(data);
+    await saveAccountSettingApi({
+      ...data,
+      id: accountId,
+      ...selection,
+    } as UserAccount & { tenantId: number | string });
     successMessage($t('common.message.operationSucceeded'));
-    modalApi.close();
+    if (version === openVersion) {
+      modalApi.close();
+    }
+    emit('changed');
   } finally {
-    modalApi.setState({ confirmLoading: false });
+    if (version === openVersion) {
+      modalApi.setState({ confirmLoading: false });
+    }
   }
 };
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<UserManagementSelection>({
   title: $t('system.views.user.account.title'),
   class: 'w-[1200px]',
-  onConfirm: () => handleSave(modalApi),
+  showConfirmButton: hasAccessByAuth('sys:account:update'),
+  onConfirm: (): Promise<void> => handleSave(modalApi),
   onClosed: () => {
+    ++openVersion;
+    readyVersion = -1;
     userDataRef.value = {};
     accountData.value = {};
   },
   onOpened: async () => {
-    const user = modalApi.getData();
-    modalApi.setState({ loading: true });
+    const selection = modalApi.getData();
+    if (!selection) {
+      return;
+    }
+    const version = ++openVersion;
+    readyVersion = -1;
+    modalApi.setState({
+      loading: true,
+      confirmDisabled: true,
+      confirmLoading: false,
+    });
+    userDataRef.value = {};
+    accountData.value = {};
     try {
-      const result = await getByIdApi(user.userId);
+      await formApi.resetForm();
+      const result = await getByIdApi(selection);
+      if (version !== openVersion) {
+        return;
+      }
       userDataRef.value = result;
       if (result.userAccount) {
         accountData.value = result.userAccount;
-        formApi.setValues({
-          ...result.userAccount,
-        });
+        await formApi.setValues({ ...result.userAccount });
+        if (version === openVersion) {
+          readyVersion = version;
+          modalApi.setState({ confirmDisabled: false });
+        }
       } else {
         errorMessage($t('system.views.user.message.noAccount'));
       }
     } finally {
-      modalApi.setState({ loading: false });
+      if (version === openVersion) {
+        modalApi.setState({ loading: false });
+      }
     }
   },
 });
@@ -92,7 +144,7 @@ const computedItems = computed<DescriptionsItemType[]>(() => {
     },
     {
       label: $t('system.views.user.table.userType'),
-      content: userData.userType,
+      content: userData.buildIn ? '系统内置用户' : '普通用户',
     },
     {
       label: $t('system.views.user.table.mobile'),
@@ -132,7 +184,10 @@ const computedItems = computed<DescriptionsItemType[]>(() => {
 </script>
 
 <template>
-  <Modal clas="w-[1200px]">
+  <Modal>
+    <div class="mb-3 text-muted-foreground">
+      账户设置由该用户在所有租户共享，修改会影响其他租户。
+    </div>
     <Descriptions
       class="user-account-descriptions"
       :title="$t('system.views.user.account.title')"

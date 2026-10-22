@@ -1,34 +1,42 @@
 <script setup lang="ts">
+import type { UserId } from './UserManagementPanel.types';
+
 import { nextTick, ref, unref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { useSmartTable, useVbenModal } from '@vben/common-ui';
 import { $t as t } from '@vben/locales';
+import { useUserStore } from '@vben/stores';
 import { uniqueByField } from '@vben/utils';
 
 import { successMessage, warnMessage } from '@smart/common/utils';
 import { SmartAuthButton } from '@smart/components';
 import { useClipboard } from '@vueuse/core';
 
-import { showInitialPasswords } from '#/views/user/showInitialPasswords';
-
+import { showInitialPasswords } from './showInitialPasswords';
 import {
   bindTenantUserApi,
   listNoBindUserApi,
-} from '../SysTenantManagerPlatformView.api';
+} from './UserManagementPanel.api';
 import {
-  getBindUserModalListColumns,
-  getTabUserListSearchSchemas,
+  getBindUserColumns,
+  getSearchSchemas,
   Permission,
-} from '../SysTenantManagerPlatformView.confg';
+} from './UserManagementPanel.config';
 
 const emit = defineEmits(['afterBind']);
 
-const tenantIdRef = ref<null | number>(null);
+const tenantIdRef = ref<null | UserId>(null);
+let openVersion = 0;
+const { hasAccessByAuth } = useAccess();
+const userStore = useUserStore();
+const canUpdateSystemUser =
+  userStore.getIsSuperAdmin || hasAccessByAuth('sys:systemUser:update');
 const { copy } = useClipboard({ legacy: true });
 
 const [SmartTable, tableApi] = useSmartTable({
   id: 'system-tenant-manager-add-user',
-  columns: getBindUserModalListColumns(),
+  columns: getBindUserColumns(),
   height: 'auto',
   border: true,
   sortConfig: {
@@ -45,6 +53,8 @@ const [SmartTable, tableApi] = useSmartTable({
     rowTrigger: 'multiple',
     highlight: true,
     reserve: true,
+    // 候选用户也遵循与列表操作一致的内置用户修改约束。
+    checkMethod: ({ row }) => !row.buildIn || canUpdateSystemUser,
   },
   columnConfig: {
     resizable: true,
@@ -52,7 +62,7 @@ const [SmartTable, tableApi] = useSmartTable({
   pagerConfig: true,
   useSearchForm: true,
   searchFormConfig: {
-    schema: getTabUserListSearchSchemas(),
+    schema: getSearchSchemas().filter((schema) => schema.fieldName !== 'useYn'),
     layout: 'inline',
     actionWrapperClass: 'gap-1',
     commonConfig: {
@@ -78,34 +88,31 @@ const [SmartTable, tableApi] = useSmartTable({
   },
 });
 
-const [Modal, modalAPi] = useVbenModal({
+const [Modal, modalAPi] = useVbenModal<{ tenantId: UserId }>({
   title: t('system.views.tenant.manager.title.tabUser'),
   destroyOnClose: false,
   confirmText: t('system.views.tenant.manager.button.user.bind'),
-  onOpenChange: (isOpen) => {
-    if (!isOpen) {
+  onOpened: async () => {
+    const selection = modalAPi.getData();
+    if (!selection) {
       return;
     }
-    const { tenantId } = modalAPi.getData();
-    tenantIdRef.value = tenantId;
-    nextTick(() => {
-      if (tableApi.isMounted) {
-        tableApi.getGrid().clearData();
-        tableApi.query();
-        tableApi.getGrid().clearCheckboxRow();
-      }
-    });
+    ++openVersion;
+    bindLoadingRef.value = false;
+    modalAPi.setState({ confirmLoading: false });
+    tenantIdRef.value = selection.tenantId;
+    await nextTick();
+    tableApi.getGrid().clearCheckboxReserve();
+    tableApi.getGrid().clearCheckboxRow();
+    tableApi.getGrid().clearData();
+    await tableApi.query();
   },
-  onConfirm: () => {
-    handleBindUser(false);
+  onClosed: () => {
+    ++openVersion;
+    tenantIdRef.value = null;
   },
+  onConfirm: (): Promise<false | undefined> => handleBindUser(false),
 });
-
-const handleTableInitialized = () => {
-  tableApi.getGrid().clearData();
-  tableApi.query();
-  tableApi.getGrid().clearCheckboxRow();
-};
 
 const bindLoadingRef = ref(false);
 /**
@@ -113,6 +120,11 @@ const bindLoadingRef = ref(false);
  * @param createAccount 是否创建账户
  */
 const handleBindUser = async (createAccount: boolean) => {
+  const version = openVersion;
+  const tenantId = unref(tenantIdRef);
+  if (!tenantId) {
+    return false;
+  }
   const tableInstance = tableApi.getGrid();
   const selectRows = [
     ...(tableInstance.getCheckboxRecords() || []),
@@ -131,30 +143,35 @@ const handleBindUser = async (createAccount: boolean) => {
     const passwords = await bindTenantUserApi({
       userIdList,
       createAccount,
-      tenantId: unref(tenantIdRef),
+      tenantId,
     });
     successMessage(t('system.views.tenant.manager.message.bindUserSuccess'));
-    modalAPi.close();
+    if (version === openVersion) {
+      modalAPi.close();
+    }
     if (createAccount) {
       showInitialPasswords(passwords, copy);
     }
     emit('afterBind');
   } finally {
-    modalAPi.setState({ confirmLoading: false });
-    bindLoadingRef.value = false;
+    if (version === openVersion) {
+      modalAPi.setState({ confirmLoading: false });
+      bindLoadingRef.value = false;
+    }
   }
 };
 </script>
 
 <template>
   <Modal class="system-tenant-manager-addUserModal">
-    <SmartTable @initialized="handleTableInitialized" />
+    <SmartTable />
     <template #center-footer>
       <SmartAuthButton
+        v-if="hasAccessByAuth(Permission.createAccount)"
         type="primary"
         :loading="bindLoadingRef"
         @click="() => handleBindUser(true)"
-        :auth="Permission.bindUser"
+        :auth="Permission.bind"
       >
         {{ t('system.views.tenant.manager.button.user.bindAndCreateAccount') }}
       </SmartAuthButton>

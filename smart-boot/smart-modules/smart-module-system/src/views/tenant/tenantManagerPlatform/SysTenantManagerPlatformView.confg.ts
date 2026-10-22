@@ -1,10 +1,6 @@
-import type { ComputedRef, Ref } from 'vue';
+import type { ComputedRef } from 'vue';
 
-import type {
-  SmartSearchFormSchema,
-  SmartTableColumn,
-  VbenFormSchema,
-} from '@vben/common-ui';
+import type { SmartTableColumn, VbenFormSchema } from '@vben/common-ui';
 
 import { unref } from 'vue';
 
@@ -14,136 +10,12 @@ import {
 } from '@vben/common-ui';
 import { $t as t } from '@vben/locales';
 
-import { getAddEditFormSchemas } from '../../user/UserListView.config';
 import { listNoBindPackageByTenantIdApi } from '../tenantManager/SysTenantListView.api';
-import { listDeptTreeByTenantApi } from './SysTenantManagerPlatformView.api';
 
 export interface SysTenantProps {
   activated?: boolean;
   tenantId?: number | string;
 }
-
-/**
- * 绑定用户tab
- */
-export const getTabUserListColumns = (): SmartTableColumn[] => {
-  return [
-    {
-      type: 'checkbox',
-      width: 60,
-      align: 'center',
-      fixed: 'left',
-      field: 'checkbox',
-    },
-    {
-      title: '{system.views.tenant.manager.title.user.username}',
-      field: 'username',
-      width: 120,
-      fixed: 'left',
-    },
-    {
-      title: '{system.views.tenant.manager.title.user.fullName}',
-      field: 'fullName',
-      width: 120,
-      fixed: 'left',
-    },
-    {
-      field: 'accountId',
-      title: '{system.views.tenant.manager.title.user.hasAccount}',
-      formatter({ row }) {
-        const accountId = row.accountId;
-        if (accountId) {
-          return t('common.title.yes');
-        }
-        return t('common.title.no');
-      },
-      align: 'center',
-      className({ row }) {
-        const accountId = row.accountId;
-        if (accountId) {
-          return 'text-color--success-bold';
-        }
-        return 'text-color--danger-bold';
-      },
-      width: 100,
-    },
-    {
-      title: '{system.views.tenant.manager.title.user.email}',
-      field: 'email',
-      minWidth: 160,
-    },
-    {
-      title: '{system.views.tenant.manager.title.user.mobile}',
-      field: 'mobile',
-      minWidth: 140,
-    },
-    {
-      title: '{system.views.tenant.manager.title.user.bindTime}',
-      field: 'createTime',
-      width: 165,
-      formatter: 'datetime',
-    },
-    {
-      title: '{system.views.tenant.manager.title.user.bindBy}',
-      field: 'createBy',
-      width: 120,
-    },
-  ];
-};
-
-export const getTabUserListSearchSchemas = (): SmartSearchFormSchema[] => {
-  return [
-    {
-      fieldName: 'username',
-      label: t('system.views.tenant.manager.title.user.username'),
-      component: 'Input',
-      searchSymbol: 'like',
-    },
-    {
-      fieldName: 'fullName',
-      label: t('system.views.tenant.manager.title.user.fullName'),
-      component: 'Input',
-      searchSymbol: 'like',
-    },
-  ];
-};
-
-/**
- * 绑定用户modal
- */
-export const getBindUserModalListColumns = (): SmartTableColumn[] => {
-  return [
-    {
-      type: 'checkbox',
-      width: 60,
-      align: 'center',
-      fixed: 'left',
-      field: 'checkbox',
-    },
-    {
-      title: '{system.views.tenant.manager.title.user.username}',
-      field: 'username',
-      width: 120,
-      fixed: 'left',
-    },
-    {
-      title: '{system.views.tenant.manager.title.user.fullName}',
-      field: 'fullName',
-      width: 120,
-      fixed: 'left',
-    },
-    {
-      title: '{system.views.tenant.manager.title.user.email}',
-      field: 'email',
-      minWidth: 160,
-    },
-    {
-      title: '{system.views.tenant.manager.title.user.mobile}',
-      field: 'mobile',
-      minWidth: 140,
-    },
-  ];
-};
 
 /**
  * 添加修改表单
@@ -521,17 +393,3 @@ export enum Permission {
   update = 'sys:tenant:manager:update',
   useYn = 'sys:tenant:manager:setUseYn',
 }
-
-/**
- * 使用共用用户表单，并将部门查询固定到平台选择的租户。
- * @param tenantIdRef 目标租户ID
- * @returns 租户用户新增和编辑表单
- */
-export const getAddEditUserFormSchemas = (
-  tenantIdRef: Ref<number | string | undefined>,
-): VbenFormSchema[] => {
-  return getAddEditFormSchemas({
-    mode: 'tenant',
-    listDepts: () => listDeptTreeByTenantApi(unref(tenantIdRef)),
-  });
-};

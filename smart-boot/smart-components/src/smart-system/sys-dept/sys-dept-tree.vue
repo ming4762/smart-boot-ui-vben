@@ -10,12 +10,15 @@ import { ApiServiceEnum, requestClient } from '@smart/common/api';
 import { errorMessage } from '@smart/common/utils';
 import { InputSearch, Spin, Tree } from 'antdv-next';
 
+/** 通用部门树；业务面板可提供目标租户加载器，其他使用方沿用默认查询。 */
 interface Props {
+  loadDepartments?: () => Promise<Recordable<any>[]>;
   async?: boolean;
   showSearch?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
+  loadDepartments: undefined,
   showSearch: true,
   async: false,
 });
@@ -49,9 +52,12 @@ const loadData = async (parentId?: null | number) => {
   }
   try {
     loading.value = true;
-    const result = await requestClient.post<any[]>('sys/dept/list', parameter, {
-      service: ApiServiceEnum.SMART_SYSTEM,
-    });
+    // 目标租户由调用方固定，避免平台管理页面误查登录租户的部门。
+    const result = props.loadDepartments
+      ? await props.loadDepartments()
+      : await requestClient.post<any[]>('sys/dept/list', parameter, {
+          service: ApiServiceEnum.SMART_SYSTEM,
+        });
 
     result.forEach((item) => {
       if (item.hasChild !== true) {

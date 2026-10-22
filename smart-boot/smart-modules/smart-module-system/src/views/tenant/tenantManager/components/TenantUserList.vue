@@ -16,8 +16,8 @@ import {
 import { useClipboard } from '@vueuse/core';
 
 import { createUserAccountApi } from '#/api/UserApi';
-import { showInitialPasswords } from '#/views/user/showInitialPasswords';
 
+import { showInitialPasswords } from '../../../../components/user';
 import { listTenantUserApi, removeBindUserApi } from '../SysTenantListView.api';
 import {
   getTabUserListColumns,

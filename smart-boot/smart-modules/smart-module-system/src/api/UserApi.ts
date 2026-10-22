@@ -15,6 +15,8 @@ export interface UserFields {
   mobile?: string;
   seq?: number;
   snCode?: string;
+  /** 用户共享时区偏好。 */
+  timezone?: string;
   /** 平台租户管理指定租户时传入。 */
   tenantId?: number | string;
   username: string;
@@ -92,7 +94,7 @@ export const updateUserApi = (data: UpdateUserParams): Promise<boolean> => {
  */
 export const deleteUserByIdApi = (
   tenantId: null | number | string | undefined,
-  userIds: number[],
+  userIds: Array<number | string>,
 ) => {
   return requestClient.post(
     Api.deleteUserById,
