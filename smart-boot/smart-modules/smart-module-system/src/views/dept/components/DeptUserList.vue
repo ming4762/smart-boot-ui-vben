@@ -1,20 +1,35 @@
 <script setup lang="ts">
-import { watch } from 'vue';
+import { computed, watch } from 'vue';
 
-import { useSmartTable } from '@vben/common-ui';
+import { useAccess } from '@vben/access';
+import { useSmartTable, useVbenModal } from '@vben/common-ui';
 
-import { listUserApi } from '../SysDept.api';
+import {
+  createConfirm,
+  successMessage,
+  warnMessage,
+} from '@smart/common/utils';
+
+import { listUserApi, unbindUserApi } from '../SysDept.api';
 import { getUserColumns, getUserSearchSchemas } from '../SysDept.conf';
+import DeptUserBindModal from './DeptUserBindModal.vue';
 
+/** 部门直属用户列表的查询范围。 */
 interface Props {
   deptId?: number;
 }
 
 const props = defineProps<Props>();
+const { hasAccessByAuth } = useAccess();
+const [BindUserModal, bindUserModalApi] = useVbenModal({
+  connectedComponent: DeptUserBindModal,
+});
 
 watch(
   () => props.deptId,
   () => {
+    // 切换部门后清除旧选择，避免对新部门提交旧列表的用户。
+    tableApi.getGrid().clearCheckboxRow();
     tableApi.query();
   },
 );
@@ -28,6 +43,7 @@ const [SmartTable, tableApi] = useSmartTable({
   border: true,
   rowConfig: {
     isHover: true,
+    keyField: 'userId',
   },
   columnConfig: {
     resizable: true,
@@ -71,6 +87,7 @@ const [SmartTable, tableApi] = useSmartTable({
         const parameter = {
           ...ajaxParameter,
           deptIdList: [props.deptId],
+          includeChildDept: false,
         };
         return listUserApi(parameter);
       },
@@ -85,35 +102,69 @@ const [SmartTable, tableApi] = useSmartTable({
     buttons: [
       {
         name: '绑定用户',
-        props: {
+        props: computed(() => ({
           type: 'primary',
           preIcon: 'ant-design:plus-outlined',
-          onClick: () => {
-            throw new Error('Not implemented yet');
-          },
-        },
+          disabled: !props.deptId || !hasAccessByAuth('sys:dept:update'),
+          onClick: handleBindUser,
+        })),
         customRender: 'ant',
       },
       {
         name: '取消绑定',
-        props: {
+        props: computed(() => ({
           type: 'primary',
           danger: true,
           preIcon: 'ant-design:delete-outlined',
-          onClick: () => {
-            throw new Error('Not implemented yet');
-          },
-        },
+          disabled: !props.deptId || !hasAccessByAuth('sys:dept:update'),
+          onClick: handleUnbindUser,
+        })),
         customRender: 'ant',
       },
     ],
   },
 });
+
+/** 打开绑定弹窗，并固定此次操作的部门。 */
+function handleBindUser() {
+  if (!props.deptId) {
+    warnMessage('请先选择部门');
+    return;
+  }
+  bindUserModalApi.setData({ deptId: props.deptId });
+  bindUserModalApi.open();
+}
+
+/** 确认后解除选中用户与当前部门的关系，保留用户及其他部门关系。 */
+function handleUnbindUser() {
+  const deptId = props.deptId;
+  if (!deptId) {
+    warnMessage('请先选择部门');
+    return;
+  }
+  const records = tableApi.getGrid().getCheckboxRecords();
+  if (records.length === 0) {
+    warnMessage('请选择要取消绑定的用户');
+    return;
+  }
+  const userIdList = records.map((item) => item.userId);
+  createConfirm({
+    title: '确认取消绑定选中用户吗？',
+    onOk: async () => {
+      // 使用打开确认框时的部门，避免切换部门导致解绑目标变化。
+      await unbindUserApi(deptId, userIdList);
+      successMessage('取消绑定成功');
+      tableApi.getGrid().clearCheckboxRow();
+      await tableApi.query();
+    },
+  });
+}
 </script>
 
 <template>
   <div class="smart-table-padding user-table-container h-full">
     <SmartTable />
+    <BindUserModal @operation-success="tableApi.query()" />
   </div>
 </template>
 
