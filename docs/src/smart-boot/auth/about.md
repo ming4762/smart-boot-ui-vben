@@ -47,7 +47,6 @@ outline: deep
 ```java
 import com.smart.auth.extensions.access.secret.AuthAccessSecretSecurityConfigurer;
 import com.smart.framework.auth.core.properties.AuthProperties;
-import com.smart.framework.auth.core.remember.SmartAuthPersistentTokenRememberMeServices;
 import com.smart.framework.auth.extensions.jwt.AuthJwtSecurityConfigurer;
 import com.smart.module.auth.config.AuthCaptchaSecurityConfigurer;
 import com.smart.module.auth.config.AuthTenantSecurityConfigurer;
@@ -77,7 +76,7 @@ public class SecurityConfig extends AuthWebSecurityConfigurerAdapter {
     @SneakyThrows(Exception.class)
     @Bean
     @Order(0)
-    public SecurityFilterChain securityFilterChainConfig(HttpSecurity httpSecurity, SmartAuthPersistentTokenRememberMeServices rememberMeServices, AuthenticationSuccessHandler authenticationSuccessHandler) {
+    public SecurityFilterChain securityFilterChainConfig(HttpSecurity httpSecurity, AuthenticationSuccessHandler authenticationSuccessHandler) {
         super.configure(httpSecurity);
         httpSecurity.formLogin(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)

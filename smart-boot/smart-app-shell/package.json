@@ -21,6 +21,10 @@
     "./admin": {
       "types": "./src/admin/index.ts",
       "default": "./src/admin/index.ts"
+    },
+    "./iam": {
+      "types": "./src/iam/index.ts",
+      "default": "./src/iam/index.ts"
     }
   },
   "dependencies": {

@@ -7,8 +7,7 @@ import {
 import { resetStaticRoutes } from '@vben/utils';
 
 import { createAuthShellRoutes } from '@smart/app-shell/auth';
-
-import { createRouterGuard } from './guard';
+import { createIamRouterGuard } from '@smart/app-shell/iam';
 
 const { publicRouteNames, routes } = createAuthShellRoutes({
   extraChildren: [
@@ -38,6 +37,6 @@ const router = createRouter({
 
 const resetRoutes = () => resetStaticRoutes(router, routes);
 
-createRouterGuard(router, publicRouteNames);
+createIamRouterGuard(router, publicRouteNames);
 
 export { resetRoutes, router };

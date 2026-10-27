@@ -9,25 +9,24 @@ import {
   useSysPropertiesStore,
   useUserStore,
 } from '@vben/stores';
-import { startProgress, stopProgress } from '@vben/utils';
 
-import {
-  getUserPermissionApi,
-  refreshTokenApi,
-  rememberLoginApi,
-} from '@smart/common/api';
+import { getUserPermissionApi, refreshTokenApi } from '@smart/common/api';
 import {
   initializeUserPreferences,
   useAuthStore,
   useMenuFavoriteStore,
 } from '@smart/common/store';
-import {
-  isRememberLoginEnabled,
-  setRememberLoginEnabled,
-} from '@smart/common/utils';
 import { getRouterHandler, isMicroApp } from '@smart/wujie';
 
-import { setupSysPropertiesGuard } from '../../auth/guard';
+import {
+  isAuthenticated,
+  isUnauthorizedError,
+  restoreSessionAuthentication,
+} from '../../shared/auth/authentication';
+import {
+  setupProgressGuard,
+  setupSysPropertiesGuard,
+} from '../../shared/router/guards';
 import { generateAccess } from './access';
 import { accessRoutes, coreRouteNames } from './routes';
 
@@ -36,76 +35,6 @@ const INTERNAL_ERROR_ROUTE_NAME = 'InternalError';
 
 /** 当前页面生命周期内仅尝试一次 JWT Cookie 恢复，避免无 Cookie 时每次导航重复刷新。 */
 let jwtRestoreAttempted = false;
-
-/**
- * 通用守卫配置
- * @param router
- */
-function setupCommonGuard(router: Router) {
-  // 记录已经加载的页面
-  const loadedPaths = new Set<string>();
-
-  router.beforeEach((to) => {
-    to.meta.loaded = loadedPaths.has(to.path);
-
-    // 页面加载进度条
-    if (!to.meta.loaded && preferences.transition.progress) {
-      startProgress();
-    }
-    return true;
-  });
-
-  router.afterEach((to) => {
-    // 记录页面是否加载,如果已经加载，后续的页面切换动画等效果不在重复执行
-
-    loadedPaths.add(to.path);
-
-    // 关闭页面加载进度条
-    if (preferences.transition.progress) {
-      stopProgress();
-    }
-  });
-}
-
-/**
- * 判断当前是否已认证
- */
-async function isAuthenticated() {
-  const accessStore = useAccessStore();
-  const sysPropertiesStore = useSysPropertiesStore();
-  const userStore = useUserStore();
-
-  if (sysPropertiesStore.isJwtAuthMode) {
-    return !!accessStore.accessToken;
-  }
-  return !!userStore.userInfo;
-}
-
-/**
- * 判断请求失败是否由未认证导致。
- *
- * @param error 请求失败时抛出的未知错误
- * @returns 是否为 HTTP 状态或业务状态表示的未认证错误
- */
-function isUnauthorizedError(error: unknown): boolean {
-  if (!error || typeof error !== 'object') {
-    return false;
-  }
-
-  const unauthorizedError = error as {
-    code?: number;
-    data?: { code?: number };
-    response?: { data?: { code?: number }; status?: number };
-  };
-
-  // RequestClient 会将 AxiosError 解包为 response.data，因此需要兼容顶层业务 code。
-  return (
-    unauthorizedError.code === 401 ||
-    unauthorizedError.response?.status === 401 ||
-    unauthorizedError.data?.code === 401 ||
-    unauthorizedError.response?.data?.code === 401
-  );
-}
 
 /**
  * 使用当前 Session 加载用户，并在成功后恢复前端权限状态。
@@ -158,34 +87,14 @@ function setupAccessGuard(router: Router) {
     // 页面刷新后优先恢复现有 Session；用户选择保持登录时，失效后再用 Remember-Me Cookie 创建新 Session。
     if (sysPropertiesStore.isSessionAuthMode && !userStore.userInfo) {
       try {
-        await loadSessionUser();
-      } catch (error) {
-        if (isUnauthorizedError(error)) {
-          if (isRememberLoginEnabled()) {
-            try {
-              await rememberLoginApi();
-              await loadSessionUser();
-            } catch (rememberError) {
-              // Remember-Me 不存在或已过期属于正常未登录，不向用户展示错误提示。
-              if (isUnauthorizedError(rememberError)) {
-                setRememberLoginEnabled(false);
-              } else {
-                console.error('恢复登录状态失败，已跳转系统异常页。');
-                return {
-                  name: INTERNAL_ERROR_ROUTE_NAME,
-                  replace: true,
-                };
-              }
-            }
-          }
-        } else {
-          // 不输出原始请求错误，避免 network error 中的请求配置泄露 Cookie 等信息。
-          console.error('加载用户权限失败，已跳转系统异常页。');
-          return {
-            name: INTERNAL_ERROR_ROUTE_NAME,
-            replace: true,
-          };
-        }
+        await restoreSessionAuthentication(loadSessionUser, loadSessionUser);
+      } catch {
+        // 不输出原始请求错误，避免 network error 中的请求配置泄露 Cookie 等信息。
+        console.error('恢复登录状态失败，已跳转系统异常页。');
+        return {
+          name: INTERNAL_ERROR_ROUTE_NAME,
+          replace: true,
+        };
       }
     }
 
@@ -212,7 +121,7 @@ function setupAccessGuard(router: Router) {
       }
     }
 
-    const authenticated = await isAuthenticated();
+    const authenticated = isAuthenticated();
 
     // 强制单点登录时，登录入口直接跳转到 IAM。
     // 仅接管登录入口，避免登录失败页和登出成功页产生重定向循环。
@@ -392,7 +301,7 @@ function setupMicroAppGuard(router: Router) {
  */
 function createRouterGuard(router: Router) {
   /** 通用 */
-  setupCommonGuard(router);
+  setupProgressGuard(router);
   /** 系统参数 */
   setupSysPropertiesGuard(router);
   /** 权限访问 */

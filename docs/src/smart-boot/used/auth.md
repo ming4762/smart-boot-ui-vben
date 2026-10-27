@@ -38,15 +38,11 @@ outline: deep
 @SneakyThrows(Exception.class)
     @Bean
     @Order(0)
-    public SecurityFilterChain securityFilterChainConfig(HttpSecurity httpSecurity, SmartAuthPersistentTokenRememberMeServices rememberMeServices, AuthenticationSuccessHandler authenticationSuccessHandler) {
+    public SecurityFilterChain securityFilterChainConfig(HttpSecurity httpSecurity, AuthenticationSuccessHandler authenticationSuccessHandler) {
         super.configure(httpSecurity);
         httpSecurity.formLogin(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
-                .rememberMe(
-                        config -> config.rememberMeServices(rememberMeServices)
-                                .authenticationSuccessHandler(authenticationSuccessHandler)
-                )
                 .sessionManagement(configurer -> configurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 // JWT配置
                 .with(AuthJwtSecurityConfigurer.jwt(), Customizer.withDefaults())
