@@ -51,6 +51,7 @@
   "dingdingMobileTitle": "Quick login for team members",
   "dingdingMobileSubtitle": "Continue to DingTalk for secure authorization",
   "dingdingQrLoading": "Loading DingTalk QR code…",
+  "dingdingQrAuthorizing": "QR code scanned. Signing in…",
   "dingdingQrLoadError": "Unable to load the QR code. Check your network and retry",
   "dingdingQrRetry": "Try again",
   "accountPasswordLogin": "Account login",

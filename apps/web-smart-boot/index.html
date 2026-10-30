@@ -2,6 +2,32 @@
 <html lang="zh">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      /** 在 Vue 启动前转交同源钉钉回调，避免在二维码 iframe 中渲染整个应用。 */
+      (function forwardDingtalkCallback() {
+        if (
+          window.location.pathname !== '/auth/dingtalk/callback' ||
+          window.parent === window
+        ) {
+          return;
+        }
+        try {
+          // 仅允许同源父窗口接收完整回调，授权码和 state 由主窗口统一消费。
+          if (window.parent.location.origin !== window.location.origin) return;
+          document.documentElement.dataset.dingtalkCallbackForwarding = 'true';
+          window.parent.location.replace(window.location.href);
+        } catch {
+          // 跳转失败时恢复正常启动，由回调页展示错误及重试入口。
+          delete document.documentElement.dataset.dingtalkCallbackForwarding;
+        }
+      })();
+    </script>
+    <style>
+      /* 同时隐藏构建插件注入的 loading，等待主窗口接管授权回调。 */
+      html[data-dingtalk-callback-forwarding='true'] body {
+        display: none !important;
+      }
+    </style>
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
     <meta name="renderer" content="webkit" />
     <meta name="description" content="A Modern Back-end Management System" />

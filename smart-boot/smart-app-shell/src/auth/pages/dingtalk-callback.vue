@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { useAuthStore } from '@smart/common/store';
 
-/** 钉钉授权完成后接收临时授权码，并由后端建立系统登录态。 */
+/** 业务后台与 IAM 共用钉钉授权回调，由后端使用临时授权码建立系统登录态。 */
 defineOptions({ name: 'DingtalkCallback' });
 
 const route = useRoute();
@@ -17,8 +17,22 @@ function singleQueryValue(value: unknown): string | undefined {
   return typeof value === 'string' ? value : undefined;
 }
 
-/** 回调页只提交一次授权码；刷新或返回时由后端的一次性 state 拒绝重放。 */
+/** iframe 回调先返回同源主页面，主页面只提交一次授权码；后端的一次性 state 拒绝重放。 */
 onMounted(async () => {
+  if (window.parent !== window) {
+    // 钉钉开启扫码确认提示后会在 iframe 内回调；先返回同源主页面，避免重复兑换授权码。
+    try {
+      if (window.parent.location.origin === window.location.origin) {
+        window.parent.location.replace(window.location.href);
+        return;
+      }
+    } catch {
+      // 跨域父页面不能接收授权回调，保留错误提示且不建立 iframe 内的登录态。
+    }
+    errorMessage.value = '钉钉登录回调无法返回主页面，请返回登录页重试';
+    return;
+  }
+
   // 授权码是一次性凭证，读取后立即从地址栏清除，避免留在浏览器历史中。
   const code =
     singleQueryValue(route.query.code) ??

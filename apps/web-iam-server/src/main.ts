@@ -24,4 +24,7 @@ async function bootstrap() {
   unmountGlobalLoading();
 }
 
-bootstrap();
+// iframe 已转交回调时不初始化应用，避免在主窗口跳转前挂载登录布局。
+if (document.documentElement.dataset.dingtalkCallbackForwarding !== 'true') {
+  bootstrap();
+}

@@ -51,6 +51,7 @@
   "dingdingMobileTitle": "企业成员快捷登录",
   "dingdingMobileSubtitle": "将跳转至钉钉完成安全授权",
   "dingdingQrLoading": "正在加载钉钉二维码…",
+  "dingdingQrAuthorizing": "扫码成功，正在登录…",
   "dingdingQrLoadError": "二维码加载失败，请检查网络后重试",
   "dingdingQrRetry": "重新加载",
   "accountPasswordLogin": "账号密码登录",

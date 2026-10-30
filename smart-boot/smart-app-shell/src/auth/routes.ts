@@ -7,6 +7,7 @@ import { traverseTreeValues } from '@vben/utils';
 /** 可按应用启用的认证页面。 */
 type AuthPageName =
   | 'code-login'
+  | 'dingtalk-callback'
   | 'forget-password'
   | 'iam-login-failure'
   | 'login'
@@ -31,6 +32,7 @@ interface AuthShellRouteResult {
 
 const DEFAULT_AUTH_PAGES: AuthPageName[] = [
   'login',
+  'dingtalk-callback',
   'iam-login-failure',
   'logout-success',
   'code-login',
@@ -45,6 +47,13 @@ const AUTH_PAGE_ROUTES: Record<AuthPageName, RouteRecordRaw> = {
     path: 'code-login',
     component: () => import('./pages/code-login.vue'),
     meta: { title: $t('page.auth.codeLogin') },
+  },
+  // 授权回调发生时尚未建立本地登录态，必须注册为公开认证路由。
+  'dingtalk-callback': {
+    name: 'DingtalkCallback',
+    path: 'dingtalk/callback',
+    component: () => import('./pages/dingtalk-callback.vue'),
+    meta: { title: '钉钉登录' },
   },
   'forget-password': {
     name: 'ForgetPassword',

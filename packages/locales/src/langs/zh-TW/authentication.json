@@ -51,6 +51,7 @@
   "dingdingMobileTitle": "企業成員快捷登入",
   "dingdingMobileSubtitle": "將跳轉至釘釘完成安全授權",
   "dingdingQrLoading": "正在載入釘釘二維碼…",
+  "dingdingQrAuthorizing": "掃碼成功，正在登入…",
   "dingdingQrLoadError": "二維碼載入失敗，請檢查網路後重試",
   "dingdingQrRetry": "重新載入",
   "accountPasswordLogin": "賬號密碼登入",

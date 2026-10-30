@@ -44,7 +44,7 @@ const getById = async (id: number) => {
   const client = convertToTimezone(await getByIdApi(id), [
     'clientSecretExpire',
   ]);
-  return { ...client, scopes: withDefaultClientScopes(client.scopes) };
+  return { ...client, scopes: withDefaultClientScopes(client?.scopes) };
 };
 
 const [SmartTable, tableApi] = useSmartTable({

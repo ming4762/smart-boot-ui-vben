@@ -33,9 +33,9 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const containerId = `dingding_qrcode_login_${useId().replaceAll(':', '')}`;
-const loginStatus = ref<'config-error' | 'error' | 'loading' | 'ready'>(
-  'loading',
-);
+const loginStatus = ref<
+  'authorizing' | 'config-error' | 'error' | 'loading' | 'ready'
+>('loading');
 let qrLoginAttempt = 0;
 
 const [Modal, modalApi] = useVbenModal({
@@ -53,7 +53,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /**
- * 初始化当前一轮二维码登录，并忽略 SDK 留下的旧回调。
+ * 初始化当前一轮二维码登录，启用钉钉原生扫码确认提示，并忽略 SDK 留下的旧回调。
  */
 const handleQrCodeLogin = async () => {
   const attempt = ++qrLoginAttempt;
@@ -83,9 +83,9 @@ const handleQrCodeLogin = async () => {
     (window as any).DTFrameLogin(
       {
         id: containerId,
-        // 钉钉仅用宽高设置 iframe，内部二维码及留白需要完整的显示区域。
+        // 提示模式至少需要 500px 高度，避免内部折叠布局溢出；外层仅展示中心二维码及状态层。
         width: 300,
-        height: 300,
+        height: 500,
       },
       {
         // 注意：redirect_uri 需为完整URL，扫码后钉钉会带code跳转到这里
@@ -98,12 +98,16 @@ const handleQrCodeLogin = async () => {
         // 未限定组织时省略 corpId，由钉钉让用户选择登录组织。
         ...(corpId ? { corpId } : {}),
       },
-      (loginResult: any) => {
+      async (loginResult: any) => {
         // SDK 重新初始化后可能继续调用旧回调；每轮仅处理首次结果。
         if (attempt !== qrLoginAttempt || handled) {
           return;
         }
         handled = true;
+        // 成功回调后遮住已使用的二维码，先更新界面再跳转，避免等待期间仍可重复扫码。
+        loginStatus.value = 'authorizing';
+        await nextTick();
+        if (attempt !== qrLoginAttempt) return;
         const { redirectUrl } = loginResult;
         window.location.href = redirectUrl;
       },
@@ -118,6 +122,16 @@ const handleQrCodeLogin = async () => {
       },
     );
     if (attempt === qrLoginAttempt && !handled) {
+      const iframe = document
+        .querySelector(`#${containerId}`)
+        ?.querySelector('iframe');
+      if (iframe) {
+        // 钉钉 iframe 默认隐藏 11041 扫码确认层；此开关由其登录页面处理，SDK 不透传。
+        // 开启后授权回调在 iframe 内打开，回调页须先返回同源主页面，再消费一次性授权码。
+        const iframeUrl = new URL(iframe.src);
+        iframeUrl.searchParams.set('FEShowIframeTips', 'true');
+        iframe.src = iframeUrl.toString();
+      }
       loginStatus.value = 'ready';
     }
   } catch {
@@ -172,12 +186,18 @@ onBeforeUnmount(() => {
       class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background px-6 text-center"
       role="status"
     >
-      <template v-if="loginStatus === 'loading'">
+      <template
+        v-if="loginStatus === 'loading' || loginStatus === 'authorizing'"
+      >
         <span
           class="mb-3 size-6 animate-spin rounded-full border-2 border-primary/20 border-t-primary"
         ></span>
         <span class="text-sm text-muted-foreground">
-          {{ $t('authentication.dingdingQrLoading') }}
+          {{
+            loginStatus === 'authorizing'
+              ? $t('authentication.dingdingQrAuthorizing')
+              : $t('authentication.dingdingQrLoading')
+          }}
         </span>
       </template>
       <template v-else>
@@ -200,7 +220,10 @@ onBeforeUnmount(() => {
       </template>
     </div>
     <!-- SDK 不支持主题色，暗黑模式调低亮度并保留深色二维码，避免反相影响扫码。 -->
-    <div :id="containerId" class="size-[300px] dark:brightness-[0.65]"></div>
+    <div
+      :id="containerId"
+      class="dingding-qrcode-viewport dark:brightness-[0.65]"
+    ></div>
   </div>
   <div v-else-if="buttonType === 'primary'" class="w-full">
     <VbenButton class="min-h-12 w-full gap-2" @click="handleLogin">
@@ -217,7 +240,22 @@ onBeforeUnmount(() => {
       <SvgDingDingIcon />
     </VbenIconButton>
     <Modal>
-      <div :id="containerId"></div>
+      <div class="relative size-[300px]">
+        <div
+          v-if="loginStatus === 'authorizing'"
+          aria-live="polite"
+          class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background px-6 text-center"
+          role="status"
+        >
+          <span
+            class="mb-3 size-6 animate-spin rounded-full border-2 border-primary/20 border-t-primary"
+          ></span>
+          <span class="text-sm text-muted-foreground">
+            {{ $t('authentication.dingdingQrAuthorizing') }}
+          </span>
+        </div>
+        <div :id="containerId" class="dingding-qrcode-viewport"></div>
+      </div>
     </Modal>
   </div>
 </template>
@@ -229,7 +267,18 @@ onBeforeUnmount(() => {
   }
 }
 
-.dingding-inline-login iframe {
+.dingding-qrcode-viewport {
+  /* 跨域 iframe 无法修改内部样式，仅展示中心 200px 二维码和确认层，裁掉顶部重复说明。 */
+  position: absolute;
+  inset: 50px;
+  overflow: hidden;
+}
+
+.dingding-qrcode-viewport iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
   display: block;
+  transform: translate(-50%, -50%);
 }
 </style>
