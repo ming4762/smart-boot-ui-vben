@@ -41,8 +41,15 @@ onMounted(async () => {
   }
   try {
     await authStore.completeDingtalkLogin(code, state);
-  } catch {
-    errorMessage.value = '钉钉登录失败或授权已失效，请重新扫码';
+  } catch (error) {
+    // 优先展示服务端的公开业务提示，避免将来源配置问题误报为授权失效。
+    const responseMessage = (
+      error as null | { response?: { data?: { message?: unknown } } }
+    )?.response?.data?.message;
+    errorMessage.value =
+      typeof responseMessage === 'string' && responseMessage.trim()
+        ? responseMessage
+        : '钉钉登录失败，请重试';
   }
 });
 </script>
