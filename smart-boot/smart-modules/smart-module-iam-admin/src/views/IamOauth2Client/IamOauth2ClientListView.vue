@@ -36,6 +36,10 @@ const [InitializeClientModal, initializeClientModalApi] = useVbenModal({
   connectedComponent: IamOauth2ClientInitializeModal,
 });
 
+const getById = async (id: number) => {
+  return convertToTimezone(await getByIdApi(id), ['clientSecretExpire']);
+};
+
 const [SmartTable, tableApi] = useSmartTable({
   columns: getTableColumns(),
   height: 'auto',
@@ -89,9 +93,7 @@ const [SmartTable, tableApi] = useSmartTable({
         batchSaveUpdateApi([...insertRecords, ...updateRecords]),
       delete: ({ body: { removeRecords } }) => deleteApi(removeRecords),
       getById: async (params) => {
-        return convertToTimezone(await getByIdApi(params.id), [
-          'clientSecretExpire',
-        ]);
+        return getById(params.id);
       },
       useYn: setUseYnApi,
     },
@@ -131,7 +133,7 @@ const { generateClientSecret, generatingSecret } = useClientSecret(tableApi);
  * @returns 弹窗打开结果
  */
 const copyClient = async (row: Record<string, any>) => {
-  const client = await getByIdApi(row.id);
+  const client = await getById(row.id);
   return tableApi.showAddModal(undefined, {
     ...client,
     id: undefined,
