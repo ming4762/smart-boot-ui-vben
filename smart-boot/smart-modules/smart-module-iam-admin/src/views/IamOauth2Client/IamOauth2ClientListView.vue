@@ -13,6 +13,7 @@ import { convertToTimezone } from '@vben/utils';
 import { Button, CheckableTagGroup, Input } from 'antdv-next';
 
 import IamOauth2ClientLogoUpload from './components/IamOauth2ClientLogoUpload.vue';
+import IamOauth2ClientScopeInput from './components/IamOauth2ClientScopeInput.vue';
 import { useClientSecret } from './hooks/useClientSecret';
 import IamOauth2ClientInitializeModal from './IamOauth2ClientInitializeModal.vue';
 import {
@@ -29,6 +30,7 @@ import {
   getSearchFormSchemas,
   getTableColumns,
   Permissions,
+  withDefaultClientScopes,
 } from './IamOauth2ClientListView.config';
 
 const { getTableSize } = useSizeSetting();
@@ -37,8 +39,12 @@ const [InitializeClientModal, initializeClientModalApi] = useVbenModal({
   connectedComponent: IamOauth2ClientInitializeModal,
 });
 
+/** 编辑和复制历史客户端时补齐固定作用域，保持展示值与提交值一致。 */
 const getById = async (id: number) => {
-  return convertToTimezone(await getByIdApi(id), ['clientSecretExpire']);
+  const client = convertToTimezone(await getByIdApi(id), [
+    'clientSecretExpire',
+  ]);
+  return { ...client, scopes: withDefaultClientScopes(client.scopes) };
 };
 
 const [SmartTable, tableApi] = useSmartTable({
@@ -91,7 +97,12 @@ const [SmartTable, tableApi] = useSmartTable({
     ajax: {
       query: (params) => listApi(params.ajaxParameter),
       save: ({ body: { insertRecords, updateRecords } }) =>
-        batchSaveUpdateApi([...insertRecords, ...updateRecords]),
+        batchSaveUpdateApi(
+          [...insertRecords, ...updateRecords].map((client) => ({
+            ...client,
+            scopes: withDefaultClientScopes(client.scopes),
+          })),
+        ),
       delete: ({ body: { removeRecords } }) => deleteApi(removeRecords),
       getById: async (params) => {
         return getById(params.id);
@@ -198,6 +209,9 @@ const getActions = (row: Record<string, any>): SmartTableActionItem[] => {
             (loading: boolean) => tableApi.getAddEditModal().lock(loading)
           "
         />
+      </template>
+      <template #form-scopes="{ componentProps }">
+        <IamOauth2ClientScopeInput v-bind="componentProps" />
       </template>
       <template #form-clientAuthenticationMethods="{ componentField, values }">
         <CheckableTagGroup

@@ -5,13 +5,13 @@ import type { ManagedClient } from '../IamClientPermissionManagementView.api';
 import type { ClientPermissionTab } from '../IamClientPermissionManagementView.config';
 
 import { SysTenantSelect } from '@smart/components';
-import { Empty, Tabs } from 'antdv-next';
+import { Empty, Tabs, Tooltip } from 'antdv-next';
 
 import ClientPermissionPanels from './ClientPermissionPanels.vue';
 
 defineProps<{
   selected?: ManagedClient;
-  tabs: ClientPermissionTab[];
+  tabs: (ClientPermissionTab & { disabled: boolean })[];
 }>();
 
 const activeTab = defineModel<string>('activeTab', { required: true });
@@ -44,10 +44,19 @@ const tenantId = defineModel<PermissionId | undefined>('tenantId');
         :key="selected.clientId"
         v-model:active-key="activeTab"
         :items="tabs"
-        class="min-h-0 flex-1"
+        class="min-h-0"
+        :class="{ 'flex-1': activeTab }"
       >
+        <template #labelRender="{ item }">
+          <Tooltip v-if="item.disabled" color="red" title="无权限">
+            <span>{{ item.label }}</span>
+          </Tooltip>
+          <span v-else>{{ item.label }}</span>
+        </template>
         <template #contentRender="{ item }">
+          <!-- 权限撤销后销毁已访问的面板，避免保留其请求和操作入口。 -->
           <ClientPermissionPanels
+            v-if="!item.disabled"
             :activated="activeTab === item.key"
             :application-code="selected.applicationCode"
             :client-id="selected.clientId"
@@ -57,7 +66,11 @@ const tenantId = defineModel<PermissionId | undefined>('tenantId');
           />
         </template>
       </Tabs>
-      <Empty v-else description="没有可用的客户端管理权限" />
+      <Empty
+        v-if="!activeTab"
+        description="没有可用的客户端管理权限"
+        class="pt-12"
+      />
     </template>
   </div>
 </template>

@@ -37,9 +37,14 @@ const activeTab = ref('user-access');
 const controller = new AbortController();
 onBeforeUnmount(() => controller.abort());
 
+// 保留无权限入口用于提示，但默认选择和 URL 恢复只能使用有权限的页签。
 const tabs = computed(() =>
-  clientPermissionTabs.filter((tab) => hasAccessByAuth(tab.permission)),
+  clientPermissionTabs.map((tab) => ({
+    ...tab,
+    disabled: !hasAccessByAuth(tab.permission),
+  })),
 );
+const availableTabs = computed(() => tabs.value.filter((tab) => !tab.disabled));
 /** 客户端变化销毁表单、行选择与勾选树，并重新要求选择目标租户。 */
 function selectClient(client: ManagedClient) {
   if (String(selected.value?.clientId) === String(client.clientId)) {
@@ -47,7 +52,7 @@ function selectClient(client: ManagedClient) {
   }
   selected.value = client;
   tenantId.value = undefined;
-  activeTab.value = tabs.value[0]?.key ?? '';
+  activeTab.value = availableTabs.value[0]?.key ?? '';
 }
 
 /** 仅从服务端允许的客户端列表恢复链接范围，不信任 URL 中的客户端类型。 */
@@ -68,13 +73,13 @@ function restoreLocationScope() {
     tenantId.value = undefined;
   }
   activeTab.value =
-    tabs.value.find((tab) => tab.key === requestedTab.value)?.key ??
-    tabs.value[0]?.key ??
+    availableTabs.value.find((tab) => tab.key === requestedTab.value)?.key ??
+    availableTabs.value[0]?.key ??
     '';
 }
 
 watch([requestedClientId, requestedTab], restoreLocationScope);
-watch(tabs, (availableTabs) => {
+watch(availableTabs, (availableTabs) => {
   if (!availableTabs.some((tab) => tab.key === activeTab.value)) {
     activeTab.value = availableTabs[0]?.key ?? '';
   }

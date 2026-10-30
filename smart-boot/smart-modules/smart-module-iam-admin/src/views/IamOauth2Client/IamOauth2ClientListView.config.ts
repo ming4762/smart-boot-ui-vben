@@ -33,6 +33,18 @@ export const authorizationGrantTypes = [
   'client_credentials',
   'refresh_token',
 ];
+
+/** 客户端表单固定保留的 OIDC 作用域，新增、编辑和复制时均不可移除。 */
+export const DEFAULT_CLIENT_SCOPES = ['openid', 'profile'];
+
+/**
+ * 补齐固定作用域并去重，确保历史客户端和表单提交都保留必选值。
+ * @param scopes 客户端已有或表单填写的作用域
+ * @returns 包含固定默认值的作用域列表
+ */
+export function withDefaultClientScopes(scopes?: null | string[]): string[] {
+  return [...new Set([...DEFAULT_CLIENT_SCOPES, ...(scopes ?? [])])];
+}
 /**
  * 表格列表
  */
@@ -336,9 +348,8 @@ export const getFormSchemas = (): VbenFormSchema[] => {
       fieldName: 'scopes',
       label: t('sso.oauth2.client.title.scopes'),
       component: 'SmartMultiInput',
-      componentProps: {
-        placeholder: '支持多个，每个一行',
-      },
+      slot: 'form-scopes',
+      defaultValue: [...DEFAULT_CLIENT_SCOPES],
       rules: 'required',
       formItemClass: 'col-span-2',
     },

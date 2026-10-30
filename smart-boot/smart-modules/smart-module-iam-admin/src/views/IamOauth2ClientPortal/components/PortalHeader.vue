@@ -12,7 +12,7 @@ defineProps<{
   <header class="portal-header relative overflow-hidden rounded-2xl border">
     <div class="relative min-w-0">
       <div
-        class="portal-eyebrow mb-5 flex items-center gap-2 text-sm font-medium"
+        class="portal-eyebrow mb-3 flex items-center gap-2 text-sm font-medium"
       >
         <IconifyIcon aria-hidden="true" class="size-4" icon="lucide:blocks" />
         <span>我的工作空间</span>
@@ -63,7 +63,7 @@ defineProps<{
   gap: 32px;
   align-items: center;
   justify-content: space-between;
-  padding: 36px 40px;
+  padding: 25px 30px;
   background:
     radial-gradient(
       ellipse at 95% 0%,
@@ -94,7 +94,7 @@ defineProps<{
 
 @container (max-width: 899px) {
   .portal-header {
-    padding: 28px;
+    padding: 20px;
   }
 
   .portal-summary-icon {

@@ -27,10 +27,12 @@ const {
   favoritesLoading,
   filteredClientList,
   isFavorite,
+  isSavingFavorite,
   loadFavorites,
   loading,
   onlyFavorites,
-  savingFavoriteId,
+  refreshDisabled,
+  refreshPortal,
   searchValue,
   showAllClients,
   toggleFavorite,
@@ -48,6 +50,9 @@ const {
         :total-count="clientCount"
         :favorite-count="favoriteCount"
         :favorites-loaded="favoritesLoaded"
+        :loading="loading"
+        :refresh-disabled="refreshDisabled"
+        @refresh="refreshPortal"
       />
 
       <div
@@ -99,8 +104,10 @@ const {
             :client="client"
             :tone="client.tone"
             :favorite="isFavorite(client.id)"
-            :favorite-disabled="favoritesDisabled"
-            :saving="savingFavoriteId === String(client.id)"
+            :favorite-disabled="
+              favoritesDisabled || isSavingFavorite(client.id)
+            "
+            :saving="isSavingFavorite(client.id)"
             @toggle-favorite="toggleFavorite(client.id)"
           />
         </ul>
@@ -145,7 +152,7 @@ const {
     hsl(var(--foreground))
   );
 
-  padding: 28px;
+  padding: 20px;
   container-type: inline-size;
   background: hsl(var(--background-deep));
 }
