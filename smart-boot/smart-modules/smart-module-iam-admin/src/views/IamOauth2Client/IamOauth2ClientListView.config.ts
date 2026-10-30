@@ -230,6 +230,14 @@ export const getFormSchemas = (): VbenFormSchema[] => {
       rules: 'required',
     },
     {
+      fieldName: 'logoBase64',
+      label: '应用图标',
+      component: 'Input',
+      slot: 'form-logoBase64',
+      defaultValue: null,
+      formItemClass: 'col-span-2',
+    },
+    {
       fieldName: 'clientType',
       label: '客户端类型',
       component: 'RadioGroup',

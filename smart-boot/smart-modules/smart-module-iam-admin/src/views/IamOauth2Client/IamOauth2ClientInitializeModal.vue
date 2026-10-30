@@ -97,7 +97,9 @@ const confirmOverwrite = () =>
 
 /** 校验租户选择，完成必要的覆盖确认后提交初始化请求。 */
 const handleConfirm = async (modalApi: ExtendedModalApi) => {
-  if (!client) return false;
+  if (!client) {
+    return false;
+  }
   const tenantIds = getSelectedTenantIds();
   if (tenantIds.length === 0) {
     message.warning('请至少选择一个租户');

@@ -1,141 +1,183 @@
 <script setup lang="ts">
-import type { IamOauth2ClientPortalItem } from './IamOauth2ClientPortal.api';
-
-import { computed, onMounted, ref } from 'vue';
-
 import { IconifyIcon } from '@vben/icons';
 
-import { Empty, InputSearch, Spin } from 'antdv-next';
+import { Button, Empty, Spin } from 'antdv-next';
 
-import { listPortalClientApi } from './IamOauth2ClientPortal.api';
+import PortalClientCard from './components/PortalClientCard.vue';
+import PortalHeader from './components/PortalHeader.vue';
+import PortalToolbar from './components/PortalToolbar.vue';
+import { useClientPortal } from './hooks/useClientPortal';
 
-defineOptions({
-  name: 'IamOauth2ClientPortal',
-});
+/** 应用门户页面只负责布局与状态分支，业务状态由 hooks 管理。 */
+defineOptions({ name: 'IamOauth2ClientPortal' });
 
-const clientList = ref<IamOauth2ClientPortalItem[]>([]);
-const loading = ref(false);
-const searchValue = ref('');
+withDefaults(
+  defineProps<{
+    /** cover 图片铺满上半区；horizontal 图标与应用信息并排，切换不影响搜索和收藏。 */
+    cardLayout?: 'cover' | 'horizontal';
+  }>(),
+  { cardLayout: 'cover' },
+);
 
-const showSearch = computed(() => clientList.value.length > 12);
-const filteredClientList = computed(() => {
-  const keyword = searchValue.value.trim().toLocaleLowerCase();
-  if (!keyword) {
-    return clientList.value;
-  }
-  return clientList.value.filter((client) =>
-    [client.clientName, client.remark]
-      .filter(Boolean)
-      .some((value) => value?.toLocaleLowerCase().includes(keyword)),
-  );
-});
-
-const loadClientList = async () => {
-  loading.value = true;
-  try {
-    clientList.value = await listPortalClientApi();
-  } finally {
-    loading.value = false;
-  }
-};
-
-onMounted(loadClientList);
+const {
+  clientCount,
+  favoriteCount,
+  favoritesDisabled,
+  favoritesLoaded,
+  favoritesLoading,
+  filteredClientList,
+  isFavorite,
+  loadFavorites,
+  loading,
+  onlyFavorites,
+  savingFavoriteId,
+  searchValue,
+  showAllClients,
+  toggleFavorite,
+} = useClientPortal();
 </script>
 
 <template>
-  <div class="page-container h-full overflow-auto">
-    <section
-      aria-labelledby="application-portal-title"
-      class="bg-background min-h-full rounded-lg p-4 sm:p-6"
-    >
-      <header
-        class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+  <div class="page-container portal-page h-full overflow-auto">
+    <section aria-labelledby="application-portal-title" class="w-full">
+      <PortalHeader :count="clientCount" :loading="loading" />
+
+      <PortalToolbar
+        v-model:search-value="searchValue"
+        v-model:only-favorites="onlyFavorites"
+        :total-count="clientCount"
+        :favorite-count="favoriteCount"
+        :favorites-loaded="favoritesLoaded"
+      />
+
+      <div
+        v-if="!favoritesLoading && !favoritesLoaded"
+        class="text-muted-foreground mb-4 flex items-center gap-2 text-sm"
+        role="status"
       >
-        <div>
-          <div class="flex items-center gap-3">
-            <h1
-              id="application-portal-title"
-              class="text-foreground text-2xl font-semibold tracking-tight"
-            >
-              应用门户
-            </h1>
-            <span
-              v-if="!loading"
-              class="bg-muted text-muted-foreground rounded-full px-2.5 py-1 text-xs font-medium"
-            >
-              {{ clientList.length }} 个应用
-            </span>
+        收藏加载失败，暂时无法修改收藏。
+        <Button size="small" @click="loadFavorites">重新加载</Button>
+      </div>
+
+      <Spin :spinning="loading" description="正在加载应用…">
+        <div v-if="loading" aria-hidden="true" class="portal-grid">
+          <div
+            v-for="item in 4"
+            :key="item"
+            class="bg-card portal-skeleton overflow-hidden rounded-2xl border"
+          >
+            <div
+              v-if="cardLayout === 'cover'"
+              class="bg-muted aspect-[2/1]"
+            ></div>
+            <div v-else class="flex items-center gap-5 px-6 pb-0 pt-12">
+              <div class="bg-muted size-24 shrink-0 rounded-2xl"></div>
+              <div class="flex-1">
+                <div class="bg-muted h-5 w-2/3 rounded"></div>
+                <div class="bg-muted mt-3 h-4 w-full rounded"></div>
+              </div>
+            </div>
+            <div class="p-6">
+              <template v-if="cardLayout === 'cover'">
+                <div class="bg-muted h-5 w-2/3 rounded"></div>
+                <div class="bg-muted mt-3 h-4 w-1/2 rounded"></div>
+              </template>
+              <div class="bg-muted mt-4 h-px w-full"></div>
+              <div class="bg-muted mt-4 h-4 w-1/3 rounded"></div>
+            </div>
           </div>
-          <p class="text-muted-foreground mt-2 text-sm">
-            选择应用，在新标签页中打开
-          </p>
         </div>
-
-        <InputSearch
-          v-if="showSearch"
-          v-model:value="searchValue"
-          allow-clear
-          aria-label="搜索应用"
-          class="w-full sm:w-80"
-          placeholder="搜索应用名称或备注"
-        />
-      </header>
-
-      <Spin :spinning="loading">
-        <div
-          v-if="filteredClientList.length > 0"
-          class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+        <ul
+          v-else-if="filteredClientList.length > 0"
+          aria-label="可访问的应用"
+          class="portal-grid m-0 list-none p-0"
         >
-          <a
+          <PortalClientCard
             v-for="client in filteredClientList"
             :key="client.id"
-            :aria-label="`打开${client.clientName}`"
-            :href="client.initiateLoginUri"
-            class="border-border bg-card text-card-foreground focus-visible:ring-ring group flex min-h-36 cursor-pointer items-start gap-4 rounded-xl border p-5 shadow-sm transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none"
-            rel="noopener noreferrer"
-            target="_blank"
+            :card-layout="cardLayout"
+            :client="client"
+            :tone="client.tone"
+            :favorite="isFavorite(client.id)"
+            :favorite-disabled="favoritesDisabled"
+            :saving="savingFavoriteId === String(client.id)"
+            @toggle-favorite="toggleFavorite(client.id)"
+          />
+        </ul>
+
+        <div v-else class="bg-card rounded-2xl border border-dashed py-16">
+          <Empty
+            :description="
+              searchValue
+                ? '未找到匹配的应用，试试其他关键词'
+                : onlyFavorites
+                  ? '还没有收藏应用，点击卡片上的星标添加'
+                  : '暂无可访问的应用，请联系管理员授权'
+            "
           >
-            <span
-              aria-hidden="true"
-              class="bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-lg"
-            >
-              <IconifyIcon class="size-6" icon="lucide:app-window" />
-            </span>
-
-            <span class="min-w-0 flex-1">
-              <span class="flex items-start justify-between gap-3">
-                <span
-                  :title="client.clientName"
-                  class="truncate text-base font-semibold"
-                >
-                  {{ client.clientName }}
-                </span>
-                <IconifyIcon
-                  aria-hidden="true"
-                  class="text-muted-foreground mt-0.5 size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
-                  icon="lucide:external-link"
-                />
-              </span>
-              <span
-                :title="client.remark || '点击卡片访问该应用'"
-                class="text-muted-foreground mt-2 line-clamp-2 text-sm leading-6"
-              >
-                {{ client.remark || '点击卡片访问该应用' }}
-              </span>
-            </span>
-          </a>
+            <Button v-if="searchValue || onlyFavorites" @click="showAllClients">
+              查看全部应用
+            </Button>
+          </Empty>
         </div>
-
-        <Empty
-          v-else-if="!loading"
-          :description="
-            searchValue
-              ? '未找到匹配的应用'
-              : '暂无可访问的应用，请联系管理员授权'
-          "
-          class="py-20"
-        />
       </Spin>
+
+      <p
+        class="text-muted-foreground mt-6 flex items-center justify-center gap-2 text-xs leading-5"
+      >
+        <IconifyIcon
+          aria-hidden="true"
+          class="size-3.5 shrink-0"
+          icon="lucide:info"
+        />
+        应用由管理员统一分配，如需更多应用权限，请联系管理员
+      </p>
     </section>
   </div>
 </template>
+
+<style scoped>
+.portal-page {
+  /* 混入正文颜色，让主题强调色在明暗背景下都保持足够的文字对比度。 */
+  --portal-link-color: color-mix(
+    in srgb,
+    hsl(var(--primary)) 65%,
+    hsl(var(--foreground))
+  );
+
+  padding: 28px;
+  container-type: inline-size;
+  background: hsl(var(--background-deep));
+}
+
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 20px;
+}
+
+@container (max-width: 1199px) {
+  .portal-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 899px) {
+  .portal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 559px) {
+  .portal-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .portal-page {
+    padding: 16px;
+  }
+}
+</style>

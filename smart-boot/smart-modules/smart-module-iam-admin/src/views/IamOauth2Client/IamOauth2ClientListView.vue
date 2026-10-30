@@ -12,6 +12,7 @@ import { convertToTimezone } from '@vben/utils';
 
 import { Button, CheckableTagGroup, Input } from 'antdv-next';
 
+import IamOauth2ClientLogoUpload from './components/IamOauth2ClientLogoUpload.vue';
 import { useClientSecret } from './hooks/useClientSecret';
 import IamOauth2ClientInitializeModal from './IamOauth2ClientInitializeModal.vue';
 import {
@@ -189,6 +190,14 @@ const getActions = (row: Record<string, any>): SmartTableActionItem[] => {
             生成密钥
           </Button>
         </div>
+      </template>
+      <template #form-logoBase64="{ componentProps }">
+        <IamOauth2ClientLogoUpload
+          v-bind="componentProps"
+          @busy-change="
+            (loading: boolean) => tableApi.getAddEditModal().lock(loading)
+          "
+        />
       </template>
       <template #form-clientAuthenticationMethods="{ componentField, values }">
         <CheckableTagGroup
