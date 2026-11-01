@@ -1,1 +1,1 @@
-export * from './views/IamOauth2Client/IamOauth2ClientListView.api';
+export * from './views/IamApplication/IamApplicationListView.api';
