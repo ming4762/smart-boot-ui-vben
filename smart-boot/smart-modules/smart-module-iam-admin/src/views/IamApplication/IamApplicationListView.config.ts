@@ -131,6 +131,13 @@ export const getFormSchemas = (
     dependencies: { triggerFields: ['id'], resolve: () => ({ show: false }) },
   },
   {
+    // 同步模式由表单持有，随新增/编辑重置；保存请求通过白名单排除此辅助字段。
+    fieldName: '_clientIdCustomized',
+    component: 'Input',
+    defaultValue: false,
+    hide: true,
+  },
+  {
     type: 'group',
     name: 'application',
     wrapperClass: 'iam-application-fields grid-cols-1 gap-x-7 sm:grid-cols-2',
@@ -233,15 +240,43 @@ export const getFormSchemas = (
         fieldName: 'clientId',
         label: '客户端 ID（clientId）',
         component: 'Input',
+        slot: 'clientId',
         dependencies: {
-          triggerFields: ['applicationType', 'id'],
-          resolve: ({ values }) => ({
-            if: values.applicationType === 'OAUTH2',
-            required: values.applicationType === 'OAUTH2',
-            disabled: Boolean(values.id),
-          }),
+          triggerFields: [
+            'applicationCode',
+            'applicationType',
+            'id',
+            '_clientIdCustomized',
+          ],
+          resolve: async ({ values, actions }) => {
+            const isOauth2 = values.applicationType === 'OAUTH2';
+            const isEdit = Boolean(values.id);
+            const applicationCode = values.applicationCode ?? '';
+            // 仅新增且未手动改写时跟随编码，详情回填不得覆盖已注册的协议标识。
+            if (
+              isOauth2 &&
+              !isEdit &&
+              !values._clientIdCustomized &&
+              values.clientId !== applicationCode
+            ) {
+              await actions.setFieldValue('clientId', applicationCode);
+            }
+            return {
+              if: isOauth2,
+              required: isOauth2,
+              disabled: isEdit,
+              componentProps: {
+                // Input 的 change 仅由用户操作触发，自动回填不会被误判为自定义。
+                onChange: () => {
+                  if (!isEdit) {
+                    return actions.setFieldValue('_clientIdCustomized', true);
+                  }
+                },
+              },
+            };
+          },
         },
-        help: '协议标识独立于应用编码，创建后不可修改。',
+        description: '默认使用应用编码，可自定义；创建后不可修改。',
       },
       {
         fieldName: 'clientSecretExpire',

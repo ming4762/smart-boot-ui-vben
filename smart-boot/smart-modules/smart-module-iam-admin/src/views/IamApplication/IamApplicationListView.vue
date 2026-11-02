@@ -239,6 +239,24 @@ const getActions = (row: Record<string, any>): SmartTableActionItem[] => {
       <template #table-operation="{ row }">
         <SmartVxeTableAction :actions="getActions(row)" />
       </template>
+      <template #clientId="{ componentProps, values }">
+        <div class="flex w-full items-center gap-2">
+          <Input v-bind="componentProps" />
+          <Button
+            v-if="!values.id"
+            class="shrink-0"
+            type="link"
+            :size="componentProps.size"
+            @click="
+              tableApi
+                .getAddEditForm()
+                ?.setFieldValue('_clientIdCustomized', false)
+            "
+          >
+            使用应用编码
+          </Button>
+        </div>
+      </template>
       <template #clientSecret="{ componentProps, values }">
         <div class="flex w-full items-center gap-2">
           <Input v-bind="componentProps" />
