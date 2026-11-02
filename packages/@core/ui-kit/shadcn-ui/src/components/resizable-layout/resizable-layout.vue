@@ -7,6 +7,8 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
 import { cn } from '@vben-core/shared/utils';
 
+import { useEventListener } from '@vueuse/core';
+
 import {
   ResizableHandle,
   ResizablePanel,
@@ -37,6 +39,7 @@ const previewDragging = ref(false);
 const previewOffset = ref(0);
 let groupResizeObserver: ResizeObserver | undefined;
 
+/** 预览拖拽期间的初始布局和指针捕获信息。 */
 interface PreviewDragState {
   availableSize: number;
   firstSize: number;
@@ -116,7 +119,44 @@ function observeInitialGroupSize() {
 }
 
 onMounted(observeInitialGroupSize);
-onBeforeUnmount(() => groupResizeObserver?.disconnect());
+onBeforeUnmount(() => {
+  groupResizeObserver?.disconnect();
+  clearPreviewDrag();
+});
+
+/**
+ * 在布局捕获阶段判断当前事件是否命中本层分割线。
+ * 边界坐标可能落在相邻面板上，仍需与 Reka UI 的零边距命中范围保持一致。
+ */
+function getPreviewHandle(event: MouseEvent | TouchEvent) {
+  const groupElement = event.currentTarget as HTMLElement;
+  const handleElement = groupElement.querySelector<HTMLElement>(
+    ':scope > [data-slot="resizable-handle"]',
+  );
+  if (!handleElement) {
+    return;
+  }
+
+  // 手柄和伪元素可超出分割线矩形，命中其 DOM 子树时也应开始预览。
+  if (event.target instanceof Node && handleElement.contains(event.target)) {
+    return handleElement;
+  }
+
+  const pointer = 'touches' in event ? event.touches[0] : event;
+  if (!pointer) {
+    return;
+  }
+
+  const rect = handleElement.getBoundingClientRect();
+  if (
+    pointer.clientX >= rect.left &&
+    pointer.clientX <= rect.right &&
+    pointer.clientY >= rect.top &&
+    pointer.clientY <= rect.bottom
+  ) {
+    return handleElement;
+  }
+}
 
 /** 开始预览模式拖动，记录两个面板和分割线的初始位置。 */
 function handlePreviewPointerDown(event: PointerEvent) {
@@ -129,7 +169,11 @@ function handlePreviewPointerDown(event: PointerEvent) {
     return;
   }
 
-  const handleElement = event.currentTarget as HTMLElement;
+  const handleElement = getPreviewHandle(event);
+  if (!handleElement || previewDragState) {
+    return;
+  }
+
   const groupElement = handleElement.parentElement;
   const firstElement = handleElement.previousElementSibling;
   const secondElement = handleElement.nextElementSibling;
@@ -177,6 +221,12 @@ function handlePreviewPointerMove(event: PointerEvent) {
     return;
   }
 
+  // 窗口外松开时可能收不到 pointerup，恢复移动后不再沿用旧的拖拽状态。
+  if (event.buttons === 0) {
+    clearPreviewDrag();
+    return;
+  }
+
   const delta = getPointerPosition(event) - state.startPosition;
   previewOffset.value = Math.max(
     0,
@@ -191,24 +241,37 @@ function finishPreviewDrag(event: PointerEvent, commit: boolean) {
     return;
   }
 
-  if (commit && state.availableSize > 0) {
-    const delta = getPointerPosition(event) - state.startPosition;
-    const firstSizeInPixels = Math.max(
-      0,
-      Math.min(state.firstSize + delta, state.availableSize),
-    );
-    const firstSize =
-      firstUnit.value === 'px'
-        ? firstSizeInPixels
-        : (firstSizeInPixels / state.availableSize) * 100;
-    resizeFirst(firstSize);
+  try {
+    if (commit && state.availableSize > 0) {
+      const delta = getPointerPosition(event) - state.startPosition;
+      const firstSizeInPixels = Math.max(
+        0,
+        Math.min(state.firstSize + delta, state.availableSize),
+      );
+      const firstSize =
+        firstUnit.value === 'px'
+          ? firstSizeInPixels
+          : (firstSizeInPixels / state.availableSize) * 100;
+      resizeFirst(firstSize);
+    }
+  } finally {
+    // 尺寸提交失败时也必须释放指针，避免后续移动继续沿用旧状态。
+    clearPreviewDrag();
+  }
+}
+
+/** 清除预览状态并释放捕获，供松开、取消、失焦和卸载共用。 */
+function clearPreviewDrag() {
+  const state = previewDragState;
+  if (!state) {
+    return;
   }
 
-  if (state.handleElement.hasPointerCapture(event.pointerId)) {
-    state.handleElement.releasePointerCapture(event.pointerId);
-  }
   previewDragState = null;
   previewDragging.value = false;
+  if (state.handleElement.hasPointerCapture(state.pointerId)) {
+    state.handleElement.releasePointerCapture(state.pointerId);
+  }
   emit('dragging', false);
 }
 
@@ -220,13 +283,20 @@ function handlePreviewPointerCancel(event: PointerEvent) {
   finishPreviewDrag(event, false);
 }
 
-/** 阻止预览模式下的兼容鼠标/触摸事件被 Reka UI 再次处理。 */
-function handlePreviewLegacyStart(event: Event) {
-  if (isPreviewMode.value) {
+/** 在布局捕获阶段拦截分割线的兼容事件，避免边界点击启动底层实时拖拽。 */
+function handlePreviewLegacyStart(event: MouseEvent | TouchEvent) {
+  if (isPreviewMode.value && getPreviewHandle(event)) {
     event.preventDefault();
     event.stopPropagation();
   }
 }
+
+// 捕获阶段接收结束事件，避免面板内容阻止冒泡后拖拽状态残留。
+useEventListener('pointerup', handlePreviewPointerUp, { capture: true });
+useEventListener('pointercancel', handlePreviewPointerCancel, {
+  capture: true,
+});
+useEventListener('blur', clearPreviewDrag);
 
 function handleDragging(isDragging: boolean) {
   if (!isPreviewMode.value) {
@@ -302,6 +372,9 @@ defineExpose({
       class="h-full w-full"
       :direction="direction"
       @layout="emit('layout', $event)"
+      @mousedown.capture="handlePreviewLegacyStart"
+      @pointerdown.capture="handlePreviewPointerDown"
+      @touchstart.capture="handlePreviewLegacyStart"
     >
       <ResizablePanel
         ref="firstPanelRef"
@@ -328,12 +401,10 @@ defineExpose({
         :style="dividerStyle"
         :with-handle="showHandle"
         @dragging="handleDragging"
-        @mousedown="handlePreviewLegacyStart"
+        @lostpointercapture="handlePreviewPointerCancel"
         @pointercancel="handlePreviewPointerCancel"
-        @pointerdown="handlePreviewPointerDown"
         @pointermove="handlePreviewPointerMove"
         @pointerup="handlePreviewPointerUp"
-        @touchstart="handlePreviewLegacyStart"
       />
 
       <ResizablePanel
