@@ -50,6 +50,48 @@ const getById = async (id: number | string) => {
   return convertToTimezone(toApplicationForm(detail), ['clientSecretExpire']);
 };
 
+// 缓存影响分组可见性和折叠摘要的状态，避免普通输入反复重建 schema。
+let formApplicationType = 'OAUTH2';
+let configuredSettingsCount = 0;
+
+/**
+ * 接入方式变化时隐藏协议分组；高级设置仅更新折叠摘要，保留原字段值。
+ * @param values 当前表单值
+ * @param fieldsChanged 本次变更字段
+ * @returns 无返回值
+ */
+function updateApplicationFormSections(
+  values: Readonly<Record<string, any>>,
+  fieldsChanged: string[],
+) {
+  if (
+    !fieldsChanged.some((field) =>
+      ['applicationType', 'clientSettings', 'tokenSettings'].includes(field),
+    )
+  ) {
+    return;
+  }
+  const applicationType = values.applicationType ?? 'OAUTH2';
+  const settingsCount = ['clientSettings', 'tokenSettings'].filter((field) =>
+    values[field]?.trim(),
+  ).length;
+  if (
+    applicationType === formApplicationType &&
+    settingsCount === configuredSettingsCount
+  ) {
+    return;
+  }
+  formApplicationType = applicationType;
+  configuredSettingsCount = settingsCount;
+  tableApi.setState({
+    addEditConfig: {
+      formConfig: {
+        schema: getFormSchemas(applicationType, settingsCount),
+      },
+    },
+  });
+}
+
 const [SmartTable, tableApi] = useSmartTable({
   columns: getTableColumns(),
   height: 'auto',
@@ -86,13 +128,18 @@ const [SmartTable, tableApi] = useSmartTable({
   },
   addEditConfig: {
     modalConfig: {
-      class: 'w-[800px]',
+      class: 'w-[1000px]',
+      contentClass: 'iam-application-modal-content p-2 sm:p-3',
     },
     formConfig: {
       schema: getFormSchemas(),
-      wrapperClass: 'grid-cols-2 grid',
+      class: 'iam-application-form',
+      layout: 'vertical',
+      wrapperClass: 'grid-cols-1 gap-x-7 sm:grid-cols-2',
+      scrollToFirstError: true,
+      handleValuesChange: updateApplicationFormSections,
       commonConfig: {
-        labelWidth: 140,
+        labelClass: 'font-normal',
       },
     },
   },
@@ -192,13 +239,7 @@ const getActions = (row: Record<string, any>): SmartTableActionItem[] => {
       <template #table-operation="{ row }">
         <SmartVxeTableAction :actions="getActions(row)" />
       </template>
-      <template #form-applicationSection>
-        <h3 class="text-base font-medium">应用基础信息</h3>
-      </template>
-      <template #form-oauth2Section>
-        <h3 class="border-t pt-4 text-base font-medium">OAuth2 配置</h3>
-      </template>
-      <template #form-clientSecret="{ componentProps, values }">
+      <template #clientSecret="{ componentProps, values }">
         <div class="flex w-full items-center gap-2">
           <Input v-bind="componentProps" />
           <Tag
@@ -209,7 +250,6 @@ const getActions = (row: Record<string, any>): SmartTableActionItem[] => {
             已配置
           </Tag>
           <Button
-            type="primary"
             class="shrink-0"
             :loading="generatingSecret"
             :size="componentProps.size"
@@ -219,7 +259,7 @@ const getActions = (row: Record<string, any>): SmartTableActionItem[] => {
           </Button>
         </div>
       </template>
-      <template #form-logoBase64="{ componentProps }">
+      <template #logoBase64="{ componentProps }">
         <IamApplicationLogoUpload
           v-bind="componentProps"
           @busy-change="
@@ -227,10 +267,10 @@ const getActions = (row: Record<string, any>): SmartTableActionItem[] => {
           "
         />
       </template>
-      <template #form-scopes="{ componentProps }">
+      <template #scopes="{ componentProps }">
         <IamApplicationScopeInput v-bind="componentProps" />
       </template>
-      <template #form-clientAuthenticationMethods="{ componentField, values }">
+      <template #clientAuthenticationMethods="{ componentField, values }">
         <CheckableTagGroup
           multiple
           v-bind="componentField"
@@ -238,7 +278,7 @@ const getActions = (row: Record<string, any>): SmartTableActionItem[] => {
           :options="clientAuthenticationMethods"
         />
       </template>
-      <template #form-authorizationGrantTypes="{ componentField, values }">
+      <template #authorizationGrantTypes="{ componentField, values }">
         <CheckableTagGroup
           multiple
           v-bind="componentField"
@@ -249,3 +289,89 @@ const getActions = (row: Record<string, any>): SmartTableActionItem[] => {
     </SmartTable>
   </div>
 </template>
+
+<style lang="less">
+/* Modal 内容通过 Teleport 渲染，以业务表单类限定分组样式，避免影响其他弹窗。 */
+.iam-application-modal-content {
+  background: hsl(var(--muted));
+}
+
+.iam-application-form {
+  .form-group {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+  }
+
+  .form-group + .form-group {
+    margin-top: 12px;
+  }
+
+  .iam-application-fields {
+    padding: 20px 18px 6px;
+  }
+
+  .form-group-header {
+    position: relative;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 12px 16px;
+    margin-bottom: 0;
+    background: hsl(var(--muted) / 25%);
+    border-bottom: 1px solid hsl(var(--border));
+    border-left: 3px solid hsl(var(--primary));
+    border-radius: max(0px, calc(var(--radius) - 1px))
+      max(0px, calc(var(--radius) - 1px)) 0 0;
+  }
+
+  .form-group:has(.form-group-trigger[aria-expanded='false'])
+    .form-group-header {
+    border-bottom: 0;
+    border-radius: max(0px, calc(var(--radius) - 1px));
+  }
+
+  /* 将原生折叠按钮的点击范围扩展到整栏，说明文字与留白也可点击，并保留键盘操作。 */
+  .form-group-trigger::after {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    content: '';
+    border-radius: max(0px, calc(var(--radius) - 1px));
+  }
+
+  .form-group-trigger:focus-visible::after {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: -2px;
+  }
+
+  .form-group-trigger > span:first-child {
+    display: none;
+  }
+
+  .form-group-title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+  }
+
+  .form-group-header > .flex-none {
+    width: 100%;
+    font-size: 12px;
+    line-height: 20px;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .iam-application-advanced .form-group-header {
+    flex-wrap: nowrap;
+    border-left-color: hsl(var(--muted-foreground));
+  }
+
+  .iam-application-advanced .form-group-header > .flex-none {
+    width: auto;
+    padding: 0 6px;
+    white-space: nowrap;
+    border: 1px solid hsl(var(--border));
+    border-radius: max(0px, calc(var(--radius) - 4px));
+  }
+}
+</style>
