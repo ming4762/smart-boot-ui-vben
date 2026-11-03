@@ -290,7 +290,9 @@ defineExpose({
             @expand="onExpand"
           >
             <template #switcherIcon>
-              <ExpandIcon class="ant-tree-switcher-icon" />
+              <span class="ant-tree-switcher-icon">
+                <ExpandIcon />
+              </span>
             </template>
             <template #titleRender="{ deptId, deptName }">
               <span
