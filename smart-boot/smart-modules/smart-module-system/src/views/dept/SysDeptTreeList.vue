@@ -3,6 +3,7 @@ import type { Recordable } from '@vben/types';
 
 import { ref, unref, useTemplateRef } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { ResizableLayout, useVbenModal } from '@vben/common-ui';
 import { useSizeSetting } from '@vben/hooks';
 import { $t } from '@vben/locales';
@@ -11,6 +12,7 @@ import {
   createConfirm,
   errorMessage,
   successMessage,
+  warnMessage,
 } from '@smart/common/utils';
 import {
   SmartAuthButton,
@@ -19,23 +21,29 @@ import {
 } from '@smart/components';
 import { Tabs } from 'antdv-next';
 
+import DeptDingtalkSyncModal from './components/DeptDingtalkSyncModal.vue';
 import DeptUserList from './components/DeptUserList.vue';
 import SysDeptEdit from './components/SysDeptEdit.vue';
 import SysDeptEditModal from './components/SysDeptEditModal.vue';
-import { deleteApi, saveUpdateBatchApi } from './SysDept.api';
+import { deleteApi, getByIdApi, saveUpdateBatchApi } from './SysDept.api';
 
 const treeRef = useTemplateRef<typeof SysDeptTree>('treeRef');
 const formRef = useTemplateRef<typeof SysDeptEdit>('formRef');
 
 const { getFormSize, getButtonSize } = useSizeSetting();
+const { hasAccessByAuth } = useAccess();
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: SysDeptEditModal,
   destroyOnClose: false,
 });
 
+const [DingtalkSyncModal, dingtalkSyncModalApi] = useVbenModal({
+  connectedComponent: DeptDingtalkSyncModal,
+});
+
 /**
- * 当前选中节点的code
+ * 当前选中的部门节点
  */
 const currentDeptRef = ref<null | Recordable<any>>(null);
 const handleTreeSelect = (
@@ -44,12 +52,44 @@ const handleTreeSelect = (
 ) => {
   if (!selected || selectedNodes.length === 0) {
     currentDeptRef.value = null;
+    return;
   }
   currentDeptRef.value = selectedNodes[0];
 };
 
 const reloadDeptTree = () => {
-  unref(treeRef)?.reload();
+  return unref(treeRef)?.reload();
+};
+
+/** 一次同步可能同时新增和修改部门，前后端均要求具备两项权限。 */
+const hasDingtalkSyncPermission = () =>
+  hasAccessByAuth('sys:dept:save') && hasAccessByAuth('sys:dept:update');
+
+/** 已同步部门默认预览当前子树，其他情况预览全部钉钉组织。 */
+const handleSyncDingtalk = () => {
+  const dept = currentDeptRef.value;
+  if (dept?.deptId && !dept.dingtalkDeptId) {
+    warnMessage('该部门未关联钉钉，将从钉钉根组织同步');
+  }
+  dingtalkSyncModalApi.setData(
+    dept?.dingtalkDeptId
+      ? { deptId: dept.deptId, deptName: dept.deptName }
+      : {},
+  );
+  dingtalkSyncModalApi.open();
+};
+
+/** 同步完成后刷新组织树和当前表单，避免旧响应覆盖新选中的部门。 */
+const handleDingtalkSyncSuccess = async () => {
+  await reloadDeptTree();
+  const selectedId = currentDeptRef.value?.deptId;
+  if (selectedId) {
+    const selectedDept = await getByIdApi(selectedId);
+    if (currentDeptRef.value?.deptId === selectedId) {
+      currentDeptRef.value = selectedDept;
+      await unref(formRef)?.reload();
+    }
+  }
 };
 
 /**
@@ -68,30 +108,12 @@ const handleSave = async () => {
   }
 };
 
-/**
- * 添加操作函数
- */
+/** 选中部门时添加下级，未选中时添加根节点。 */
 const handleAdd = () => {
-  modalApi.setData({
-    parentId: 0,
-    parentName: '根',
-  });
-  modalApi.open();
-};
-
-/**
- * 添加下级
- */
-const handleAddChild = () => {
   const currentDept = unref(currentDeptRef);
-  if (!currentDept) {
-    errorMessage($t('system.views.dept.message.selectDeptError'));
-    return false;
-  }
-  const { deptId, deptName } = unref(currentDeptRef) || {};
   modalApi.setData({
-    parentId: deptId,
-    parentName: deptName,
+    parentId: currentDept?.deptId ?? 0,
+    parentName: currentDept?.deptName ?? '根',
   });
   modalApi.open();
 };
@@ -110,8 +132,12 @@ const handleDelete = () => {
     content: $t('common.message.deleteConfirm'),
     onOk: async () => {
       await deleteApi([currentDept.deptId]);
+      // 清除已删除部门的查询范围；请求期间若已切换部门，则保留新选择。
+      if (currentDeptRef.value?.deptId === currentDept.deptId) {
+        currentDeptRef.value = null;
+      }
       successMessage($t('common.message.deleteSuccess'));
-      reloadDeptTree();
+      await reloadDeptTree();
     },
   });
 };
@@ -133,14 +159,14 @@ const tabItems = [
     <ResizableLayout
       class="h-full"
       divider-size="5px"
-      :first-size="300"
+      :first-size="340"
       resize-mode="preview"
       resizable
       size-unit="px"
     >
       <template #first>
-        <div class="h-full bg-background p-[5px]">
-          <div>
+        <div class="flex h-full min-h-0 flex-col gap-2 bg-background p-2">
+          <div class="flex shrink-0 flex-wrap gap-2">
             <SmartAuthButton
               :size="getButtonSize as never"
               auth="sys:dept:save"
@@ -152,30 +178,29 @@ const tabItems = [
             </SmartAuthButton>
             <SmartAuthButton
               :size="getButtonSize as never"
-              auth="sys:dept:save"
-              pre-icon="ant-design:plus-outlined"
-              style="margin-left: 5px"
-              type="primary"
-              @click="handleAddChild"
-            >
-              {{ $t('system.views.dept.button.addChild') }}
-            </SmartAuthButton>
-            <SmartAuthButton
-              :size="getButtonSize as never"
               auth="sys:dept:delete"
               danger
               pre-icon="ant-design:delete-outlined"
-              style="margin-left: 5px"
               type="primary"
               @click="handleDelete"
             >
               {{ $t('common.button.delete') }}
             </SmartAuthButton>
+            <SmartAuthButton
+              :auth="hasDingtalkSyncPermission"
+              :size="getButtonSize as never"
+              pre-icon="ant-design:sync-outlined"
+              type="primary"
+              @click="handleSyncDingtalk"
+            >
+              同步钉钉
+            </SmartAuthButton>
           </div>
           <SysDeptTree
             ref="treeRef"
+            class="min-h-0 flex-1"
+            :selected-keys="currentDeptRef ? [currentDeptRef.deptId] : []"
             show-search
-            style="margin-top: 5px"
             @select="handleTreeSelect"
           />
         </div>
@@ -254,6 +279,7 @@ const tabItems = [
       </template>
     </ResizableLayout>
     <Modal @after-save="reloadDeptTree" />
+    <DingtalkSyncModal @operation-success="handleDingtalkSyncSuccess" />
   </div>
 </template>
 

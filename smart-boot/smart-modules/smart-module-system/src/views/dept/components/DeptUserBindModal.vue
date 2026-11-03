@@ -68,6 +68,7 @@ const [SmartTable, tableApi] = useSmartTable({
     commonConfig: { labelWidth: 60 },
     searchWithSymbol: true,
     schema: getUserSearchSchemas(),
+    separator: false,
   },
   proxyConfig: {
     autoLoad: false,

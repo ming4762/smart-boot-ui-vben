@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
 
-import { useAccess } from '@vben/access';
 import { useSmartTable, useVbenModal } from '@vben/common-ui';
 
 import {
@@ -20,7 +19,6 @@ interface Props {
 }
 
 const props = defineProps<Props>();
-const { hasAccessByAuth } = useAccess();
 const [BindUserModal, bindUserModalApi] = useVbenModal({
   connectedComponent: DeptUserBindModal,
 });
@@ -102,21 +100,21 @@ const [SmartTable, tableApi] = useSmartTable({
     buttons: [
       {
         name: '绑定用户',
+        auth: 'sys:dept:update',
         props: computed(() => ({
           type: 'primary',
           preIcon: 'ant-design:plus-outlined',
-          disabled: !props.deptId || !hasAccessByAuth('sys:dept:update'),
           onClick: handleBindUser,
         })),
         customRender: 'ant',
       },
       {
         name: '取消绑定',
+        auth: 'sys:dept:update',
         props: computed(() => ({
           type: 'primary',
           danger: true,
           preIcon: 'ant-design:delete-outlined',
-          disabled: !props.deptId || !hasAccessByAuth('sys:dept:update'),
           onClick: handleUnbindUser,
         })),
         customRender: 'ant',

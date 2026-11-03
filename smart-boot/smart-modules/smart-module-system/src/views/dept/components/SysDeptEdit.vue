@@ -64,13 +64,15 @@ const formSchemas: Array<VbenFormSchema & { filter?: boolean }> = [
     rules: 'required',
   },
   {
-    label: t('system.views.dept.title.deptType'),
-    fieldName: 'deptType',
-    component: 'ApiDictSelect',
-    rules: 'required',
-    controlClass: 'w-full',
-    componentProps: {
-      dictCode: 'SYSTEM_ORGANIZATION_TYPE',
+    label: '钉钉部门ID',
+    fieldName: 'dingtalkDeptId',
+    component: 'Input',
+    componentProps: { disabled: true },
+    dependencies: {
+      triggerFields: ['dingtalkDeptId'],
+      resolve({ values }) {
+        return { show: !!values.dingtalkDeptId };
+      },
     },
   },
   {
@@ -78,6 +80,13 @@ const formSchemas: Array<VbenFormSchema & { filter?: boolean }> = [
     fieldName: 'deptName',
     rules: 'required',
     component: 'Input',
+    dependencies: {
+      triggerFields: ['dingtalkDeptId'],
+      resolve({ values }) {
+        // 同步字段只由钉钉维护，避免保存后又被下一次同步覆盖。
+        return { disabled: !!values.dingtalkDeptId };
+      },
+    },
   },
   {
     label: t('common.title.useYn'),
@@ -107,6 +116,12 @@ const formSchemas: Array<VbenFormSchema & { filter?: boolean }> = [
     controlClass: 'w-full',
     defaultValue: 1,
     rules: 'required',
+    dependencies: {
+      triggerFields: ['dingtalkDeptId'],
+      resolve({ values }) {
+        return { disabled: !!values.dingtalkDeptId };
+      },
+    },
   },
   {
     label: t('common.table.remark'),
@@ -170,33 +185,39 @@ const [VbenForm, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
+/** 选中部门或同步完成后重新读取表单，忽略已经切换部门的旧响应。 */
+const reload = async () => {
+  const deptId = props.deptId;
+  if (!deptId) {
+    await formApi.reset();
+    return;
+  }
+  try {
+    getLoading.value = true;
+    const deptData = await getByIdApi(deptId);
+    if (props.deptId !== deptId) return;
+    deptData.parentName = deptData.parentDept
+      ? deptData.parentDept.deptName
+      : 'root';
+    await formApi.setValues({
+      ...deptData,
+      // 接口省略空字段时也要清除上一次选中部门的来源标识。
+      dingtalkDeptId: deptData.dingtalkDeptId ?? null,
+      createTime: formatDateTime(deptData.createTime),
+      updateTime: formatDateTime(deptData.updateTime),
+    });
+  } finally {
+    getLoading.value = false;
+  }
+};
+
 watch(
   () => props.deptId,
-  (value) => {
-    nextTick(async () => {
-      if (value) {
-        try {
-          getLoading.value = true;
-          const deptData = await getByIdApi(value);
-          deptData.parentName = deptData.parentDept
-            ? deptData.parentDept.deptName
-            : 'root';
-          formApi.setValues({
-            ...deptData,
-            createTime: formatDateTime(deptData.createTime),
-            updateTime: formatDateTime(deptData.updateTime),
-          });
-        } finally {
-          getLoading.value = false;
-        }
-      } else {
-        formApi.reset();
-      }
-    });
-  },
+  () => nextTick(reload),
 );
 
 defineExpose({
+  reload,
   setValues: formApi.setValues,
   reset: formApi.reset,
   validateAndGet: async () => {
