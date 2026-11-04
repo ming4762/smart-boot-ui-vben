@@ -43,6 +43,7 @@ const loaded = ref(props.activated);
 const {
   AccountModal,
   BindModal,
+  DingtalkSyncModal,
   getTableActions,
   RoleModal,
   setUseYn,
@@ -240,6 +241,14 @@ const lockedMessages: Record<string, string> = {
   LONG_TIME_LOCKED: '超出指定时间未登录锁定',
   LONG_TIME_PASSWORD_MODIFY_LOCKED: '超出指定时间未修改密码锁定',
 };
+
+/** 账户提示优先展示锁定原因，其余状态沿用列表文案。 */
+function accountStatusTooltip(row: UserManagementRow) {
+  return (
+    lockedMessages[row.userAccount?.accountStatus ?? ''] ??
+    accountStatus(row).label
+  );
+}
 </script>
 
 <template>
@@ -249,15 +258,11 @@ const lockedMessages: Record<string, string> = {
         <SmartVxeTableAction :actions="getTableActions(row)" />
       </template>
       <template #table-accountStatus="{ row }">
-        <Tooltip
-          :title="
-            lockedMessages[row.userAccount?.accountStatus ?? ''] ??
-              accountStatus(row).label
-          "
-        >
+        <Tooltip :title="accountStatusTooltip(row)">
           <span
             :style="{ color: accountStatus(row).color, fontWeight: 'bold' }"
-          >{{ accountStatus(row).label }}</span>
+            v-text="accountStatus(row).label"
+          ></span>
         </Tooltip>
       </template>
       <template #save-and-create-account="{ isAdd }">
@@ -275,5 +280,6 @@ const lockedMessages: Record<string, string> = {
     <AccountModal @changed="query" />
     <RoleModal @changed="query" />
     <BindModal @after-bind="query" />
+    <DingtalkSyncModal @operation-success="query" />
   </div>
 </template>

@@ -21,6 +21,7 @@ import { createUserAccountApi } from '../../api/UserApi';
 import { showInitialPasswords } from './showInitialPasswords';
 import UserAccountUpdateModal from './UserAccountUpdateModal.vue';
 import UserBindModal from './UserBindModal.vue';
+import UserDingtalkSyncModal from './UserDingtalkSyncModal.vue';
 import {
   removeBindUserApi,
   resetPassword,
@@ -59,6 +60,9 @@ export function useUserManagementOperations(options: OperationOptions) {
   });
   const [BindModal, bindApi] = useVbenModal({
     connectedComponent: UserBindModal,
+  });
+  const [DingtalkSyncModal, dingtalkSyncApi] = useVbenModal({
+    connectedComponent: UserDingtalkSyncModal,
   });
 
   /** 统一检查用户选择及内置用户修改约束，后端仍会重复验证。 */
@@ -349,10 +353,28 @@ export function useUserManagementOperations(options: OperationOptions) {
         },
       },
     },
+    {
+      name: '同步钉钉',
+      customRender: 'ant',
+      auth: () =>
+        hasAccessByAuth(Permission.add) && hasAccessByAuth(Permission.update),
+      props: {
+        type: 'primary',
+        preIcon: 'ant-design:sync-outlined',
+        onClick: () => {
+          dingtalkSyncApi.setData({
+            tenantId: options.tenantId,
+            deptId: options.initialValues().deptIdList?.[0],
+          });
+          dingtalkSyncApi.open();
+        },
+      },
+    },
   ];
   return {
     AccountModal,
     BindModal,
+    DingtalkSyncModal,
     getTableActions,
     RoleModal,
     setUseYn,

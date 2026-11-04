@@ -185,7 +185,7 @@ const computedTreeData = computed<DeptTreeNode[]>(() => {
     return unref(dataList);
   }
   const convertDataList = unref(dataList).map(
-    ({ deptId, deptName, deptCode, parentId, dingtalkDeptId }) => {
+    ({ deptId, deptName, deptCode, parentId, dingtalkDeptId, disabled }) => {
       return {
         deptId,
         deptName,
@@ -193,6 +193,7 @@ const computedTreeData = computed<DeptTreeNode[]>(() => {
         parentId,
         // 选中节点需要保留来源标识，以判断是否允许同步钉钉子树。
         dingtalkDeptId,
+        disabled,
       };
     },
   );
