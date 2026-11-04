@@ -8,13 +8,11 @@ import { Page } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 import { useAccessStore } from '@vben/stores';
 
-import {
-  listBpmCategoriesApi,
-  pageBpmInstancesApi,
-  pageBpmModelsApi,
-  pageBpmTodoApi,
-} from '../api/bpm';
 import { canAccessBpmEntry } from '../permissions';
+import { listBpmCategoriesApi } from './category/BpmCategoryListView.api';
+import { pageBpmInstancesApi } from './instance/BpmInstanceListView.api';
+import { pageBpmModelsApi } from './model/BpmModelListView.api';
+import { pageBpmTodoApi } from './workbench/BpmWorkbenchView.api';
 
 /** 页面摘要行，不将标识符转为数字。 */
 interface EntryRow {
@@ -48,7 +46,9 @@ watch([() => props.area, allowed], () => {
  */
 async function loadPreview(): Promise<void> {
   // 直达路径也检查权限；隐藏菜单不能替代接口或页面访问控制。
-  if (!allowed.value || loading.value) return;
+  if (!allowed.value || loading.value) {
+    return;
+  }
   const version = ++requestVersion;
   let previewRows: EntryRow[] = [];
   let previewTotal = 0;
@@ -92,14 +92,20 @@ async function loadPreview(): Promise<void> {
         break;
       }
     }
-    if (version !== requestVersion || !allowed.value) return;
+    if (version !== requestVersion || !allowed.value) {
+      return;
+    }
     rows.value = previewRows;
     total.value = previewTotal;
     loaded.value = true;
   } catch {
-    if (version === requestVersion) failed.value = true;
+    if (version === requestVersion) {
+      failed.value = true;
+    }
   } finally {
-    if (version === requestVersion) loading.value = false;
+    if (version === requestVersion) {
+      loading.value = false;
+    }
   }
 }
 </script>

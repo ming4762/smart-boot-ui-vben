@@ -1,7 +1,7 @@
 /** BPM 摘要页面的入口类型，由后台菜单的 meta.props.area 指定。 */
 export type BpmEntryArea = 'category' | 'instance' | 'model' | 'workbench';
-/** 浏览器标识符只能保存为十进制字符串，禁止 Number/parseInt 转换。 */
-export type BpmId = string;
+/** 接口使用短雪花数字 ID；路由参数和选择器可使用字符串。 */
+export type BpmId = number | string;
 /** 平台实例生命周期，与后端 BpmProcessStatusEnum 一致。 */
 export type BpmProcessStatus =
   | 'APPROVED'
@@ -21,7 +21,7 @@ export interface BpmPageQuery {
   status?: BpmModelStatus | BpmProcessStatus | BpmTaskStatus;
   categoryId?: BpmId;
 }
-/** 分页统计字段为数字，records 内的 ID 为字符串。 */
+/** 分页统计字段为数字，records 保留接口返回的 ID 类型。 */
 export interface BpmPage<T> {
   records: T[];
   total: number;
@@ -86,7 +86,7 @@ export interface BpmModelVersion {
   publishedUserId: BpmId;
   publishedTime: string;
 }
-/** 发布校验结果，errors 保留后端节点定位信息。 */
+/** 发布校验结果；errors 为纯文本，不包含可靠的结构化节点 ID。 */
 export interface BpmValidationResult {
   valid: boolean;
   errors: string[];
@@ -153,12 +153,29 @@ export interface BpmAssigneeEvidence {
     resolvedAt: string;
   };
 }
-/** 审批详情，节点可操作性最终由后端再次检查。 */
+/** 实例绑定的不可变版本，不得用最新草稿或最新发布版本代替。 */
+export interface BpmInstanceDefinition {
+  modelVersionId: BpmId;
+  processDefinitionKey: string;
+  version: number;
+  flowableProcessDefinitionId: string;
+  bpmnXml: string;
+}
+/** 仅描述当前用户读取时允许的动作；管理权限不隐含任务资格。 */
+export interface BpmRuntimeTaskActions {
+  taskId: BpmId;
+  allowedActions: ('APPROVE' | 'REJECT')[];
+}
+/** 审批详情；能力是读取快照，节点可操作性最终由后端再次检查。 */
 export interface BpmApprovalDetail {
   process: BpmInstance;
   tasks: BpmTask[];
   operations: BpmOperation[];
   assigneeSnapshots: BpmAssigneeEvidence[];
+  definition: BpmInstanceDefinition;
+  taskActions: BpmRuntimeTaskActions[];
+  canCancel: boolean;
+  canWithdraw: boolean;
 }
 /** 引擎实际到达的节点进度。 */
 export interface BpmProgress {

@@ -1,0 +1,16 @@
+{
+  "name": "SmartBpmAssignee",
+  "uri": "https://smartboot.com/bpm/assignee/1",
+  "prefix": "rule",
+  "xml": { "tagAlias": "lowerCase" },
+  "types": [
+    {
+      "name": "AssigneeRules",
+      "superClass": ["Element"],
+      "properties": [
+        { "name": "version", "isAttr": true, "type": "String" },
+        { "name": "body", "isBody": true, "type": "String" }
+      ]
+    }
+  ]
+}

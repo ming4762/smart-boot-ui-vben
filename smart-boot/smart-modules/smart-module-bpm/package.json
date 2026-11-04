@@ -42,6 +42,10 @@
   },
   "dependencies": {
     "@smart/common": "workspace:*",
+    "@smart/components": "workspace:*",
+    "antdv-next": "catalog:",
+    "bpmn-js": "18.31.1",
+    "json-bigint": "catalog:",
     "@vben/common-ui": "workspace:*",
     "@vben/types": "workspace:*",
     "vue": "catalog:",
@@ -51,6 +55,7 @@
     "@vben/stores": "workspace:*"
   },
   "devDependencies": {
+    "@types/json-bigint": "catalog:",
     "unplugin-vue": "catalog:"
   }
 }

@@ -1,0 +1,16 @@
+{
+  "name": "SmartBpmTask",
+  "uri": "https://smartboot.com/bpm/task/1",
+  "prefix": "task",
+  "xml": { "tagAlias": "lowerCase" },
+  "types": [
+    {
+      "name": "Actions",
+      "superClass": ["Element"],
+      "properties": [
+        { "name": "version", "isAttr": true, "type": "String" },
+        { "name": "body", "isBody": true, "type": "String" }
+      ]
+    }
+  ]
+}
