@@ -59,12 +59,25 @@ async function generateRoutesByBackend(
   }
 }
 
+/**
+ * 转换后端路由组件，并在遍历完成后统一报告缺失组件。
+ *
+ * @param routes 后端返回的路由树
+ * @param layoutMap 布局组件映射
+ * @param pageMap 已规范化路径的页面组件映射
+ * @returns 转换后的路由树
+ */
 function convertRoutes(
   routes: RouteRecordStringComponent[],
   layoutMap: ComponentRecordType,
   pageMap: ComponentRecordType,
 ): RouteRecordRaw[] {
-  return mapTree(routes, (node) => {
+  // 保留缺失组件及对应路由，避免逐条输出错误造成提示刷屏。
+  const invalidComponents: Array<{
+    component: string;
+    route: RouteRecordRaw;
+  }> = [];
+  const convertedRoutes = mapTree(routes, (node) => {
     const route = node as unknown as RouteRecordRaw;
     const { component, name, meta } = node;
     if (!name) {
@@ -83,7 +96,7 @@ function convertRoutes(
       if (pageMap[pageKey]) {
         route.component = pageMap[pageKey];
       } else {
-        console.error(`route component is invalid: ${pageKey}`, route);
+        invalidComponents.push({ component: pageKey, route });
         route.component = pageMap['/_core/fallback/not-found.vue'];
       }
     }
@@ -105,6 +118,12 @@ function convertRoutes(
 
     return route;
   });
+
+  if (invalidComponents.length > 0) {
+    console.error('route components are invalid:', invalidComponents);
+  }
+
+  return convertedRoutes;
 }
 
 function normalizeViewPath(path: string): string {
