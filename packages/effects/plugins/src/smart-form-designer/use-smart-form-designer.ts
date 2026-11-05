@@ -22,7 +22,9 @@ export function useSmartFormDesigner() {
 
   const api: SmartFormDesignerApi = {
     getDefinition: () => getApi().getDefinition(),
+    getJson: () => getApi().getJson(),
     setDefinition: (definition) => getApi().setDefinition(definition),
+    setJson: (json) => getApi().setJson(json),
   };
 
   const Designer = defineComponent(

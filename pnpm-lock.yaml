@@ -63,6 +63,15 @@ catalogs:
     '@faker-js/faker':
       specifier: ^10.6.0
       version: 10.6.0
+    '@form-create/ant-design-vue':
+      specifier: 3.3.6
+      version: 3.3.6
+    '@form-create/antd-designer':
+      specifier: 3.5.0
+      version: 3.5.0
+    '@form-create/antdv-next':
+      specifier: 3.3.6
+      version: 3.3.6
     '@iconify/json':
       specifier: ^2.2.546
       version: 2.2.546
@@ -2254,13 +2263,13 @@ importers:
   packages/effects/plugins:
     dependencies:
       '@form-create/ant-design-vue':
-        specifier: 3.3.6
+        specifier: 'catalog:'
         version: 3.3.6(vue@3.5.41(typescript@6.0.3))
       '@form-create/antd-designer':
-        specifier: 3.5.0
+        specifier: 'catalog:'
         version: 3.5.0(vue@3.5.41(typescript@6.0.3))
       '@form-create/antdv-next':
-        specifier: 3.3.6
+        specifier: 'catalog:'
         version: 3.3.6(vue@3.5.41(typescript@6.0.3))
       '@tiptap/core':
         specifier: 'catalog:'

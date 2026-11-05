@@ -14,8 +14,12 @@ export interface SmartFormDesignerProps {
 export interface SmartFormDesignerApi {
   /** 导出当前表单定义；初始化前调用会抛出错误。 */
   getDefinition: () => SmartFormDefinition;
+  /** 导出包含 rule、option 的 JSON 文本，保留 FormCreate 特殊规则；初始化前抛错。 */
+  getJson: () => string;
   /** 加载一份表单定义；初始化前调用会抛出错误。 */
   setDefinition: (definition: SmartFormDefinition) => void;
+  /** 恢复 getJson 导出的 JSON；未初始化、JSON 格式或定义结构错误时抛错。 */
+  setJson: (json: string) => void;
 }
 
 /** 设计器事件，保存由宿主页面负责持久化。 */

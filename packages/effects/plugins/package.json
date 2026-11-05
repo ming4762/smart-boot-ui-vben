@@ -52,9 +52,9 @@
     }
   },
   "dependencies": {
-    "@form-create/ant-design-vue": "3.3.6",
-    "@form-create/antd-designer": "3.5.0",
-    "@form-create/antdv-next": "3.3.6",
+    "@form-create/ant-design-vue": "catalog:",
+    "@form-create/antd-designer": "catalog:",
+    "@form-create/antdv-next": "catalog:",
     "@tiptap/core": "catalog:",
     "@tiptap/extension-document": "catalog:",
     "@tiptap/extension-highlight": "catalog:",

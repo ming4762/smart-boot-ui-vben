@@ -76,7 +76,43 @@ function setDefinition(definition: SmartFormDefinition): void {
   instance.setRule(FcDesigner.formCreate.copyRules(definition.rule));
 }
 
-const publicApi: SmartFormDesignerApi = { getDefinition, setDefinition };
+/**
+ * 导出可保存的完整定义 JSON，由设计器负责规则与选项的特殊值序列化。
+ * @returns 包含 rule 和 option 的 JSON 对象文本
+ * @throws 设计器尚未初始化时抛出错误
+ */
+function getJson(): string {
+  const instance = getDesigner();
+  return `{"rule":${instance.getJson()},"option":${instance.getOptionsJson()}}`;
+}
+
+/**
+ * 恢复完整定义 JSON，复用 FormCreate 解析规则与选项中的特殊值。
+ * @param json getJson 导出的 JSON 对象文本
+ * @returns 无返回值
+ * @throws 未初始化、JSON 语法或定义结构错误时抛出错误
+ */
+function setJson(json: string): void {
+  const { rule, option } =
+    FcDesigner.formCreate.parseJson(`[${json}]`)[0] ?? {};
+  // 在修改设计器前确认必要结构，避免误贴填写数据时覆盖现有定义。
+  if (
+    !Array.isArray(rule) ||
+    !option ||
+    typeof option !== 'object' ||
+    Array.isArray(option)
+  ) {
+    throw new Error('表单定义必须包含 rule 数组和 option 对象');
+  }
+  setDefinition({ rule, option });
+}
+
+const publicApi: SmartFormDesignerApi = {
+  getDefinition,
+  getJson,
+  setDefinition,
+  setJson,
+};
 
 watch(
   () => props.definition,

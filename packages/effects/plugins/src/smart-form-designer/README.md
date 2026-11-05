@@ -37,6 +37,17 @@ function save() {
 - `ready(api)`：初始化完成，可调用实例方法。
 - `save(definition)`：设计器保存按钮事件；组件不调用业务接口。
 - `getDefinition()` / `setDefinition(definition)`：读取或加载独立的表单定义，请在 `ready` 后调用。
+- `getJson()` / `setJson(json)`：导出与恢复包含 `rule`、`option` 的 JSON 文本，内部复用 FormCreate 序列化和解析，保留特殊规则；JSON 语法或必要结构错误时抛错。
+
+保存与恢复示例：
+
+```ts
+const json = designerApi.getJson(); // 保存此文本
+designerApi.setJson(json); // 重开后加载，需等待 ready
+definition.value = designerApi.getDefinition(); // 交给运行时渲染
+```
+
+最小审查入口位于 playground 的 `/examples/smart-form`。编辑含一层明细的表单后，导出 JSON、恢复示例，再粘贴 JSON 导入；检查设计结果、填写回显、校验与只读切换。
 
 设计器和 antdv-next 渲染器以 `rule + option` 交换数据。设计器内置预览使用其自身的 Ant Design Vue 渲染器，实际运行效果请用 `SmartFormRenderer` 预览。仅支持设计器和运行时都已注册的组件，设计器专属的 `TableForm` 等扩展不会自动注册到运行时。
 

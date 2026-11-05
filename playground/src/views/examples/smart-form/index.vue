@@ -10,7 +10,7 @@ import { Page } from '@vben/common-ui';
 import { useSmartFormDesigner } from '@vben/plugins/smart-form-designer';
 import { useSmartFormRenderer } from '@vben/plugins/smart-form-renderer';
 
-import { Button, Card, message, Switch } from 'antdv-next';
+import { Button, Card, Input, message, Switch } from 'antdv-next';
 
 /** 通用表单示例，串联设计、应用定义、填写与校验。 */
 defineOptions({ name: 'SmartFormExample' });
@@ -23,6 +23,7 @@ const designerReady = ref(false);
 const rendererReady = ref(false);
 const readonly = ref(false);
 const submitResult = ref('');
+const definitionJson = ref('');
 
 /** 创建独立的示例定义，用于首次加载和恢复设计器。 */
 function createExampleDefinition(): SmartFormDefinition {
@@ -89,6 +90,22 @@ function applyDesign(): void {
   applyDefinition(designerApi.getDefinition());
 }
 
+/** 导出当前设计为可保存的 JSON 文本，保持规则中的特殊值。 */
+function exportJson(): void {
+  definitionJson.value = designerApi.getJson();
+}
+
+/** 将 JSON 文本恢复到设计器和渲染器；解析失败时提示并保留原定义。 */
+function importJson(): void {
+  try {
+    designerApi.setJson(definitionJson.value);
+    data.value = {};
+    applyDefinition(designerApi.getDefinition());
+  } catch (error) {
+    message.error(error instanceof Error ? error.message : '导入表单定义失败');
+  }
+}
+
 /** 演示使用 API 加载定义，同时重置填写数据和提交结果。 */
 function restoreExample(): void {
   designerApi.setDefinition(createExampleDefinition());
@@ -145,6 +162,27 @@ async function submit(): Promise<void> {
         :config="{ showSaveBtn: true, showAi: false }"
         @ready="designerReady = true"
         @save="applyDefinition"
+      />
+    </Card>
+
+    <Card class="mb-5" title="定义 JSON">
+      <div class="mb-4 flex flex-wrap gap-3">
+        <Button :disabled="!designerReady" @click="exportJson">
+          导出定义 JSON
+        </Button>
+        <Button
+          :disabled="!designerReady || !definitionJson.trim()"
+          @click="importJson"
+        >
+          导入并应用 JSON
+        </Button>
+      </div>
+      <Input.TextArea
+        v-model:value="definitionJson"
+        aria-label="表单定义 JSON"
+        :rows="8"
+        :spellcheck="false"
+        placeholder="先导出当前设计，或粘贴此前导出的 JSON，再导入恢复表单。"
       />
     </Card>
 
