@@ -4,9 +4,8 @@ import type {
   VbenFormSchema,
 } from '@vben/common-ui';
 
+import { getTableUseYnColumnClass } from '@vben/common-ui';
 import { $t as t } from '@vben/locales';
-
-import { Tag } from 'antdv-next';
 
 import {
   getMessagePriorityEnum,
@@ -50,7 +49,9 @@ export const getReceiveUserTypeEnum = () => {
 };
 
 /**
- * 表格列表
+ * 获取系统消息表格列，使用格式化文案和动态文字样式展示枚举字段。
+ *
+ * @returns 系统消息表格列配置
  */
 export const getTableColumns = (): SmartTableColumn[] => {
   const messageTypeEnum = getMessageTypeEnum();
@@ -107,88 +108,70 @@ export const getTableColumns = (): SmartTableColumn[] => {
       field: 'sendStatus',
       title: '{smart.message.systemMessage.title.sendStatus}',
       width: 120,
-      slots: {
-        default: ({ row }) => {
-          if (!row.sendStatus) {
+      /** 已发送使用成功色，待发送使用警示色，撤回状态使用默认文字颜色。 */
+      dynamicClass: ({ row }) => {
+        switch (row.sendStatus) {
+          case 'NO_SEND': {
+            return 'text-color--danger-bold';
+          }
+          case 'SEND': {
+            return 'text-color--success-bold';
+          }
+          default: {
             return '';
           }
-          const enumList = sendStatusEnum.filter(
-            (item) => item.value === row.sendStatus,
-          );
-          if (enumList.length === 0) {
-            return '';
-          }
-          const data = enumList[0];
-          if (!data) {
-            return '';
-          }
-          let color = 'pink';
-          if (data.value === 'SEND') {
-            color = 'green';
-          } else if (data.value === 'CANCEL') {
-            color = 'grey';
-          }
-          return <Tag color={color}>{data.label}</Tag>;
-        },
+        }
       },
+      formatter: ({ cellValue }) =>
+        sendStatusEnum.find((item) => item.value === cellValue)?.label ?? '',
     },
     {
       field: 'priority',
       title: '{smart.message.systemMessage.title.priority}',
       width: 120,
-      slots: {
-        default: ({ row }) => {
-          if (!row.priority) {
+      /** 优先级枚举使用 H/M/L，分别对应高、中、低三级提示色。 */
+      dynamicClass: ({ row }) => {
+        switch (row.priority) {
+          case 'H': {
+            return 'text-color--danger-bold';
+          }
+          case 'M': {
+            return 'text-color--warning-bold';
+          }
+          case 'L': {
+            return 'text-color--success-bold';
+          }
+          default: {
             return '';
           }
-          const enumList = messagePriorityEnum.filter(
-            (item) => item.value === row.priority,
-          );
-          if (enumList.length === 0) {
-            return '';
-          }
-          const data = enumList[0];
-          if (!data) {
-            return '';
-          }
-          let color = 'pink';
-          if (data.value === 'MIDDLE') {
-            color = 'orange';
-          } else if (data.value === 'LOW') {
-            color = 'green';
-          }
-          return <Tag color={color}>{data.label}</Tag>;
-        },
+        }
       },
+      formatter: ({ cellValue }) =>
+        messagePriorityEnum.find((item) => item.value === cellValue)?.label ??
+        '',
     },
     {
       field: 'receiveUserType',
       title: '{smart.message.systemMessage.title.receiveUserType}',
       width: 120,
-      slots: {
-        default: ({ row }) => {
-          if (!row.receiveUserType) {
+      /** 指定用户使用成功色，全体用户和业务用户沿用蓝色提示。 */
+      dynamicClass: ({ row }) => {
+        switch (row.receiveUserType) {
+          case 'SPECIFY_USER': {
+            return 'text-color--success-bold';
+          }
+          case 'ALL_USER':
+          case 'BUSINESS_USER': {
+            return 'text-color--link-bold';
+          }
+          default: {
             return '';
           }
-          const enumList = receiveUserTypeEnum.filter(
-            (item) => item.value === row.receiveUserType,
-          );
-          if (enumList.length === 0) {
-            return '';
-          }
-          const data = enumList[0];
-          if (!data) {
-            return '';
-          }
-          let color = '#2db7f5';
-          if (data.value === 'SPECIFY_USER') {
-            color = '#87d068';
-          } else if (data.value === 'BUSINESS_USER') {
-            color = '#108ee9';
-          }
-          return <Tag color={color}>{data.label}</Tag>;
-        },
+        }
       },
+      formatter: ({ cellValue }) =>
+        receiveUserTypeEnum.find((item) => item.value === cellValue)?.label ??
+        '',
     },
     {
       field: 'sendTime',
@@ -205,8 +188,8 @@ export const getTableColumns = (): SmartTableColumn[] => {
       formatter: 'datetime',
     },
     {
+      ...getTableUseYnColumnClass(),
       field: 'useYn',
-      component: 'booleanTag',
       title: '{common.title.useYn}',
       width: 120,
     },
