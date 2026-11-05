@@ -2253,6 +2253,15 @@ importers:
 
   packages/effects/plugins:
     dependencies:
+      '@form-create/ant-design-vue':
+        specifier: 3.3.6
+        version: 3.3.6(vue@3.5.41(typescript@6.0.3))
+      '@form-create/antd-designer':
+        specifier: 3.5.0
+        version: 3.5.0(vue@3.5.41(typescript@6.0.3))
+      '@form-create/antdv-next':
+        specifier: 3.3.6
+        version: 3.3.6(vue@3.5.41(typescript@6.0.3))
       '@tiptap/core':
         specifier: 'catalog:'
         version: 3.32.0(@tiptap/pm@3.32.0)
@@ -2331,6 +2340,12 @@ importers:
       '@vueuse/motion':
         specifier: 'catalog:'
         version: 3.0.3(magicast@0.5.4)(vue@3.5.41(typescript@6.0.3))
+      ant-design-vue:
+        specifier: 'catalog:'
+        version: 4.2.6(vue@3.5.41(typescript@6.0.3))
+      antdv-next:
+        specifier: 'catalog:'
+        version: 1.5.2(date-fns@4.4.0)(vue@3.5.41(typescript@6.0.3))
       echarts:
         specifier: 'catalog:'
         version: 6.1.0
@@ -3860,6 +3875,10 @@ packages:
     peerDependencies:
       '@babel/core': ^7.0.0-0
 
+  '@babel/runtime-corejs3@7.29.13':
+    resolution: {integrity: sha512-vz2jdupHNmzH+i7E6u6Np8dKWMwp+P9R8lbjXerbD4YcaHa+Jc2rmSR8MhMfXpHZYcwZ28Wq0LsbcLf50TglIw==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/runtime@7.29.7':
     resolution: {integrity: sha512-Nq8OhGWiZIZGV6hLHoyAKLLcJihP/xFeBMGJoUrxTX2psI8dCifzLhZISFb+VWS3wFMRDmCGw5R+dOySCqPLhw==}
     engines: {node: '>=6.9.0'}
@@ -4835,6 +4854,54 @@ packages:
   '@floating-ui/vue@1.1.11':
     resolution: {integrity: sha512-HzHKCNVxnGS35r9fCHBc3+uCnjw9IWIlCPL683cGgM9Kgj2BiAl8x1mS7vtvP6F9S/e/q4O6MApwSHj8hNLGfw==}
 
+  '@form-create/ant-design-vue@3.3.6':
+    resolution: {integrity: sha512-ECv4PH8R98TmxGFXxU8jw/adpsjts7zZ9JgcK/6VTF+jheCU1cGec4rqAfDCkyFhlM5z7dzjqfLL12hqHk8oWA==}
+    peerDependencies:
+      vue: 3.5.41
+
+  '@form-create/antd-designer@3.5.0':
+    resolution: {integrity: sha512-BdDe7o/z4yMowxAG/votNnDqzdFvz/T8CI9tkwSzZYbjWPsyz3K0e7mZslHS9mOSl/nd66KI5jToCjaGZ9T7hw==}
+    peerDependencies:
+      vue: 3.5.41
+
+  '@form-create/antdv-next@3.3.6':
+    resolution: {integrity: sha512-t9ufeTudaF6mf8DSUjvj2CupVK/Q8tMPPq9CBIy1Xuy1qJRiu/Uj4jJQGPX0FclZCLGjmmZYrSSw5YVWPqjb9g==}
+    peerDependencies:
+      vue: 3.5.41
+
+  '@form-create/component-antdv-frame@3.3.6':
+    resolution: {integrity: sha512-DDJ0McamaiTyLhNzxxInbkjFqQTabKvdA5o37Ad6L+gdrUQ7NGiZg5fD1djMbwz0a7g8NKIvPZghF6l3HozPgA==}
+    peerDependencies:
+      vue: 3.5.41
+
+  '@form-create/component-antdv-group@3.3.6':
+    resolution: {integrity: sha512-JfmUT07AybJhwNNo5t1LH6JVwdhe6fFR6QnNNVEMeS6Zn7oqZr0yJ7P/zwPCiQb6aEu3gRinF8kmbs0azOKchw==}
+    peerDependencies:
+      vue: 3.5.41
+
+  '@form-create/component-antdv-upload@3.3.0':
+    resolution: {integrity: sha512-MAhyFcxq2faGZXy154dRZvSvykuC9jE+Z12RWcDqF2JObBiQK1fMjs+xDlcPk59SBraPVKzxsMQWPBAhp0lPTw==}
+    peerDependencies:
+      vue: 3.5.41
+
+  '@form-create/component-subform@3.3.0':
+    resolution: {integrity: sha512-y8F6LxvVZIiHa5Jwur6xKGfxuWFuiFzR4vhwPWTXsRbARLqaPV5OVPhB3gQWjbOjoJ2cnercEEhOFvvXf99WWQ==}
+    peerDependencies:
+      vue: 3.5.41
+
+  '@form-create/component-wangeditor@3.3.0':
+    resolution: {integrity: sha512-yQaYFVbLNcbsiujsJfeDd5vcvZNhHDUUyezTCf5w5JbhIeFUNXnVLRqUFD2iwyKhTy7RsUUzW2QhEiXxtYqOow==}
+    peerDependencies:
+      vue: 3.5.41
+
+  '@form-create/core@3.3.6':
+    resolution: {integrity: sha512-7kgEP5WAjDtpPDa5TElqk5Ez06qckCaLW2zP+ZnH54GWS5qWC4q7FNbCh2FpqaZsW5JLtLB9hO8X/zeRc8EZ5w==}
+    peerDependencies:
+      vue: 3.5.41
+
+  '@form-create/utils@3.3.0':
+    resolution: {integrity: sha512-4VGI3Qowkc0HsrxmC6NT1eUlEnN2xURqStjJXD+PjgbYKqzR01pNHJbz1UyfkrmcFE9HTUaWrH7IgPPxjlSo2g==}
+
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
     engines: {node: '>=18.18.0'}
@@ -5124,6 +5191,9 @@ packages:
   '@nuxt/kit@4.5.2':
     resolution: {integrity: sha512-l66LU9DcJYjmNwqwAj2I5UGRrUbnG2DOKGChnN70zIGtn0eq/z87gi/FRgha6eMb9/FmB1PFHgtx6PWVml1C2Q==}
     engines: {node: '>=18.12.0'}
+
+  '@one-ini/wasm@0.1.1':
+    resolution: {integrity: sha512-XuySG1E38YScSJoMlqovLru4KTUNSjgVTIjyh7qMX6aNN5HY5Ct5LhRJdxO79JtTzKfzV/bnWpz+zquYrISsvw==}
 
   '@one-ini/wasm@0.2.1':
     resolution: {integrity: sha512-TUqERXGNTifZ9y2g3wPxQrw3HpHv/02DsW3D90T9x0hhonrL1ZqpSmNrU2XkoIq0fP1N6gZfVQzy2Fw1ZvGBNg==}
@@ -7821,6 +7891,10 @@ packages:
   '@yuku-toolchain/types@0.8.7':
     resolution: {integrity: sha512-2Z53dNxAJL6UvFoIrDZvYf3zlO8s4VJK4O2hhaB4mXVwwpX/7ajtss3cmfqKvamlNLWyt9FSWs4eoYdlbxpnHA==}
 
+  abbrev@2.0.0:
+    resolution: {integrity: sha512-6/mh1E2u2YgEsCHdY0Yx5oW+61gZU+1vXaoiHHrpKeuRNNgFvS+/jrwHiQhB5apAf5oB7UB7E19ol2R2LKH8hQ==}
+    engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0}
+
   abbrev@3.0.1:
     resolution: {integrity: sha512-AO2ac6pjRB3SJmGJo+v5/aK6Omggp6fsLrs6wN9bd35ulu4cCwaAU9+7ZhXjeqHVkaHThLuzH0nZr0YpCDhygg==}
     engines: {node: ^18.17.0 || >=20.5.0}
@@ -8327,6 +8401,10 @@ packages:
   codemirror@6.0.2:
     resolution: {integrity: sha512-VhydHotNW5w1UGK0Qj96BwSk/Zqbp9WbnyK2W/eVMv4QyF41INRGpjUhFJY7/uDNuudSc33a/PKr4iDqRduvHw==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/codemirror/-/codemirror-6.0.2.tgz}
 
+  codemirror@6.65.7:
+    resolution: {integrity: sha512-HcfnUFJwI2FvH73YWVbbMh7ObWxZiHIycEhv9ZEXy6e8ZKDjtZKbbYFUtsLN46HFXPvU5V2Uvc2d55Z//oFW5A==}
+    deprecated: This is an accidentally mis-tagged instance of 5.65.7
+
   color-convert@2.0.1:
     resolution: {integrity: sha512-RRECPsj7iu/xb5oKYcsFHSppFNnsj/52OVTRKb4zP5onXwVF3zVmmToNcOfGC+CRDpfK/U584fMg38ZHCaElKQ==}
     engines: {node: '>=7.0.0'}
@@ -8466,6 +8544,9 @@ packages:
   core-js-compat@3.50.0:
     resolution: {integrity: sha512-XGpFGbMLHwSt74YLTKho7Ib242qi6O8MSX+sRokV4oz7iKXvQWGYZthjIhjRGMxjzVkAubBO512dKGYcefmX3Q==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/core-js-compat/-/core-js-compat-3.50.0.tgz}
     engines: {node: '>=6.4.0'}
+
+  core-js-pure@3.51.0:
+    resolution: {integrity: sha512-NE4SFDJ+qzQeqHG2vVSNwopzS6zZNPYJ5kinIqs+OofTqGzOmICgT89E/yvS9XY7rwb3eU1utWXTJ9nVFqv74A==}
 
   core-js@3.50.0:
     resolution: {integrity: sha512-BRWgOLKkFeCgRudR6zrs8p9XJZcE14grzKMMssoYrk6krtuEZ7MTKPIY5RzOnqsEKIR9kst7wNzphttraT+Yqw==}
@@ -8852,6 +8933,11 @@ packages:
 
   echarts@6.1.0:
     resolution: {integrity: sha512-q0yaFPggC9FUdsWH4blavRWFmxdrIodbkoKNAjJudAI6CA9gNPxHtV2RcZNEepZVlk4yvBYkOkbk6HIVpIyHZA==}
+
+  editorconfig@1.0.7:
+    resolution: {integrity: sha512-e0GOtq/aTQhVdNyDU9e02+wz9oDDM+SIOQxWME2QRjzRX5yyLAuHDE+0aE8vHb9XRC8XD37eO2u57+F09JqFhw==}
+    engines: {node: '>=14'}
+    hasBin: true
 
   editorconfig@3.0.2:
     resolution: {integrity: sha512-T0ix8GhtxyKVfUFEcvdNDt3YGqlwkFHbD4/5bgFUDgFmxhI/cSRAeJ87/Sz//Cq8Eam6JX/e23RkoFO71P7aAA==}
@@ -9977,6 +10063,11 @@ packages:
   jju@1.4.0:
     resolution: {integrity: sha512-8wb9Yw966OSxApiCt0K3yNJL8pnNeIv+OEq2YMidz4FKP6nonSRoOXc80iXY4JaN2FC11B9qsNmDsm+ZOfMROA==}
 
+  js-beautify@1.15.4:
+    resolution: {integrity: sha512-9/KXeZUKKJwqCXUdBxFJ3vPh467OCckSBmYDwSK/EtV090K+iMJ7zx2S3HLVDIWFQdqMIsZWbnaGiba18aWhaA==}
+    engines: {node: '>=14'}
+    hasBin: true
+
   js-beautify@2.0.3:
     resolution: {integrity: sha512-cyFbh3tkPhknnTD/0bLf0T0yy2ZIbqL05mttzbt4y1Zfr7NxqXQZ62dkBLKs3oHH/lpjmDRAnciJiSUyOy8XwQ==}
     engines: {node: '>=14'}
@@ -10501,6 +10592,11 @@ packages:
   mark.js@8.11.1:
     resolution: {integrity: sha512-1I+1qpDt4idfgLQG+BNWmrqku+7/2bi5nLf4YwF8y8zXvmfiTBY3PV3ZibfrjBueCByROpuBjLLFCajqkgYoLQ==}
 
+  marked@17.0.6:
+    resolution: {integrity: sha512-gB0gkNafnonOw0obSTEGZTT86IuhILt2Wfx0mWH/1Au83kybTayroZ/V6nS25mN7u8ASy+5fMhgB3XPNrOZdmA==}
+    engines: {node: '>= 20'}
+    hasBin: true
+
   math-intrinsics@1.1.0:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
     engines: {node: '>= 0.4'}
@@ -10738,6 +10834,11 @@ packages:
   nopt@10.0.1:
     resolution: {integrity: sha512-df3sBr/6ax9hSGuC3CspvLlbnX8cP5L5nZwXF8cGN8l0zSWR6BvzmQ6jPUKjvo6+/xdpkNvEcucBNUdBeeV13g==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
+    hasBin: true
+
+  nopt@7.2.1:
+    resolution: {integrity: sha512-taM24ViiimT/XntxbPyJQzCG+p4EKOpgD3mxFwW38mGjVUrfERQOeY4EDHjdnptttfHuHQXFx+lTP08Q+mLa/w==}
+    engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0}
     hasBin: true
 
   nopt@8.1.0:
@@ -11777,6 +11878,9 @@ packages:
     resolution: {integrity: sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==}
     engines: {node: '>=14'}
 
+  signature_pad@5.1.4:
+    resolution: {integrity: sha512-q0wO5a+U+AWPVcVmiNXz7FY4Ad1QiE8wto/3Yn41WVqepoVVYMvkb1CTokaWPUUAHWDLLabH3/acODeWM9jCrg==}
+
   sirv@3.0.2:
     resolution: {integrity: sha512-2wcC/oGxHis/BoHkkPwldgiPSYcpZK3JU28WoMVv55yHJgcZ8rlXvuG9iZggz+sU1d4bRgIGASwyWqjxu3FM0g==}
     engines: {node: '>=18'}
@@ -11803,6 +11907,9 @@ packages:
   smol-toml@1.8.0:
     resolution: {integrity: sha512-kCZr2V3ch9i00x8zXRhjUNVcjG9ijES5dDudkXvUVCT5QlJNQWElSJdZqyPemffHoLNUYwOcou0Fy+ojN0uHSQ==}
     engines: {node: '>= 18'}
+
+  sortablejs@1.14.0:
+    resolution: {integrity: sha512-pBXvQCs5/33fdN1/39pPL0NZF20LeRbLQ5jtnheIPN9JQAaufGjKdWduZn4U7wCtVuzKhmRkI0DFYHYRbB2H1w==}
 
   sortablejs@1.15.7:
     resolution: {integrity: sha512-Kk8wLQPlS+yi1ZEf48a4+fzHa4yxjC30M/Sr2AnQu+f/MPwvvX9XjZ6OWejiz8crBsLwSq8GHqaxaET7u6ux0A==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/sortablejs/-/sortablejs-1.15.7.tgz}
@@ -12935,6 +13042,11 @@ packages:
       typescript:
         optional: true
 
+  vuedraggable@4.1.0:
+    resolution: {integrity: sha512-FU5HCWBmsf20GpP3eudURW3WdWTKIbEIQxh9/8GE806hydR9qZqRRxRE3RjqX7PkuLuMQG/A7n3cfj9rCEchww==}
+    peerDependencies:
+      vue: 3.5.41
+
   vueuc@0.4.66:
     resolution: {integrity: sha512-hHrZl+0AsrUvqYPBXSXQ2QaSrO3razjeUseLAhJWlOS/Hdfw/Y2MU05fOTP1qn1A3121gMxsHLaEz2V6CkWdTg==}
     peerDependencies:
@@ -12952,6 +13064,9 @@ packages:
   walk-up-path@4.0.0:
     resolution: {integrity: sha512-3hu+tD8YzSLGuFYtPRb48vdhKMi0KQV5sn+uWr8+7dMEq/2G/dtLrdDinkLjqq5TIbIBjYJ4Ax/n3YiaW7QM8A==}
     engines: {node: 20 || >=22}
+
+  wangeditor@4.7.15:
+    resolution: {integrity: sha512-aPTdREd8BxXVyJ5MI+LU83FQ7u1EPd341iXIorRNYSOvoimNoZ4nPg+yn3FGbB93/owEa6buLw8wdhYnMCJQLg==}
 
   warning@4.0.3:
     resolution: {integrity: sha512-rpJyN222KWIvHJ/F53XSZv0Zl/accqHR8et1kpaMTD/fLCRxtV8iX8czMzY7sVZupTI3zcUTg8eycS2kNF9l6w==}
@@ -14057,6 +14172,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@babel/runtime-corejs3@7.29.13':
+    dependencies:
+      core-js-pure: 3.51.0
+
   '@babel/runtime@7.29.7': {}
 
   '@babel/template@7.29.7':
@@ -15031,6 +15150,71 @@ snapshots:
       - '@vue/composition-api'
       - vue
 
+  '@form-create/ant-design-vue@3.3.6(vue@3.5.41(typescript@6.0.3))':
+    dependencies:
+      '@form-create/component-antdv-frame': 3.3.6(vue@3.5.41(typescript@6.0.3))
+      '@form-create/component-antdv-group': 3.3.6(vue@3.5.41(typescript@6.0.3))
+      '@form-create/component-antdv-upload': 3.3.0(vue@3.5.41(typescript@6.0.3))
+      '@form-create/component-subform': 3.3.0(vue@3.5.41(typescript@6.0.3))
+      '@form-create/core': 3.3.6(vue@3.5.41(typescript@6.0.3))
+      '@form-create/utils': 3.3.0
+      vue: 3.5.41(typescript@6.0.3)
+
+  '@form-create/antd-designer@3.5.0(vue@3.5.41(typescript@6.0.3))':
+    dependencies:
+      '@form-create/ant-design-vue': 3.3.6(vue@3.5.41(typescript@6.0.3))
+      '@form-create/component-wangeditor': 3.3.0(vue@3.5.41(typescript@6.0.3))
+      '@form-create/utils': 3.3.0
+      ant-design-vue: 4.2.6(vue@3.5.41(typescript@6.0.3))
+      codemirror: 6.65.7
+      js-beautify: 1.15.4
+      marked: 17.0.6
+      signature_pad: 5.1.4
+      sortablejs: 1.14.0
+      vue: 3.5.41(typescript@6.0.3)
+      vuedraggable: 4.1.0(vue@3.5.41(typescript@6.0.3))
+
+  '@form-create/antdv-next@3.3.6(vue@3.5.41(typescript@6.0.3))':
+    dependencies:
+      '@form-create/component-antdv-frame': 3.3.6(vue@3.5.41(typescript@6.0.3))
+      '@form-create/component-antdv-group': 3.3.6(vue@3.5.41(typescript@6.0.3))
+      '@form-create/component-antdv-upload': 3.3.0(vue@3.5.41(typescript@6.0.3))
+      '@form-create/component-subform': 3.3.0(vue@3.5.41(typescript@6.0.3))
+      '@form-create/core': 3.3.6(vue@3.5.41(typescript@6.0.3))
+      '@form-create/utils': 3.3.0
+      vue: 3.5.41(typescript@6.0.3)
+
+  '@form-create/component-antdv-frame@3.3.6(vue@3.5.41(typescript@6.0.3))':
+    dependencies:
+      '@form-create/utils': 3.3.0
+      vue: 3.5.41(typescript@6.0.3)
+
+  '@form-create/component-antdv-group@3.3.6(vue@3.5.41(typescript@6.0.3))':
+    dependencies:
+      '@form-create/utils': 3.3.0
+      vue: 3.5.41(typescript@6.0.3)
+
+  '@form-create/component-antdv-upload@3.3.0(vue@3.5.41(typescript@6.0.3))':
+    dependencies:
+      '@form-create/utils': 3.3.0
+      vue: 3.5.41(typescript@6.0.3)
+
+  '@form-create/component-subform@3.3.0(vue@3.5.41(typescript@6.0.3))':
+    dependencies:
+      vue: 3.5.41(typescript@6.0.3)
+
+  '@form-create/component-wangeditor@3.3.0(vue@3.5.41(typescript@6.0.3))':
+    dependencies:
+      vue: 3.5.41(typescript@6.0.3)
+      wangeditor: 4.7.15
+
+  '@form-create/core@3.3.6(vue@3.5.41(typescript@6.0.3))':
+    dependencies:
+      '@form-create/utils': 3.3.0
+      vue: 3.5.41(typescript@6.0.3)
+
+  '@form-create/utils@3.3.0': {}
+
   '@humanfs/core@0.19.2':
     dependencies:
       '@humanfs/types': 0.15.0
@@ -15506,6 +15690,8 @@ snapshots:
       - rolldown
       - unplugin
     optional: true
+
+  '@one-ini/wasm@0.1.1': {}
 
   '@one-ini/wasm@0.2.1': {}
 
@@ -17690,6 +17876,8 @@ snapshots:
 
   '@yuku-toolchain/types@0.8.7': {}
 
+  abbrev@2.0.0: {}
+
   abbrev@3.0.1: {}
 
   abbrev@5.0.0: {}
@@ -18353,6 +18541,8 @@ snapshots:
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.43.15
 
+  codemirror@6.65.7: {}
+
   color-convert@2.0.1:
     dependencies:
       color-name: 1.1.4
@@ -18475,6 +18665,8 @@ snapshots:
   core-js-compat@3.50.0:
     dependencies:
       browserslist: 4.28.8
+
+  core-js-pure@3.51.0: {}
 
   core-js@3.50.0: {}
 
@@ -18855,6 +19047,13 @@ snapshots:
     dependencies:
       tslib: 2.3.0
       zrender: 6.1.0
+
+  editorconfig@1.0.7:
+    dependencies:
+      '@one-ini/wasm': 0.1.1
+      commander: 10.0.1
+      minimatch: 9.0.9
+      semver: 7.8.5
 
   editorconfig@3.0.2:
     dependencies:
@@ -20175,6 +20374,14 @@ snapshots:
 
   jju@1.4.0: {}
 
+  js-beautify@1.15.4:
+    dependencies:
+      config-chain: 1.1.13
+      editorconfig: 1.0.7
+      glob: 10.4.5
+      js-cookie: 3.0.8
+      nopt: 7.2.1
+
   js-beautify@2.0.3:
     dependencies:
       config-chain: 1.1.13
@@ -20657,6 +20864,8 @@ snapshots:
 
   mark.js@8.11.1: {}
 
+  marked@17.0.6: {}
+
   math-intrinsics@1.1.0: {}
 
   mathml-tag-names@4.0.0: {}
@@ -21093,6 +21302,10 @@ snapshots:
   nopt@10.0.1:
     dependencies:
       abbrev: 5.0.0
+
+  nopt@7.2.1:
+    dependencies:
+      abbrev: 2.0.0
 
   nopt@8.1.0:
     dependencies:
@@ -22307,6 +22520,8 @@ snapshots:
 
   signal-exit@4.1.0: {}
 
+  signature_pad@5.1.4: {}
+
   sirv@3.0.2:
     dependencies:
       '@polka/url': 1.0.0-next.29
@@ -22331,6 +22546,8 @@ snapshots:
   smob@1.6.2: {}
 
   smol-toml@1.8.0: {}
+
+  sortablejs@1.14.0: {}
 
   sortablejs@1.15.7: {}
 
@@ -23664,6 +23881,11 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.3
 
+  vuedraggable@4.1.0(vue@3.5.41(typescript@6.0.3)):
+    dependencies:
+      sortablejs: 1.14.0
+      vue: 3.5.41(typescript@6.0.3)
+
   vueuc@0.4.66(vue@3.5.41(typescript@6.0.3)):
     dependencies:
       '@css-render/vue3-ssr': 0.15.14(vue@3.5.41(typescript@6.0.3))
@@ -23686,6 +23908,12 @@ snapshots:
   w3c-keyname@2.2.8: {}
 
   walk-up-path@4.0.0: {}
+
+  wangeditor@4.7.15:
+    dependencies:
+      '@babel/runtime': 7.29.7
+      '@babel/runtime-corejs3': 7.29.13
+      tslib: 2.8.1
 
   warning@4.0.3:
     dependencies:

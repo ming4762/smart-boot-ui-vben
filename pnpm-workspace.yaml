@@ -243,6 +243,8 @@ catalog:
 allowBuilds:
   '@parcel/watcher': true
   core-js: true
+  # FcDesigner 间接依赖；安装脚本只打印捐赠提示，无需执行。
+  core-js-pure: false
   esbuild: true
   lefthook: true
   vue-demi: true

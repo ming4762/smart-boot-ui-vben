@@ -130,6 +130,15 @@ const routes: RouteRecordRaw[] = [
         ],
       },
       {
+        name: 'SmartFormExample',
+        path: 'smart-form',
+        component: () => import('#/views/examples/smart-form/index.vue'),
+        meta: {
+          icon: 'lucide:clipboard-list',
+          title: '表单设计与渲染',
+        },
+      },
+      {
         name: 'VxeTableExample',
         path: 'vxe-table',
         meta: {
