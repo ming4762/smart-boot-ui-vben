@@ -2823,6 +2823,9 @@ importers:
 
   smart-boot/smart-modules/smart-module-bpm:
     dependencies:
+      '@form-create/antdv-next':
+        specifier: 'catalog:'
+        version: 3.3.6(vue@3.5.41(typescript@6.0.3))
       '@smart/common':
         specifier: workspace:*
         version: link:../../smart-common
@@ -2838,6 +2841,9 @@ importers:
       '@vben/locales':
         specifier: workspace:*
         version: link:../../../packages/locales
+      '@vben/plugins':
+        specifier: workspace:*
+        version: link:../../../packages/effects/plugins
       '@vben/stores':
         specifier: workspace:*
         version: link:../../../packages/stores

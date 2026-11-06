@@ -17,7 +17,8 @@ export enum Permissions {
 }
 
 /**
- * 表格列表
+ * 配置消息模板列表，展示标题模板原文。
+ * @returns 消息模板表格列配置
  */
 export const getTableColumns = (): SmartTableColumn[] => {
   return [
@@ -38,6 +39,11 @@ export const getTableColumns = (): SmartTableColumn[] => {
       title: '{smart.message.template.title.templateName}',
       fixed: 'left',
       width: 120,
+    },
+    {
+      field: 'templateTitle',
+      title: '{message.template.title}',
+      width: 240,
     },
     {
       field: 'useYn',
@@ -82,7 +88,8 @@ export const getTableColumns = (): SmartTableColumn[] => {
 };
 
 /**
- * 添加修改表单
+ * 配置消息模板新增和编辑表单，标题使用普通输入框。
+ * @returns 消息模板表单配置
  */
 export const getFormSchemas = (): VbenFormSchema[] => {
   return [
@@ -115,6 +122,16 @@ export const getFormSchemas = (): VbenFormSchema[] => {
       rules: 'required',
     },
     {
+      // 标题保留纯文本和模板占位符，不经过富文本编辑器生成 HTML。
+      fieldName: 'templateTitle',
+      label: '标题模板',
+      component: 'Input',
+      componentProps: {
+        placeholder: '可选，与正文共用 FreeMarker 模板参数',
+      },
+      defaultValue: '',
+    },
+    {
       fieldName: 'templateContent',
       label: t('smart.message.template.title.templateContent'),
       component: 'SmartTinymceEditor',
@@ -128,7 +145,7 @@ export const getFormSchemas = (): VbenFormSchema[] => {
       component: 'SmartCodeEditor',
       componentProps: {
         language: 'json',
-        class: 'h-[100px]',
+        // class: 'h-[100px]',
         isLint: true,
       },
       rules: z
