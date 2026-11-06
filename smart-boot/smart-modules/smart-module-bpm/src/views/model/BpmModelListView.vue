@@ -6,8 +6,8 @@ import { ref } from 'vue';
 
 import { ResizableLayout } from '@vben/common-ui';
 
+import BpmCategoryTree from '../../components/BpmCategoryTree.vue';
 import BpmModelList from './components/BpmModelList.vue';
-import BpmModelTree from './components/BpmModelTree.vue';
 
 const categories = ref<BpmCategory[]>([]);
 const categoryId = ref<BpmId>();
@@ -26,7 +26,7 @@ const categoryId = ref<BpmId>();
     show-divider
   >
     <template #first>
-      <BpmModelTree
+      <BpmCategoryTree
         v-model="categoryId"
         category-type="PROCESS_DEFINITION"
         class="h-full overflow-auto bg-background p-2"

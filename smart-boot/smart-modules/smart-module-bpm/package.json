@@ -46,6 +46,7 @@
     "@smart/components": "workspace:*",
     "@vben/access": "workspace:*",
     "@vben/common-ui": "workspace:*",
+    "@vben/hooks": "workspace:*",
     "@vben/locales": "workspace:*",
     "@vben/plugins": "workspace:*",
     "@vben/stores": "workspace:*",

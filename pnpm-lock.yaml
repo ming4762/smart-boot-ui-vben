@@ -246,6 +246,9 @@ catalogs:
     axios-mock-adapter:
       specifier: ^2.1.0
       version: 2.1.0
+    bpmn-js:
+      specifier: 18.31.1
+      version: 18.31.1
     cac:
       specifier: ^7.0.0
       version: 7.0.0
@@ -2838,6 +2841,9 @@ importers:
       '@vben/common-ui':
         specifier: workspace:*
         version: link:../../../packages/effects/common-ui
+      '@vben/hooks':
+        specifier: workspace:*
+        version: link:../../../packages/effects/hooks
       '@vben/locales':
         specifier: workspace:*
         version: link:../../../packages/locales
@@ -2854,7 +2860,7 @@ importers:
         specifier: 'catalog:'
         version: 1.5.2(date-fns@4.4.0)(vue@3.5.41(typescript@6.0.3))
       bpmn-js:
-        specifier: 18.31.1
+        specifier: 'catalog:'
         version: 18.31.1
       json-bigint:
         specifier: 'catalog:'
@@ -3915,7 +3921,7 @@ packages:
     engines: {node: ^22.18.0 || >=24.11.0}
 
   '@bpmn-io/diagram-js-ui@0.2.4':
-    resolution: {integrity: sha512-I678ZGtoH7z7FgzFhzzppM9ThsJ3Lh83kW3GjhjG3xyYciIPYHMaHK1MABP8F69H9pFZpViM6t4qUo8dwrVz0w==}
+    resolution: {integrity: sha512-I678ZGtoH7z7FgzFhzzppM9ThsJ3Lh83kW3GjhjG3xyYciIPYHMaHK1MABP8F69H9pFZpViM6t4qUo8dwrVz0w==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/@bpmn-io/diagram-js-ui/-/diagram-js-ui-0.2.4.tgz}
 
   '@bufbuild/protobuf@2.14.0':
     resolution: {integrity: sha512-C3UGsiCwSprE2NKIIFA3hCDlpXTMCAXRZuEVp88L1GY36Y41+rYL5fryE+nOFhp4p4JPQvdV8PQ4DWgHgeTE+w==}
@@ -8209,10 +8215,10 @@ packages:
     engines: {node: '>=18'}
 
   bpmn-js@18.31.1:
-    resolution: {integrity: sha512-Hc7LzrgwfcBRUAdI/380Q2v1MJ115atGEVGadawLfDbHdo+r+IkmNj8fuYPFmWglUYt1KYIaC46OeX16HGTKQw==}
+    resolution: {integrity: sha512-Hc7LzrgwfcBRUAdI/380Q2v1MJ115atGEVGadawLfDbHdo+r+IkmNj8fuYPFmWglUYt1KYIaC46OeX16HGTKQw==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/bpmn-js/-/bpmn-js-18.31.1.tgz}
 
   bpmn-moddle@10.3.1:
-    resolution: {integrity: sha512-xjJ8GzseRkjjM0MX/rODVB6iv+rhGLt8FCHJIovLAjJsDEAUjITfyiJZYczJ4pp3wmesbY3sQR7eRT+q5uroVA==}
+    resolution: {integrity: sha512-xjJ8GzseRkjjM0MX/rODVB6iv+rhGLt8FCHJIovLAjJsDEAUjITfyiJZYczJ4pp3wmesbY3sQR7eRT+q5uroVA==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/bpmn-moddle/-/bpmn-moddle-10.3.1.tgz}
 
   brace-expansion@1.1.21:
     resolution: {integrity: sha512-9zeA+KLZNNzglF2TPKRQEDyx6Yby7daAkuy8MiPzpXPsYDWi/DRM8jmwUDxokQjYqBpv5DgPiwD4h4ZZSy1Ujw==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/brace-expansion/-/brace-expansion-1.1.21.tgz}
@@ -8859,15 +8865,15 @@ packages:
     resolution: {integrity: sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA==}
 
   diagram-js-direct-editing@3.6.0:
-    resolution: {integrity: sha512-zaXChbFqLccq+rji1fnKD9dL90kO7XLJoaENMVqFOxslax8QD7eumwBBpLYS36br7zva9R4bz3YTu0ey3mbHAA==}
+    resolution: {integrity: sha512-zaXChbFqLccq+rji1fnKD9dL90kO7XLJoaENMVqFOxslax8QD7eumwBBpLYS36br7zva9R4bz3YTu0ey3mbHAA==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/diagram-js-direct-editing/-/diagram-js-direct-editing-3.6.0.tgz}
     peerDependencies:
       diagram-js: '*'
 
   diagram-js@15.28.1:
-    resolution: {integrity: sha512-R90PKnpRL9prdiYxc9ndtqkxnn1dIZacWgq0cpz4ABse1AwhrXexD8sRUZkNdxj9Adz4k04DUee/J6l/uTVDfw==}
+    resolution: {integrity: sha512-R90PKnpRL9prdiYxc9ndtqkxnn1dIZacWgq0cpz4ABse1AwhrXexD8sRUZkNdxj9Adz4k04DUee/J6l/uTVDfw==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/diagram-js/-/diagram-js-15.28.1.tgz}
 
   didi@11.0.1:
-    resolution: {integrity: sha512-eEBvv5SHBhoCyDX/kOR8UozNfqEkjEXjNCTsE2vWWoxoJ5QC8KXYRTE78mrpdpvXNtSEriLhbgQdD0OkHvLFWQ==}
+    resolution: {integrity: sha512-eEBvv5SHBhoCyDX/kOR8UozNfqEkjEXjNCTsE2vWWoxoJ5QC8KXYRTE78mrpdpvXNtSEriLhbgQdD0OkHvLFWQ==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/didi/-/didi-11.0.1.tgz}
     engines: {node: '>= 20.12'}
 
   diff-match-patch@1.0.5:
@@ -8900,7 +8906,7 @@ packages:
     engines: {node: '>= 4'}
 
   domify@3.0.0:
-    resolution: {integrity: sha512-bs2yO68JDFOm6rKv8f0EnrM2cENduhRkpqOtt/s5l5JBA/eqGBZCzLPmdYoHtJ6utgLGgcBajFsEQbl12pT0lQ==}
+    resolution: {integrity: sha512-bs2yO68JDFOm6rKv8f0EnrM2cENduhRkpqOtt/s5l5JBA/eqGBZCzLPmdYoHtJ6utgLGgcBajFsEQbl12pT0lQ==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/domify/-/domify-3.0.0.tgz}
     engines: {node: '>=20'}
 
   domutils@3.2.2:
@@ -9708,7 +9714,7 @@ packages:
     resolution: {integrity: sha512-p/LgFzRN5FeoD3DLS6bkUapeye6E4SI6yJs6KetENd18S+FBthqYq2amJUWpt5z0EQwwHemidjY5OqJGEKm5uA==}
 
   htm@3.1.1:
-    resolution: {integrity: sha512-983Vyg8NwUE7JkZ6NmOqpCZ+sh1bKv2iYTlUkzlWmA5JD2acKoxd4KVxbMmxX/85mtfdnDmTFoNKcg5DGAvxNQ==}
+    resolution: {integrity: sha512-983Vyg8NwUE7JkZ6NmOqpCZ+sh1bKv2iYTlUkzlWmA5JD2acKoxd4KVxbMmxX/85mtfdnDmTFoNKcg5DGAvxNQ==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/htm/-/htm-3.1.1.tgz}
 
   html-minifier-terser@7.2.0:
     resolution: {integrity: sha512-tXgn3QfqPIpGl9o+K5tpcj3/MN4SfLtsx2GWwBC3SSd0tXQGyF3gsSqad8loJgKZGM3ZxbYDd5yhiBIdWpmvLA==}
@@ -9767,7 +9773,7 @@ packages:
     resolution: {integrity: sha512-gchesWBzyvGHRO9W8tzUWFDycow5gwjvFKfyV9FF32Y7F50yZMp7mP+T2mJIWFx49zicqyC4uefHM17o6xKIVQ==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/idb/-/idb-7.1.1.tgz}
 
   ids@3.0.2:
-    resolution: {integrity: sha512-t6YJP4mdC+GHF96Nbis/4FEANhP/8VWmYMvUuYpXvSdrhg5hpIVbq2XZlOA3UWTbtdwPCi0q7jEXOdHkAnqOnw==}
+    resolution: {integrity: sha512-t6YJP4mdC+GHF96Nbis/4FEANhP/8VWmYMvUuYpXvSdrhg5hpIVbq2XZlOA3UWTbtdwPCi0q7jEXOdHkAnqOnw==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/ids/-/ids-3.0.2.tgz}
     engines: {node: '>= 20.12'}
 
   ieee754@1.2.1:
@@ -9811,7 +9817,7 @@ packages:
     deprecated: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
 
   inherits-browser@0.1.0:
-    resolution: {integrity: sha512-CJHHvW3jQ6q7lzsXPpapLdMx5hDpSF3FSh45pwsj6bKxJJ8Nl8v43i5yXnr3BdfOimGHKyniewQtnAIp3vyJJw==}
+    resolution: {integrity: sha512-CJHHvW3jQ6q7lzsXPpapLdMx5hDpSF3FSh45pwsj6bKxJJ8Nl8v43i5yXnr3BdfOimGHKyniewQtnAIp3vyJJw==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/inherits-browser/-/inherits-browser-0.1.0.tgz}
 
   inherits@2.0.4:
     resolution: {integrity: sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/inherits/-/inherits-2.0.4.tgz}
@@ -10695,10 +10701,10 @@ packages:
     engines: {node: '>=18'}
 
   min-dash@5.1.0:
-    resolution: {integrity: sha512-HAvN6XzmCQj+js43G9sJRRw8kj/7DvoxN7qhoIN9Xo5ZN1NMljtpyKs/NunXmw0QSWwlgZzNv6tLeEa4xaZ0tg==}
+    resolution: {integrity: sha512-HAvN6XzmCQj+js43G9sJRRw8kj/7DvoxN7qhoIN9Xo5ZN1NMljtpyKs/NunXmw0QSWwlgZzNv6tLeEa4xaZ0tg==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/min-dash/-/min-dash-5.1.0.tgz}
 
   min-dom@5.3.0:
-    resolution: {integrity: sha512-0w5FEBgPAyHhmFojW3zxd7we3D+m5XYS3E/06OyvxmbHJoiQVa4Nagj6RWvoAKYRw5xth6cP5TMePc5cR1M9hA==}
+    resolution: {integrity: sha512-0w5FEBgPAyHhmFojW3zxd7we3D+m5XYS3E/06OyvxmbHJoiQVa4Nagj6RWvoAKYRw5xth6cP5TMePc5cR1M9hA==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/min-dom/-/min-dom-5.3.0.tgz}
 
   minimatch@10.2.6:
     resolution: {integrity: sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==}
@@ -10740,13 +10746,13 @@ packages:
     resolution: {integrity: sha512-d+ObxMQFmbt10sretNDytwt85VrbkhhUA/JBGm1MPaWJ65Cl4wOgLaB1NYvJSZ0Ef03MMEU/0xpPMXUIQ29UfA==}
 
   moddle-xml@12.3.2:
-    resolution: {integrity: sha512-fo6DSZdLr7Lr4ydgpHbEQEXu63QxxRPNmu5k2n3B/+oRTT9ybBLrcxo/hIK6Bo16ORVtw8FoZbwRCwZRr5l19g==}
+    resolution: {integrity: sha512-fo6DSZdLr7Lr4ydgpHbEQEXu63QxxRPNmu5k2n3B/+oRTT9ybBLrcxo/hIK6Bo16ORVtw8FoZbwRCwZRr5l19g==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/moddle-xml/-/moddle-xml-12.3.2.tgz}
     engines: {node: '>= 18'}
     peerDependencies:
       moddle: '>= 6.2.0'
 
   moddle@8.2.1:
-    resolution: {integrity: sha512-20qzO/ZpMGO9j9gdQgXk9bfGxb9wA3JKnGth/21YZKODLrZE4RW/uVMIL5pTskYm34Z61DucBEPkq93qByNsBQ==}
+    resolution: {integrity: sha512-20qzO/ZpMGO9j9gdQgXk9bfGxb9wA3JKnGth/21YZKODLrZE4RW/uVMIL5pTskYm34Z61DucBEPkq93qByNsBQ==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/moddle/-/moddle-8.2.1.tgz}
 
   modern-tar@0.7.7:
     resolution: {integrity: sha512-t9VmxaqrmANnEOBhpSDI6HD192Ge48k8vmWqQQL7hSFEqHEYwZbbsu49+aKLWZeRvFs3j1pMhXOqqF4kPlvjkQ==}
@@ -10890,7 +10896,7 @@ packages:
     engines: {node: '>= 0.4'}
 
   object-refs@0.4.0:
-    resolution: {integrity: sha512-6kJqKWryKZmtte6QYvouas0/EIJKPI1/MMIuRsiBlNuhIMfqYTggzX2F1AJ2+cDs288xyi9GL7FyasHINR98BQ==}
+    resolution: {integrity: sha512-6kJqKWryKZmtte6QYvouas0/EIJKPI1/MMIuRsiBlNuhIMfqYTggzX2F1AJ2+cDs288xyi9GL7FyasHINR98BQ==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/object-refs/-/object-refs-0.4.0.tgz}
 
   object.assign@4.1.7:
     resolution: {integrity: sha512-nK28WOo+QIjBkDduTINE4JkF/UJJKyf2EJxvJKfblDpyg0Q+pkOHNTL0Qwy6NP6FhE/EnzV73BxxqcJaXY9anw==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/object.assign/-/object.assign-4.1.7.tgz}
@@ -11083,7 +11089,7 @@ packages:
     engines: {node: '>=8'}
 
   path-intersection@4.2.1:
-    resolution: {integrity: sha512-D6sD8o/EkJdoSbfyn4oOWmJpNrOTFOvb4kfHKq3uiV+pwdkHV3n08kHS0B272+Advy7A25yVqrpTctjw/ExG3A==}
+    resolution: {integrity: sha512-D6sD8o/EkJdoSbfyn4oOWmJpNrOTFOvb4kfHKq3uiV+pwdkHV3n08kHS0B272+Advy7A25yVqrpTctjw/ExG3A==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/path-intersection/-/path-intersection-4.2.1.tgz}
     engines: {node: '>= 14.20'}
 
   path-is-absolute@1.0.1:
@@ -11273,7 +11279,7 @@ packages:
     engines: {node: '>=20'}
 
   preact@10.29.8:
-    resolution: {integrity: sha512-ej2aVZ+vZ8WO7tvlQWRM9N63A0KzF9q4mWJfDUHgYaIofWY9hu74QdnQrjoPMmZi2/nZ5gN0bJCQF49xQqx09Q==}
+    resolution: {integrity: sha512-ej2aVZ+vZ8WO7tvlQWRM9N63A0KzF9q4mWJfDUHgYaIofWY9hu74QdnQrjoPMmZi2/nZ5gN0bJCQF49xQqx09Q==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/preact/-/preact-10.29.8.tgz}
     peerDependencies:
       preact-render-to-string: '>=5'
     peerDependenciesMeta:
@@ -11779,7 +11785,7 @@ packages:
     engines: {node: '>=11.0.0'}
 
   saxen@11.2.0:
-    resolution: {integrity: sha512-2bG564AAJcm/3vyZC0Uhs/mACrH+4AHMaKHKAB2M5xMqomUZa27FQ7MYaQGFKVcJk/MVzSEQ34A8QZWW+eiWEw==}
+    resolution: {integrity: sha512-2bG564AAJcm/3vyZC0Uhs/mACrH+4AHMaKHKAB2M5xMqomUZa27FQ7MYaQGFKVcJk/MVzSEQ34A8QZWW+eiWEw==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/saxen/-/saxen-11.2.0.tgz}
     engines: {node: '>= 20.12'}
 
   saxes@5.0.1:
@@ -12264,7 +12270,7 @@ packages:
     engines: {node: '>=12.22'}
 
   tiny-svg@4.1.4:
-    resolution: {integrity: sha512-cBaEACCbouYrQc9RG+eTXnPYosX1Ijqty/I6DdXovwDd89Pwu4jcmpOR7BuFEF9YCcd7/AWwasE0207WMK7hdw==}
+    resolution: {integrity: sha512-cBaEACCbouYrQc9RG+eTXnPYosX1Ijqty/I6DdXovwDd89Pwu4jcmpOR7BuFEF9YCcd7/AWwasE0207WMK7hdw==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/tiny-svg/-/tiny-svg-4.1.4.tgz}
     engines: {node: '>= 20'}
 
   tinybench@2.9.0:
@@ -12421,10 +12427,6 @@ packages:
 
   typed-array-byte-length@1.0.3:
     resolution: {integrity: sha512-BaXgOuIxz8n8pIq3e7Atg/7s+DpiYrxn4vdot3w9KbnBhcRQq6o3xemQdIfynqSeXeDrF32x+WvfzmOjPiY9lg==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/typed-array-byte-length/-/typed-array-byte-length-1.0.3.tgz}
-    engines: {node: '>= 0.4'}
-
-  typed-array-byte-offset@1.0.4:
-    resolution: {integrity: sha512-bTlAFB/FBYMcuX81gbL4OcpH5PmlFHqlCCpAl8AlEzMz5k53oNDvN8p1PNOWLEmI2x4orp3raOFB51tv9X+MFQ==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/typed-array-byte-offset/-/typed-array-byte-offset-1.0.4.tgz}
     engines: {node: '>= 0.4'}
 
   typed-array-byte-offset@1.0.5:
@@ -13133,10 +13135,6 @@ packages:
 
   which-module@2.0.1:
     resolution: {integrity: sha512-iBdZ57RDvnOR9AGBhML2vFZf7h8vmBjhoaZqODJBFWHVtKkDmKuHai3cx5PgVMrX5YDNp27AofYbAwctSS+vhQ==}
-
-  which-typed-array@1.1.22:
-    resolution: {integrity: sha512-fvO4ExWMFsqyhG3AiPAObMuY1lxaqgYcxbc49CNdWDDECOJNgQyvsOWVwbZc+qf3rzRtxojBK+CMEv0Ld5CYpw==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/which-typed-array/-/which-typed-array-1.1.22.tgz}
-    engines: {node: '>= 0.4'}
 
   which-typed-array@1.1.24:
     resolution: {integrity: sha512-wk4Mf4pR5mRP7eYuuTBCIQ9d0ud2Fv2jRLQpfgnRjbOxAFHmjKFValgTpitVKzJJS8ajnYQV2Du1SZ8j6b/EUQ==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/which-typed-array/-/which-typed-array-1.1.24.tgz}
@@ -17656,7 +17654,7 @@ snapshots:
     dependencies:
       '@volar/language-core': 2.4.28
       '@vue/compiler-dom': 3.5.43
-      '@vue/shared': 3.5.43
+      '@vue/shared': 3.5.44
       alien-signals: 3.2.1
       muggle-string: 0.4.1
       path-browserify: 1.0.1
@@ -19214,10 +19212,10 @@ snapshots:
       string.prototype.trimstart: 1.0.8
       typed-array-buffer: 1.0.3
       typed-array-byte-length: 1.0.3
-      typed-array-byte-offset: 1.0.4
+      typed-array-byte-offset: 1.0.5
       typed-array-length: 1.0.8
       unbox-primitive: 1.1.0
-      which-typed-array: 1.1.22
+      which-typed-array: 1.1.24
 
   es-define-property@1.0.1: {}
 
@@ -20342,7 +20340,7 @@ snapshots:
 
   is-typed-array@1.1.15:
     dependencies:
-      which-typed-array: 1.1.22
+      which-typed-array: 1.1.24
 
   is-unicode-supported@2.1.0: {}
 
@@ -23120,16 +23118,6 @@ snapshots:
       has-proto: 1.2.0
       is-typed-array: 1.1.15
 
-  typed-array-byte-offset@1.0.4:
-    dependencies:
-      available-typed-arrays: 1.0.7
-      call-bind: 1.0.9
-      for-each: 0.3.5
-      gopd: 1.2.0
-      has-proto: 1.2.0
-      is-typed-array: 1.1.15
-      reflect.getprototypeof: 1.0.10
-
   typed-array-byte-offset@1.0.5:
     dependencies:
       available-typed-arrays: 1.0.7
@@ -23977,7 +23965,7 @@ snapshots:
       isarray: 2.0.5
       which-boxed-primitive: 1.1.1
       which-collection: 1.0.2
-      which-typed-array: 1.1.22
+      which-typed-array: 1.1.24
 
   which-collection@1.0.2:
     dependencies:
@@ -23989,16 +23977,6 @@ snapshots:
   which-command@0.1.0: {}
 
   which-module@2.0.1: {}
-
-  which-typed-array@1.1.22:
-    dependencies:
-      available-typed-arrays: 1.0.7
-      call-bind: 1.0.9
-      call-bound: 1.0.4
-      for-each: 0.3.5
-      get-proto: 1.0.1
-      gopd: 1.2.0
-      has-tostringtag: 1.0.2
 
   which-typed-array@1.1.24:
     dependencies:

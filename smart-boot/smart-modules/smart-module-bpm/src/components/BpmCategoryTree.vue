@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /** 按用途加载分类，统一提供树选择、搜索及节点快捷维护。 */
-import type { DropdownProps } from 'antdv-next';
+import type { ButtonProps, DropdownProps, InputProps } from 'antdv-next';
 
-import type { BpmCategory, BpmCategoryType, BpmId } from '../../../types/bpm';
+import type { BpmCategory, BpmCategoryType, BpmId } from '../types/bpm';
 
-import { computed, ref, watch } from 'vue';
+import { computed, h, ref, watch } from 'vue';
 
 import {
   globalShareState,
@@ -12,23 +12,24 @@ import {
   Tree,
   useVbenForm,
   useVbenModal,
-  VbenInput,
 } from '@vben/common-ui';
+import { useSizeSetting } from '@vben/hooks';
 import { $t } from '@vben/locales';
 import { useAccessStore } from '@vben/stores';
 
-import { Button, Dropdown } from 'antdv-next';
+import { createConfirm } from '@smart/common/utils';
+import { Button, Dropdown, Input } from 'antdv-next';
 
-import { BPM_PERMISSIONS } from '../../../permissions';
+import { BPM_PERMISSIONS } from '../permissions';
 import {
   deleteBpmCategoryApi,
   listBpmCategoriesApi,
   saveBpmCategoryApi,
-} from '../../category/BpmCategoryListView.api';
+} from '../views/category/BpmCategoryListView.api';
 import {
   getFormSchemas,
   getParentOptions,
-} from '../../category/BpmCategoryListView.config';
+} from '../views/category/BpmCategoryListView.config';
 
 /** 分类树节点沿用字符串 ID，根节点 0 表示查询全部流程。 */
 interface CategoryNode {
@@ -48,11 +49,12 @@ interface Props {
 const props = defineProps<Props>();
 const emit = defineEmits<{ loaded: [categories: BpmCategory[]] }>();
 const access = useAccessStore();
+const { getFormSize, getButtonSize } = useSizeSetting();
+const InputSearch = Input.Search;
 const categories = ref<BpmCategory[]>([]);
 const loading = ref(false);
 const editing = ref<BpmCategory>();
 const addingParentId = ref<BpmId>(0);
-const deleting = ref<BpmCategory>();
 const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1 grid',
@@ -74,13 +76,14 @@ const [EditModal, editModal] = useVbenModal({
   },
   onConfirm: saveCategory,
 });
-const [DeleteModal, deleteModal] = useVbenModal({
-  fullscreenButton: false,
-  onConfirm: deleteCategory,
-});
 const categoryId = defineModel<BpmId>();
 const searchValue = ref('');
-const keyword = computed(() => searchValue.value.trim().toLowerCase());
+const keyword = ref('');
+
+/** 点击搜索按钮或回车后才应用筛选，输入期间保留当前树。 */
+function searchCategories(value: string): void {
+  keyword.value = value.trim().toLowerCase();
+}
 
 /** 分类维护复用已有权限；无查询权限时不读取分类或展示快捷操作。 */
 function can(permission: string): boolean {
@@ -129,8 +132,8 @@ watch(
       categories.value = [];
       emit('loaded', []);
       searchValue.value = '';
+      keyword.value = '';
       editModal.close();
-      deleteModal.close();
     }
     void reload();
   },
@@ -167,8 +170,7 @@ function getNodeMenu(node: CategoryNode): NonNullable<DropdownProps['menu']> {
         (item) => String(item.id) === String(node.value),
       );
       if (key === 'delete' && row) {
-        deleting.value = row;
-        deleteModal.open();
+        deleteCategory(row);
       } else if (key === 'create' || (key === 'edit' && row)) {
         editing.value = key === 'edit' ? row : undefined;
         addingParentId.value = isRoot ? 0 : node.value;
@@ -220,24 +222,29 @@ async function saveCategory(): Promise<void> {
   }
 }
 
-/** 确认后删除分类，引用关系由后端判断；失败时保留当前节点。 */
-async function deleteCategory(): Promise<void> {
-  if (!deleting.value || !can(BPM_PERMISSIONS.category.delete)) {
+/**
+ * 使用公共确认框删除分类，引用关系由后端判断。
+ * @param row 待删除的分类
+ * @returns 无；确认后异步删除并刷新，错误由统一客户端提示并保留确认框
+ */
+function deleteCategory(row: BpmCategory): void {
+  if (!can(BPM_PERMISSIONS.category.delete)) {
     return;
   }
-  deleteModal.lock();
-  try {
-    if (!(await deleteBpmCategoryApi(deleting.value.id))) {
-      return;
-    }
-    globalShareState.getMessage().success?.($t('bpm.categoryPage.deleted'));
-    deleteModal.close();
-    await reload();
-  } catch {
-    // 被引用等业务错误由统一客户端提示。
-  } finally {
-    deleteModal.unlock();
-  }
+  createConfirm({
+    title: $t('bpm.categoryPage.confirm'),
+    content: h(
+      'span',
+      $t('bpm.categoryPage.confirmDelete', { name: row.categoryName }),
+    ),
+    onOk: async () => {
+      if (!(await deleteBpmCategoryApi(row.id))) {
+        return;
+      }
+      globalShareState.getMessage().success?.($t('bpm.categoryPage.deleted'));
+      await reload();
+    },
+  });
 }
 
 // 只公开刷新能力，调用方无需再维护分类请求与加载状态。
@@ -295,12 +302,14 @@ function selectCategory(item: { value: CategoryNode }): void {
 
 <template>
   <div class="flex flex-col gap-3">
-    <VbenInput
-      v-model="searchValue"
-      type="search"
-      class="h-9 shrink-0"
+    <InputSearch
+      v-model:value="searchValue"
+      class="shrink-0"
+      :size="getFormSize as InputProps['size']"
+      enter-button
       :aria-label="$t('bpm.modelPage.searchCategory')"
       :placeholder="$t('bpm.modelPage.searchCategory')"
+      @search="searchCategories"
     />
     <Loading class="min-h-0 flex-1" :spinning="loading">
       <div class="h-full overflow-auto">
@@ -345,7 +354,7 @@ function selectCategory(item: { value: CategoryNode }): void {
             >
               <Button
                 type="text"
-                size="small"
+                :size="getButtonSize as ButtonProps['size']"
                 class="shrink-0"
                 :aria-label="
                   $t('bpm.categoryPage.nodeActions', { name: node.label })
@@ -372,12 +381,5 @@ function selectCategory(item: { value: CategoryNode }): void {
     >
       <Form />
     </EditModal>
-    <DeleteModal :title="$t('bpm.categoryPage.confirm')">
-      {{
-        $t('bpm.categoryPage.confirmDelete', {
-          name: deleting?.categoryName ?? '',
-        })
-      }}
-    </DeleteModal>
   </div>
 </template>

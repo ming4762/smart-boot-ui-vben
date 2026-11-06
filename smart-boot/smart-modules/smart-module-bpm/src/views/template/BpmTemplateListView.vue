@@ -25,9 +25,9 @@ import { useAccessStore } from '@vben/stores';
 
 import { Button } from 'antdv-next';
 
+import BpmCategoryTree from '../../components/BpmCategoryTree.vue';
 import { BPM_PERMISSIONS } from '../../permissions';
 import BpmCategoryTable from '../category/BpmCategoryTable.vue';
-import BpmModelTree from '../model/components/BpmModelTree.vue';
 import {
   deleteBpmTemplateApi,
   pageBpmTemplatesApi,
@@ -44,7 +44,7 @@ const BpmTemplateEditor = defineAsyncComponent(
 );
 const access = useAccessStore();
 const categories = ref<BpmCategory[]>([]);
-const categoryTree = ref<InstanceType<typeof BpmModelTree>>();
+const categoryTree = ref<InstanceType<typeof BpmCategoryTree>>();
 const categoryId = ref<BpmId>();
 const editor = ref<{
   id?: BpmId;
@@ -199,7 +199,7 @@ function getActions(row: BpmTemplateSummary): SmartTableActionItem[] {
         >
           {{ $t('bpm.templatePage.manageCategories') }}
         </Button>
-        <BpmModelTree
+        <BpmCategoryTree
           ref="categoryTree"
           :model-value="categoryId"
           category-type="TEMPLATE"
