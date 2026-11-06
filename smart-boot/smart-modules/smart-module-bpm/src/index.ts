@@ -11,4 +11,5 @@ export {
 } from './views/designer/BpmDesignerView.api';
 export * from './views/instance/BpmInstanceListView.api';
 export * from './views/model/BpmModelListView.api';
+export * from './views/template/BpmTemplateListView.api';
 export * from './views/workbench/BpmWorkbenchView.api';

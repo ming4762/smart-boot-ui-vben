@@ -83,8 +83,14 @@ export function assertBpmnExtensions(xml: string): void {
           isTask &&
           attribute.namespaceURI === flowable.uri &&
           ['assignee', 'candidateUsers'].includes(attribute.localName);
+        const formEditable =
+          isTask &&
+          attribute.namespaceURI === task.uri &&
+          attribute.localName === 'formEditable' &&
+          ['false', 'true'].includes(attribute.value);
         if (
           !assignment &&
+          !formEditable &&
           !(
             attribute.namespaceURI === xsi &&
             attribute.localName === 'type' &&

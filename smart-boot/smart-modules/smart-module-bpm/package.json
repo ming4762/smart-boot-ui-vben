@@ -41,18 +41,20 @@
     }
   },
   "dependencies": {
+    "@form-create/antdv-next": "catalog:",
     "@smart/common": "workspace:*",
     "@smart/components": "workspace:*",
-    "antdv-next": "catalog:",
-    "bpmn-js": "18.31.1",
-    "json-bigint": "catalog:",
-    "@vben/common-ui": "workspace:*",
-    "@vben/types": "workspace:*",
-    "vue": "catalog:",
     "@vben/access": "workspace:*",
+    "@vben/common-ui": "workspace:*",
     "@vben/locales": "workspace:*",
-    "vue-router": "catalog:",
-    "@vben/stores": "workspace:*"
+    "@vben/plugins": "workspace:*",
+    "@vben/stores": "workspace:*",
+    "@vben/types": "workspace:*",
+    "antdv-next": "catalog:",
+    "bpmn-js": "catalog:",
+    "json-bigint": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
   },
   "devDependencies": {
     "@types/json-bigint": "catalog:",

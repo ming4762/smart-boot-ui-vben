@@ -1,6 +1,6 @@
 {
   "title": "Approvals",
-  "category": "Categories",
+  "category": "Category management",
   "model": "Process models",
   "instance": "Instances",
   "workbench": "My approvals",
@@ -262,6 +262,9 @@
     }
   },
   "categoryPage": {
+    "nodeActions": "Actions for category “{name}”",
+    "template": "Template categories",
+    "processDefinition": "Process definition categories",
     "name": "Category name",
     "code": "Category code",
     "seq": "Sort order",
@@ -276,7 +279,7 @@
     "save": "Save",
     "cancel": "Cancel",
     "confirm": "Confirm deletion",
-    "confirmDelete": "Delete category “{name}”? The server rejects categories referenced by children or models.",
+    "confirmDelete": "Delete category “{name}”? The server rejects categories referenced by children, process definitions or templates.",
     "invalid": "Enter a code and name of 1–50 characters, a 32-bit integer sort order and a remark of up to 255 characters.",
     "loadFailed": "Failed to load categories. Refresh to retry; displayed data may be outdated.",
     "saveFailed": "Save failed; input is retained. Check permissions, code or parent and retry.",
@@ -472,5 +475,42 @@
     "submitFailed": "Success is unconfirmed: eligibility or state may have changed, or the response may have failed after commit. A refresh was attempted. Check the state before acting again.",
     "refreshFailed": "Operation succeeded, but details could not be refreshed. Refresh and check the state before submitting again.",
     "invalidLocation": "Invalid instance link. Select an instance from the list."
+  },
+  "templatePage": {
+    "title": "Templates",
+    "name": "Template name",
+    "type": "Template type",
+    "category": "Template category",
+    "manageCategories": "Manage categories",
+    "allTemplates": "All templates",
+    "preview": "Preview",
+    "backToDesign": "Back to design",
+    "save": "Save template",
+    "saved": "Template saved",
+    "notFound": "Template not found",
+    "loadError": "Failed to load the template. Close and reopen to try again.",
+    "types": {
+      "FORM": "Form template",
+      "PROCESS": "Process template"
+    },
+    "create": {
+      "FORM": "New form template",
+      "PROCESS": "New process template"
+    }
+  },
+  "definitionEditor": {
+    "form": "Form design",
+    "newForm": "Blank form",
+    "copyFORM": "Copy form template",
+    "copyPROCESS": "Copy process template",
+    "saveFORM": "Save as form template",
+    "savePROCESS": "Save as process template",
+    "copyHint": "Copying replaces the corresponding design. The saved definition is independent of the template.",
+    "chooseTemplate": "Select template",
+    "copyConfirm": "Copy to definition",
+    "saveConfirm": "Save new template",
+    "copyError": "Could not copy template. Check the design.",
+    "formEditable": "Allow form editing",
+    "formEditableHint": "Read-only by default. When enabled, this task can edit the whole form, including detail rows."
   }
 }

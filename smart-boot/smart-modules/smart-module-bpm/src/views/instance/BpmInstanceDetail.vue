@@ -1,6 +1,11 @@
 <script setup lang="ts">
 /** 实例只读详情：绑定发布版本、引擎进度与历史证据；管理入口支持取消，工作台按后端能力办理/撤回；写操作仍由后端重新授权。 */
-import type { BpmApprovalDetail, BpmId, BpmProgress } from '../../types/bpm';
+import type {
+  BpmApprovalDetail,
+  BpmAssigneeEvidence,
+  BpmId,
+  BpmProgress,
+} from '../../types/bpm';
 import type {
   BpmViewerHandle,
   BpmViewerHighlights,
@@ -216,6 +221,19 @@ function ruleName(type: string): string {
   ].includes(type)
     ? $t(`bpm.designer.assignee.types.${type}`)
     : type;
+}
+
+/**
+ * 展示解析证据中的审批人名称，旧证据缺失时保留原始 ID。
+ * @param item 创建任务时保存的审批人快照
+ * @returns 姓名、账号或原始审批人 ID
+ */
+function assigneeName(item: BpmAssigneeEvidence): BpmId {
+  return (
+    item.evidence?.resolvedUser.fullName ||
+    item.evidence?.resolvedUser.username ||
+    item.assigneeId
+  );
 }
 
 /** 功能权限与服务端任务能力必须同时满足；管理权限、任务行状态不能代替实际资格。 */
@@ -442,16 +460,18 @@ onBeforeUnmount(() => {
       </p>
       <p v-if="taskId">{{ $t('bpm.instancePage.taskId') }}: {{ taskId }}</p>
       <p>{{ detail?.process.businessKey }} · {{ processInstanceId }}</p>
-      <label>{{
-        action === 'APPROVE'
-          ? $t('bpm.workbenchPage.optionalOpinion')
-          : $t('bpm.instancePage.reason')
-      }}<textarea
-        v-model="reason"
-        data-field="cancel-reason"
-        rows="3"
-        maxlength="500"
-      ></textarea>
+      <label>
+        {{
+          action === 'APPROVE'
+            ? $t('bpm.workbenchPage.optionalOpinion')
+            : $t('bpm.instancePage.reason')
+        }}
+        <textarea
+          v-model="reason"
+          data-field="cancel-reason"
+          rows="3"
+          maxlength="500"
+        ></textarea>
       </label>
       <p v-if="invalidReason" role="alert">
         {{
@@ -566,7 +586,8 @@ onBeforeUnmount(() => {
                 <td>
                   <button @click="viewer?.focusElement(node.nodeKey)">
                     {{ node.nodeName || node.nodeKey }}
-                  </button><br />{{ node.nodeKey }}
+                  </button>
+                  <br />{{ node.nodeKey }}
                 </td>
                 <td>{{ $t(`bpm.instancePage.nodeStates.${node.status}`) }}</td>
                 <td>{{ node.assigneeIds.join(', ') || '—' }}</td>
@@ -671,11 +692,7 @@ onBeforeUnmount(() => {
         >
           <summary>
             {{ $t('bpm.instancePage.taskId') }} {{ item.taskId }} ·
-            {{
-              item.evidence?.resolvedUser.fullName ||
-                item.evidence?.resolvedUser.username ||
-                item.assigneeId
-            }}
+            {{ assigneeName(item) }}
             · {{ ruleName(item.ruleType) }}
           </summary>
           <p>{{ $t('bpm.instancePage.assignee') }}: {{ item.assigneeId }}</p>

@@ -15,6 +15,7 @@ import {
   CheckboxGroup,
   Collapse,
   Form,
+  Switch,
   Tag,
 } from 'antdv-next';
 
@@ -26,8 +27,10 @@ const props = defineProps<{
   assignees: BpmTaskAssignees;
   actions: BpmTaskActions;
   disabled: boolean;
+  formEditable: boolean;
 }>();
 const emit = defineEmits<{
+  formEditableChange: [value: boolean];
   applyActions: [actions: BpmTaskAction[]];
   apply: [rules: BpmAssigneeRule[], replaceNative: boolean];
 }>();
@@ -61,6 +64,10 @@ watch(
 // 顺序来自后端动作白名单，文案沿用国际化；不提供自由输入动作代码。
 const actionOptions = ['APPROVE', 'REJECT'] as const;
 const selectedActions = ref<BpmTaskAction[]>([]);
+// 仅剩一个已选动作时禁止取消，保持至少一种审批动作的原有约束。
+const onlySelectedAction = computed(() =>
+  selectedActions.value.length === 1 ? selectedActions.value[0] : undefined,
+);
 const invalidActions = ref(false);
 watch(
   () => props.actions,
@@ -109,6 +116,21 @@ function apply(): void {
 </script>
 
 <template>
+  <section class="mb-4 space-y-2 border-b pb-4">
+    <div class="flex items-center justify-between gap-3">
+      <span>{{ $t('bpm.definitionEditor.formEditable') }}</span>
+      <Switch
+        :checked="formEditable"
+        :disabled="disabled"
+        :aria-label="$t('bpm.definitionEditor.formEditable')"
+        data-property="form-editable"
+        @change="emit('formEditableChange', $event === true)"
+      />
+    </div>
+    <p class="text-muted-foreground text-xs leading-5">
+      {{ $t('bpm.definitionEditor.formEditableHint') }}
+    </p>
+  </section>
   <Collapse
     :items="panels"
     :default-active-key="['assignees']"
@@ -117,10 +139,12 @@ function apply(): void {
     expand-icon-placement="end"
   >
     <template #labelRender="{ item }">
-      <span class="flex items-center gap-2 font-medium">{{ item.label
-      }}<Tag v-if="item.key === 'assignees'" class="!m-0">{{
-        rules.length
-      }}</Tag></span>
+      <span class="flex items-center gap-2 font-medium">
+        {{ item.label }}
+        <Tag v-if="item.key === 'assignees'" class="!m-0">
+          {{ rules.length }}
+        </Tag>
+      </span>
     </template>
     <template #contentRender="{ item }">
       <section
@@ -233,11 +257,7 @@ function apply(): void {
               :key="action"
               :value="action"
               :data-property="`action-${action}`"
-              :disabled="
-                disabled ||
-                  (selectedActions.length === 1 &&
-                    selectedActions.includes(action))
-              "
+              :disabled="disabled || onlySelectedAction === action"
             >
               {{ $t(`bpm.designer.taskActions.${action}`) }}
             </Checkbox>

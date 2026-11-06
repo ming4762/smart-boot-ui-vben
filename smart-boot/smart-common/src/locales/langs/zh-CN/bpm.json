@@ -1,6 +1,6 @@
 {
   "title": "流程审批",
-  "category": "流程分类",
+  "category": "分类管理",
   "model": "流程模型",
   "instance": "审批实例",
   "workbench": "我的审批",
@@ -262,6 +262,9 @@
     }
   },
   "categoryPage": {
+    "nodeActions": "分类“{name}”的操作",
+    "template": "模板分类",
+    "processDefinition": "流程定义分类",
     "name": "分类名称",
     "code": "分类编码",
     "seq": "排序",
@@ -276,7 +279,7 @@
     "save": "保存",
     "cancel": "取消",
     "confirm": "确认删除",
-    "confirmDelete": "确认删除分类“{name}”？存在子分类或流程模型时，后端会拒绝删除。",
+    "confirmDelete": "确认删除分类“{name}”？存在子分类、流程定义或模板引用时，后端会拒绝删除。",
     "invalid": "请填写 1～50 字的编码和名称、32 位整数排序及最多 255 字备注。",
     "loadFailed": "分类加载失败，请刷新重试；当前列表可能不是最新数据。",
     "saveFailed": "保存失败，输入已保留，请核对权限、编码或父分类后重试。",
@@ -472,5 +475,42 @@
     "submitFailed": "操作未确认成功：资格或状态可能已变化，网络错误也可能发生在提交之后。已尝试刷新，请核对状态后再操作。",
     "refreshFailed": "操作已成功，但详情刷新失败。请先刷新核对状态，不要重复提交。",
     "invalidLocation": "实例链接无效，请从列表选择实例。"
+  },
+  "templatePage": {
+    "title": "模板管理",
+    "name": "模板名称",
+    "type": "模板类型",
+    "category": "模板分类",
+    "manageCategories": "维护模板分类",
+    "allTemplates": "全部模板",
+    "preview": "预览",
+    "backToDesign": "返回设计",
+    "save": "保存模板",
+    "saved": "模板已保存",
+    "notFound": "模板不存在",
+    "loadError": "模板加载失败，请关闭后重新打开。",
+    "types": {
+      "FORM": "表单模板",
+      "PROCESS": "流程模板"
+    },
+    "create": {
+      "FORM": "新增表单模板",
+      "PROCESS": "新增流程模板"
+    }
+  },
+  "definitionEditor": {
+    "form": "表单设计",
+    "newForm": "空白表单",
+    "copyFORM": "从表单模板复制",
+    "copyPROCESS": "从流程模板复制",
+    "saveFORM": "另存为表单模板",
+    "savePROCESS": "另存为流程模板",
+    "copyHint": "复制会替换当前对应设计，保存后与模板独立维护。",
+    "chooseTemplate": "选择模板",
+    "copyConfirm": "复制到当前定义",
+    "saveConfirm": "保存为新模板",
+    "copyError": "模板复制失败，请检查设计内容。",
+    "formEditable": "允许修改表单",
+    "formEditableHint": "默认只读。开启后，该节点可修改整个表单，包含明细。"
   }
 }

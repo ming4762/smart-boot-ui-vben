@@ -23,6 +23,8 @@ function supportedNode(element: Element): boolean {
   if (element.type === 'bpmn:UserTask') {
     allowed.push(
       'extensionElements',
+      'formEditable',
+      'task:formEditable',
       'assignee',
       'candidateUsers',
       'flowable:assignee',

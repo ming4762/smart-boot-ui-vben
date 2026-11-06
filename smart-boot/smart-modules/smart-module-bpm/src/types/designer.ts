@@ -51,6 +51,8 @@ export interface BpmBasicProperties extends BpmDesignerSelection {
   condition?: BpmFlowCondition;
   assignees?: BpmTaskAssignees;
   actions?: BpmTaskActions;
+  /** 未配置时为只读；不提供字段级授权。 */
+  formEditable?: boolean;
 }
 
 /** 用户任务分配快照；原生属性仅展示，读取不会将旧模型重写为自定义规则。 */
@@ -71,4 +73,5 @@ export type BpmPropertyChange =
   | { kind: 'assignees'; rules: BpmAssigneeRule[]; replaceNative: boolean }
   | { kind: 'basic'; id: string; name: string }
   | { kind: 'condition'; condition?: BpmFlowCondition }
-  | { kind: 'default' };
+  | { kind: 'default' }
+  | { kind: 'formEditable'; value: boolean };

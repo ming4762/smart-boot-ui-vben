@@ -5,11 +5,18 @@ import type {
   VbenFormSchema,
 } from '@vben/common-ui';
 
-import type { BpmCategory } from '../../types/bpm';
+import type { BpmCategory, BpmId } from '../../types/bpm';
 
 import { $t } from '@vben/locales';
 
 import { BPM_PERMISSIONS } from '../../permissions';
+
+/** 父分类树节点保留原始 ID 值，供 TreeSelect 展示层级并提交父分类。 */
+interface ParentCategoryNode {
+  title: string;
+  value: BpmId;
+  children: ParentCategoryNode[];
+}
 
 /** 分类权限沿用后端权限码，避免页面另建一套权限定义。 */
 export const Permission = BPM_PERMISSIONS.category;
@@ -75,6 +82,29 @@ export function getToolbarConfig(): SmartTableToolbarConfig {
 export function getFormSchemas(
   parentOptions: readonly BpmCategory[],
 ): VbenFormSchema[] {
+  // 候选列表已排除当前分类及其后代；按父子关系建树，提交时保留接口 ID 类型。
+  const nodes = new Map<string, ParentCategoryNode>(
+    parentOptions.map((row) => [
+      String(row.id),
+      {
+        title: `${row.categoryName} (${row.categoryCode})`,
+        value: row.id,
+        children: [],
+      },
+    ]),
+  );
+  const root: ParentCategoryNode = {
+    title: $t('bpm.categoryPage.root'),
+    value: 0,
+    children: [],
+  };
+  for (const row of parentOptions) {
+    const node = nodes.get(String(row.id));
+    const parent = nodes.get(String(row.parentId)) ?? root;
+    if (node) {
+      parent.children.push(node);
+    }
+  }
   return [
     {
       fieldName: 'id',
@@ -89,16 +119,13 @@ export function getFormSchemas(
       fieldName: 'parentId',
       defaultValue: 0,
       label: $t('bpm.categoryPage.parent'),
-      component: 'Select',
+      component: 'TreeSelect',
       controlClass: 'w-full',
       componentProps: {
-        options: [
-          { label: $t('bpm.categoryPage.root'), value: 0 },
-          ...parentOptions.map((row) => ({
-            label: `${row.categoryName} (${row.categoryCode})`,
-            value: row.id,
-          })),
-        ],
+        treeData: [root],
+        treeDefaultExpandAll: true,
+        showSearch: true,
+        treeNodeFilterProp: 'title',
       },
       rules: 'required',
     },
@@ -151,4 +178,31 @@ export function getSearchFormSchemas(): SmartSearchFormSchema[] {
       component: 'Input',
     },
   ];
+}
+
+/**
+ * 获取候选父分类，编辑时排除自身及全部后代。
+ * @param categories 当前用途的完整分类列表
+ * @param id 正在编辑的分类 ID，新增时省略
+ * @returns 保留原排序和 ID 类型的候选列表；不抛出业务异常
+ */
+export function getParentOptions(
+  categories: readonly BpmCategory[],
+  id?: BpmId,
+): BpmCategory[] {
+  const byId = new Map(categories.map((row) => [String(row.id), row]));
+  return categories.filter((row) => {
+    let category: BpmCategory | undefined = row;
+    while (category) {
+      if (
+        id !== null &&
+        id !== undefined &&
+        String(category.id) === String(id)
+      ) {
+        return false;
+      }
+      category = byId.get(String(category.parentId));
+    }
+    return true;
+  });
 }

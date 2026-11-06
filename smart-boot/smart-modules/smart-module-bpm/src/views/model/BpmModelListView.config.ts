@@ -32,7 +32,7 @@ export function getTableColumns(): SmartTableColumn<BpmModelSummary>[] {
     { field: 'modelKey', title: '{bpm.modelPage.key}', minWidth: 180 },
     {
       field: 'categoryId',
-      title: '{bpm.category}',
+      title: '{bpm.categoryPage.processDefinition}',
       minWidth: 160,
       slots: { default: 'category' },
     },

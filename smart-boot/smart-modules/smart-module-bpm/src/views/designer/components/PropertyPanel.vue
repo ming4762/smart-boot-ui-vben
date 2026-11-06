@@ -114,9 +114,7 @@ function resetValue(): void {
           {{ $t('bpm.designer.workspace.inspector') }}
         </h2>
         <Tag v-if="properties" class="!m-0" color="blue">
-          {{
-            $t(`bpm.designer.properties.${typeLabels[properties.type]}`)
-          }}
+          {{ $t(`bpm.designer.properties.${typeLabels[properties.type]}`) }}
         </Tag>
       </div>
       <p v-if="properties" class="text-sm font-medium break-all">
@@ -209,6 +207,10 @@ function resetValue(): void {
             :key="properties.id"
             :assignees="properties.assignees"
             :actions="properties.actions"
+            :form-editable="properties.formEditable ?? false"
+            @form-editable-change="
+              emit('apply', { kind: 'formEditable', value: $event })
+            "
             :disabled="disabled"
             @apply-actions="emit('apply', { kind: 'actions', actions: $event })"
             @apply="
@@ -295,7 +297,9 @@ function resetValue(): void {
               <output
                 v-if="preview"
                 class="bg-muted mb-4 block rounded p-3 font-mono text-xs break-all"
-              >{{ preview }}</output>
+              >
+                {{ preview }}
+              </output>
               <div class="flex flex-wrap gap-2">
                 <SmartIconButton
                   type="primary"
@@ -304,9 +308,7 @@ function resetValue(): void {
                   data-action="apply-condition"
                   pre-icon="ant-design:check-outlined"
                 >
-                  {{
-                    $t('bpm.designer.properties.applyCondition')
-                  }}
+                  {{ $t('bpm.designer.properties.applyCondition') }}
                 </SmartIconButton>
                 <SmartIconButton
                   :disabled="
@@ -316,9 +318,7 @@ function resetValue(): void {
                   pre-icon="ant-design:clear-outlined"
                   @click="emit('apply', { kind: 'condition' })"
                 >
-                  {{
-                    $t('bpm.designer.properties.clearCondition')
-                  }}
+                  {{ $t('bpm.designer.properties.clearCondition') }}
                 </SmartIconButton>
               </div>
             </Form>

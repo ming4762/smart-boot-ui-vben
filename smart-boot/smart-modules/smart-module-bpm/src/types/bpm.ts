@@ -28,11 +28,14 @@ export interface BpmPage<T> {
   page: number;
   size: number;
 }
+/** 分类用途，与后端独立分类树对应。 */
+export type BpmCategoryType = 'PROCESS_DEFINITION' | 'TEMPLATE';
 /** 分类查询结果。 */
 export interface BpmCategory {
   id: BpmId;
   tenantId: BpmId;
   parentId: BpmId;
+  categoryType?: BpmCategoryType;
   categoryCode: string;
   categoryName: string;
   seq: number;
@@ -42,6 +45,7 @@ export interface BpmCategory {
 export interface BpmCategorySave {
   id?: BpmId;
   parentId?: BpmId;
+  categoryType?: BpmCategoryType;
   categoryCode: string;
   categoryName: string;
   seq?: number;
@@ -60,11 +64,13 @@ export interface BpmModelSummary {
 /** 模型草稿详情。 */
 export interface BpmModel extends BpmModelSummary {
   bpmnXml: string;
+  formDefinition?: null | string;
   designerData?: null | string;
   remark?: null | string;
 }
 /** 保存模型草稿的完整参数。 */
 export interface BpmModelDraftSave {
+  formDefinition?: string;
   id?: BpmId;
   categoryId: BpmId;
   modelKey: string;
@@ -213,4 +219,40 @@ export interface BpmTerminateResult {
   status: BpmProcessStatus;
   stateChanged: boolean;
   endTime: string;
+}
+
+/** 模板类型只决定设计器，不包含发布状态。 */
+export type BpmTemplateType = 'FORM' | 'PROCESS';
+/** 模板摘要，列表不加载设计大字段。 */
+export interface BpmTemplateSummary {
+  id: BpmId;
+  categoryId: BpmId;
+  templateName: string;
+  templateType: BpmTemplateType;
+  remark?: null | string;
+}
+/** 模板详情，设计内容使用编辑器原格式，复制后独立维护。 */
+export interface BpmTemplate extends BpmTemplateSummary {
+  formDefinition?: null | string;
+  bpmnXml?: null | string;
+  designerData?: null | string;
+}
+/** 两类模板共用的保存参数。 */
+export interface BpmTemplateSave {
+  id?: BpmId;
+  categoryId: BpmId;
+  templateName: string;
+  templateType: BpmTemplateType;
+  formDefinition?: string;
+  bpmnXml?: string;
+  designerData?: string;
+  remark?: string;
+}
+/** 模板分页筛选，与后端 TF-02 查询参数一致。 */
+export interface BpmTemplateQuery {
+  page?: number;
+  size?: number;
+  keyword?: string;
+  categoryId?: BpmId;
+  templateType?: BpmTemplateType;
 }

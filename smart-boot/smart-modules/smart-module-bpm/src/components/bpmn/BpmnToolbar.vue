@@ -55,50 +55,62 @@ defineEmits<{
     </SpaceCompact>
     <div v-if="!readOnly" class="flex items-center gap-2 border-l pl-3">
       <Tooltip :title="$t('bpm.designer.undo')">
-        <span class="inline-flex"><SmartIconButton
-          :disabled="disabled || !canUndo"
-          :aria-label="$t('bpm.designer.undo')"
-          pre-icon="ant-design:undo-outlined"
-          @click="$emit('undo')"
-        /></span>
+        <span class="inline-flex">
+          <SmartIconButton
+            :disabled="disabled || !canUndo"
+            :aria-label="$t('bpm.designer.undo')"
+            pre-icon="ant-design:undo-outlined"
+            @click="$emit('undo')"
+          />
+        </span>
       </Tooltip>
       <Tooltip :title="$t('bpm.designer.redo')">
-        <span class="inline-flex"><SmartIconButton
-          :disabled="disabled || !canRedo"
-          :aria-label="$t('bpm.designer.redo')"
-          pre-icon="ant-design:redo-outlined"
-          @click="$emit('redo')"
-        /></span>
+        <span class="inline-flex">
+          <SmartIconButton
+            :disabled="disabled || !canRedo"
+            :aria-label="$t('bpm.designer.redo')"
+            pre-icon="ant-design:redo-outlined"
+            @click="$emit('redo')"
+          />
+        </span>
       </Tooltip>
     </div>
     <div class="ms-auto flex items-center gap-2">
       <Tooltip :title="$t('bpm.designer.zoomOut')">
-        <span class="inline-flex"><SmartIconButton
-          :disabled="disabled || zoom <= 0.2"
-          :aria-label="$t('bpm.designer.zoomOut')"
-          pre-icon="ant-design:zoom-out-outlined"
-          @click="$emit('zoomOut')"
-        /></span>
+        <span class="inline-flex">
+          <SmartIconButton
+            :disabled="disabled || zoom <= 0.2"
+            :aria-label="$t('bpm.designer.zoomOut')"
+            pre-icon="ant-design:zoom-out-outlined"
+            @click="$emit('zoomOut')"
+          />
+        </span>
       </Tooltip>
       <output
         class="text-muted-foreground min-w-12 text-center text-xs tabular-nums"
         :aria-label="$t('bpm.designer.zoom')"
-      >{{ Math.round(zoom * 100) }}%</output>
+      >
+        {{ Math.round(zoom * 100) }}%
+      </output>
       <Tooltip :title="$t('bpm.designer.zoomIn')">
-        <span class="inline-flex"><SmartIconButton
-          :disabled="disabled || zoom >= 4"
-          :aria-label="$t('bpm.designer.zoomIn')"
-          pre-icon="ant-design:zoom-in-outlined"
-          @click="$emit('zoomIn')"
-        /></span>
+        <span class="inline-flex">
+          <SmartIconButton
+            :disabled="disabled || zoom >= 4"
+            :aria-label="$t('bpm.designer.zoomIn')"
+            pre-icon="ant-design:zoom-in-outlined"
+            @click="$emit('zoomIn')"
+          />
+        </span>
       </Tooltip>
       <Tooltip :title="$t('bpm.designer.center')">
-        <span class="inline-flex"><SmartIconButton
-          :disabled="disabled"
-          :aria-label="$t('bpm.designer.center')"
-          pre-icon="ant-design:fullscreen-outlined"
-          @click="$emit('center')"
-        /></span>
+        <span class="inline-flex">
+          <SmartIconButton
+            :disabled="disabled"
+            :aria-label="$t('bpm.designer.center')"
+            pre-icon="ant-design:fullscreen-outlined"
+            @click="$emit('center')"
+          />
+        </span>
       </Tooltip>
     </div>
   </div>

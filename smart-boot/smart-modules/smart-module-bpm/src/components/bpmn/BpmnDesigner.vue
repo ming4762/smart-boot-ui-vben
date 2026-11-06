@@ -152,6 +152,10 @@ function syncProperties(): void {
                 implicit: !actionExtension,
               }
             : undefined,
+        formEditable:
+          element.type === 'bpmn:UserTask'
+            ? element.businessObject.get('task:formEditable') === true
+            : undefined,
         canCondition,
         canDefault: canCondition && (element.source?.outgoing?.length ?? 0) > 1,
         isDefault:
@@ -237,6 +241,13 @@ function applyProperties(change: BpmPropertyChange): void {
       });
     } catch {
       propertyError.value = 'updateFailed';
+    }
+    return;
+  }
+  if (change.kind === 'formEditable') {
+    if (element.type === 'bpmn:UserTask') {
+      // 使用原生命令保存，切换节点、撤销和复制均保留整表编辑开关。
+      modeling.updateProperties(element, { 'task:formEditable': change.value });
     }
     return;
   }

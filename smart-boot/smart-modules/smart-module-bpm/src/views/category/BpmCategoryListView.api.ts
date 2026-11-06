@@ -1,24 +1,30 @@
-import type { BpmCategory, BpmCategorySave, BpmId } from '../../types/bpm';
+import type {
+  BpmCategory,
+  BpmCategorySave,
+  BpmCategoryType,
+  BpmId,
+} from '../../types/bpm';
 
 import { ApiServiceEnum, requestClient } from '@smart/common/api';
 
 /**
- * 查询当前租户完整分类列表。
+ * 查询当前租户指定用途的完整分类列表。
+ * @param categoryType 分类用途，默认流程定义，兼容现有调用
  * @returns 分类列表
  * @throws HTTP、权限、业务或 JSON 解析错误向调用方抛出
  */
-export function listBpmCategoriesApi(): Promise<BpmCategory[]> {
+export function listBpmCategoriesApi(
+  categoryType: BpmCategoryType = 'PROCESS_DEFINITION',
+): Promise<BpmCategory[]> {
   return requestClient.post<BpmCategory[]>(
     '/smart/bpm/category/list',
-    {},
-    {
-      service: ApiServiceEnum.SMART_BPM,
-    },
+    { categoryType },
+    { service: ApiServiceEnum.SMART_BPM },
   );
 }
 
 /**
- * 创建或更新流程分类。
+ * 创建或更新指定用途的分类。
  * @param body 分类保存参数，省略 id 时新增；不自行指定租户
  * @returns 保存后的分类
  * @throws HTTP、权限、业务或 JSON 解析错误向调用方抛出
@@ -44,7 +50,7 @@ export function getBpmCategoryApi(id: BpmId): Promise<BpmCategory | null> {
 }
 
 /**
- * 删除未被子分类或流程模型引用的分类。
+ * 删除未被子分类、流程定义或模板引用的分类。
  * @param id 分类 ID
  * @returns 后端明确返回的删除结果
  * @throws HTTP、权限或引用约束等业务错误由统一客户端抛出

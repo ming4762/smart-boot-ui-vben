@@ -9,6 +9,13 @@ export const BPM_PERMISSIONS = {
     update: 'smart:bpm:category:update',
     delete: 'smart:bpm:category:delete',
   },
+  template: {
+    list: 'smart:bpm:template:list',
+    get: 'smart:bpm:template:get',
+    save: 'smart:bpm:template:save',
+    update: 'smart:bpm:template:update',
+    delete: 'smart:bpm:template:delete',
+  },
   model: {
     list: 'smart:bpm:model:list',
     get: 'smart:bpm:model:get',

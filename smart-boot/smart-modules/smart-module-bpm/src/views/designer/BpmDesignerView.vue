@@ -5,6 +5,9 @@ import type { FormInstance } from 'antdv-next';
 import type {
   BpmCategory,
   BpmModel,
+  BpmTemplate,
+  BpmTemplateSave,
+  BpmTemplateType,
   BpmValidationResult,
 } from '../../types/bpm';
 import type {
@@ -45,6 +48,8 @@ import {
   TextArea,
 } from 'antdv-next';
 
+import { copyProcessDocument } from '../../components/bpmn/copy-process-document';
+import { BPM_INITIAL_DOCUMENT as initialDocument } from '../../components/bpmn/initial-document';
 import { BPM_PERMISSIONS } from '../../permissions';
 import { listBpmCategoriesApi } from '../category/BpmCategoryListView.api';
 import { publishBpmModelApi } from '../model/BpmModelListView.api';
@@ -60,6 +65,29 @@ import {
 const BpmnDesigner = defineAsyncComponent(
   () => import('../../components/bpmn/BpmnDesigner.vue'),
 );
+const BpmDefinitionForm = defineAsyncComponent(
+  () => import('./components/BpmDefinitionForm.vue'),
+);
+const BpmDefinitionTemplateDialog = defineAsyncComponent(
+  () => import('./components/BpmDefinitionTemplateDialog.vue'),
+);
+// 空白定义不包含填写数据；仅在尚未打开设计器时作为草稿保存内容。
+const emptyForm = '{"rule":[],"option":{"form":{"layout":"vertical"}}}';
+const formDefinition = ref<string>();
+const draftDesignerData = ref<string>();
+const formEditor = ref<{ getJson: () => string }>();
+const formOpened = ref(false);
+const showForm = ref(false);
+const formReady = ref(false);
+const formRevision = ref(0);
+const templateDialog = ref<{
+  mode: 'copy' | 'save';
+  templateType: BpmTemplateType;
+  content?: Pick<
+    BpmTemplateSave,
+    'bpmnXml' | 'designerData' | 'formDefinition'
+  >;
+}>();
 const accessStore = useAccessStore();
 const route = useRoute();
 const router = useRouter();
@@ -111,6 +139,22 @@ const canSave = computed(
       model.value ? BPM_PERMISSIONS.model.update : BPM_PERMISSIONS.model.save,
     ),
 );
+// 模板查看沿用 list/get，另存为沿用 save；模板分类共用现有分类查询权限。
+const canCopyTemplate = computed(
+  () =>
+    canSave.value &&
+    accessStore.accessCodes.includes(BPM_PERMISSIONS.template.list) &&
+    accessStore.accessCodes.includes(BPM_PERMISSIONS.template.get),
+);
+const canSaveTemplate = computed(
+  () =>
+    canSave.value &&
+    accessStore.accessCodes.includes(BPM_PERMISSIONS.template.save) &&
+    accessStore.accessCodes.includes(BPM_PERMISSIONS.category.list),
+);
+const contentReady = computed(
+  () => ready.value && (!formOpened.value || formReady.value),
+);
 const canValidate = computed(
   () =>
     editable.value &&
@@ -132,6 +176,33 @@ const error = ref('');
 const notice = ref('');
 const selection = ref<BpmDesignerSelection[]>([]);
 const xmlText = ref('');
+// 元数据入口沿用现有模型读写权限；历史入口只要求版本查询权限。
+const canReopenDraft = computed(
+  () =>
+    context.value?.mode === 'create' &&
+    model.value &&
+    accessStore.accessCodes.includes(BPM_PERMISSIONS.model.get) &&
+    accessStore.accessCodes.includes(BPM_PERMISSIONS.model.update),
+);
+const canViewVersions = computed(
+  () =>
+    model.value &&
+    accessStore.accessCodes.includes(BPM_PERMISSIONS.model.listVersions),
+);
+// 汇总状态区与选区文案，避免模板中的长表达式触发两套格式规则的缩进冲突。
+const showStatus = computed(
+  () =>
+    context.value?.mode === 'preview' ||
+    model.value?.status === 'SUSPENDED' ||
+    validation.value ||
+    notice.value ||
+    error.value,
+);
+const selectionText = computed(
+  () =>
+    selection.value.map((item) => item.name || item.id).join(', ') ||
+    $t('bpm.designer.properties.process'),
+);
 let pendingXml: string | undefined;
 let resolveLeave: ((leave: boolean) => void) | undefined;
 
@@ -172,36 +243,6 @@ const [ConfirmImportModal, confirmImportModal] = useVbenModal({
   },
 });
 
-// 最小可执行流程包含开始、结束和 DI；新建恢复初始 Key，不使用业务 Long ID。
-const initialDocument = {
-  key: 'BpmPreview',
-  xml: `<?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
-  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
-  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
-  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
-  id="Definitions_1" targetNamespace="https://smartboot.com/bpm">
-  <bpmn:process id="BpmPreview" isExecutable="true">
-    <bpmn:startEvent id="StartEvent_1" />
-    <bpmn:endEvent id="EndEvent_1" />
-    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="EndEvent_1" />
-  </bpmn:process>
-  <bpmndi:BPMNDiagram id="Diagram_1">
-    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="BpmPreview">
-      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
-        <dc:Bounds x="180" y="180" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
-        <dc:Bounds x="380" y="180" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
-        <di:waypoint x="216" y="198" /><di:waypoint x="380" y="198" />
-      </bpmndi:BPMNEdge>
-    </bpmndi:BPMNPlane>
-  </bpmndi:BPMNDiagram>
-</bpmn:definitions>`,
-};
-
 /** 初次加载建立干净基线；之后导入的本地文件属于未保存修改。 */
 function onImported(key: string): void {
   if (ready.value) {
@@ -224,10 +265,7 @@ function changed(): void {
 
 /** 新建只替换流程图；已发布模型沿用原 Key。 */
 function newDiagram(): void {
-  const key = keyLocked.value
-    ? (model.value?.modelKey ?? initialDocument.key)
-    : initialDocument.key;
-  requestImport(initialDocument.xml.split(initialDocument.key).join(key));
+  requestImport(copyProcessDocument(initialDocument.xml, modelKey.value).xml);
 }
 
 /** 有未保存修改时，先确认再覆盖当前画布。 */
@@ -327,6 +365,8 @@ async function loadDraft(): Promise<void> {
       remark: value.remark ?? '',
     };
     modelKey.value = value.modelKey;
+    formDefinition.value = value.formDefinition ?? undefined;
+    draftDesignerData.value = value.designerData ?? undefined;
     if (value.status !== 'SUSPENDED') {
       canvasDocument.value = { key: value.modelKey, xml: value.bpmnXml };
     }
@@ -352,9 +392,93 @@ async function loadCategories(): Promise<void> {
   }
 }
 
-/** 保存当前画布与元数据；失败保留修改，成功后记录 ID 供后续更新使用。 */
+/**
+ * 读取当前设计；未打开表单时保留原始 JSON，不要求先挂载设计器。
+ * @returns 当前表单 JSON
+ * @throws 已打开的表单设计器尚未挂载时抛出错误，避免空白内容覆盖草稿
+ */
+function currentFormJson(): string {
+  if (!formOpened.value) {
+    return formDefinition.value ?? emptyForm;
+  }
+  if (!formEditor.value) {
+    throw new Error('Form designer is not ready');
+  }
+  return formEditor.value.getJson();
+}
+
+/** 打开表单后保留设计器挂载，关闭抽屉不会丢失尚未保存的规则。 */
+function openForm(): void {
+  formOpened.value = true;
+  showForm.value = true;
+}
+
+/** 清空仅替换当前定义的表单，后续保存不修改任何模板。 */
+function newForm(): void {
+  formDefinition.value = emptyForm;
+  formReady.value = false;
+  formRevision.value++;
+  changed();
+}
+
+/** 将当前未保存设计作为快照另存；复制只选来源，后续修改无模板引用。 */
+async function openTemplate(
+  mode: 'copy' | 'save',
+  templateType: BpmTemplateType,
+): Promise<void> {
+  if (busy.value || !contentReady.value) return;
+  try {
+    let content: NonNullable<typeof templateDialog.value>['content'];
+    if (mode === 'save') {
+      if (templateType === 'FORM') {
+        content = { formDefinition: currentFormJson() };
+      } else {
+        const editor = designer.value;
+        if (!editor) return;
+        content = {
+          bpmnXml: await editor.exportXml(),
+          designerData: draftDesignerData.value,
+        };
+      }
+    }
+    templateDialog.value = { mode, templateType, content };
+  } catch {
+    // 导出失败由当前设计器提示，不打开空白的另存窗口。
+  }
+}
+
+/** 将模板内容复制为当前草稿；流程 ID 和图形引用统一改为目标定义自己的 Key。 */
+async function copyTemplate(template: BpmTemplate): Promise<void> {
+  templateDialog.value = undefined;
+  try {
+    if (template.templateType === 'FORM') {
+      // 模板内容缺失时拒绝复制，避免用空白表单覆盖当前草稿。
+      if (typeof template.formDefinition !== 'string') {
+        throw new TypeError('Missing form definition');
+      }
+      formDefinition.value = template.formDefinition;
+      // 重复复制同一模板也要重新加载，不能依赖 JSON prop 是否变化。
+      formReady.value = false;
+      formRevision.value++;
+      openForm();
+    } else {
+      const editor = designer.value;
+      if (!editor || typeof template.bpmnXml !== 'string') {
+        throw new TypeError('Missing process template or designer');
+      }
+      const document = copyProcessDocument(template.bpmnXml, modelKey.value);
+      if (!(await editor.importXml(document))) return;
+      draftDesignerData.value = template.designerData ?? undefined;
+    }
+    changed();
+  } catch {
+    error.value = $t('bpm.definitionEditor.copyError');
+  }
+}
+
+/** 保存当前表单、画布与元数据；失败保留修改，成功后记录 ID 供后续更新使用。 */
 async function saveDraft(): Promise<boolean> {
-  if (!designer.value) {
+  if (!designer.value || !contentReady.value) {
     return false;
   }
   try {
@@ -372,8 +496,8 @@ async function saveDraft(): Promise<boolean> {
       ...metadata.value,
       modelKey: modelKey.value,
       bpmnXml: await designer.value.exportXml(),
-      // 页面不生成 designerData，保留已有数据。
-      designerData: model.value?.designerData ?? undefined,
+      designerData: draftDesignerData.value,
+      formDefinition: currentFormJson(),
     });
     validation.value = undefined;
     dirty.value = false;
@@ -513,7 +637,16 @@ watch(
       modelName: '',
       remark: '',
     };
-    modelKey.value = initialDocument.key;
+    modelKey.value =
+      ctx?.mode === 'create'
+        ? `Process_${crypto.randomUUID().replaceAll('-', '')}`
+        : initialDocument.key;
+    formDefinition.value = undefined;
+    draftDesignerData.value = undefined;
+    formOpened.value = false;
+    showForm.value = false;
+    formReady.value = false;
+    templateDialog.value = undefined;
     ready.value = false;
     dirty.value = false;
     error.value = '';
@@ -531,7 +664,10 @@ watch(
     if (ctx.mode === 'edit') {
       await loadDraft();
     } else {
-      canvasDocument.value = initialDocument;
+      canvasDocument.value =
+        ctx.mode === 'create'
+          ? copyProcessDocument(initialDocument.xml, modelKey.value)
+          : initialDocument;
     }
     if (ctx.mode !== 'preview') {
       await loadCategories();
@@ -570,15 +706,72 @@ function openXml(): void {
       </p>
     </PublishModal>
     <ConfirmLeaveModal :title="$t('bpm.draft.leaveTitle')">
-      {{
-        $t('bpm.draft.confirmLeave')
-      }}
+      {{ $t('bpm.draft.confirmLeave') }}
     </ConfirmLeaveModal>
     <ConfirmImportModal :title="$t('bpm.designer.confirmTitle')">
-      {{
-        $t('bpm.designer.confirmReplace')
-      }}
+      {{ $t('bpm.designer.confirmReplace') }}
     </ConfirmImportModal>
+
+    <BpmDefinitionTemplateDialog
+      v-if="templateDialog"
+      v-bind="templateDialog"
+      :default-name="metadata.modelName"
+      @close="templateDialog = undefined"
+      @copied="copyTemplate"
+    />
+    <Drawer
+      v-if="formOpened"
+      v-model:open="showForm"
+      :title="$t('bpm.definitionEditor.form')"
+      size="100%"
+      force-render
+    >
+      <div class="mb-3 flex flex-wrap gap-2">
+        <SmartIconButton
+          :disabled="busy || !formReady || !canSave"
+          @click="newForm"
+        >
+          {{ $t('bpm.definitionEditor.newForm') }}
+        </SmartIconButton>
+        <SmartIconButton
+          v-if="canCopyTemplate"
+          :disabled="busy || !formReady"
+          @click="openTemplate('copy', 'FORM')"
+        >
+          {{ $t('bpm.definitionEditor.copyFORM') }}
+        </SmartIconButton>
+        <SmartIconButton
+          v-if="canSaveTemplate"
+          :disabled="busy || !formReady"
+          @click="openTemplate('save', 'FORM')"
+        >
+          {{ $t('bpm.definitionEditor.saveFORM') }}
+        </SmartIconButton>
+      </div>
+      <BpmDefinitionForm
+        :key="`${route.fullPath}:${formRevision}`"
+        ref="formEditor"
+        :json="formDefinition"
+        :disabled="busy || !canSave"
+        @ready="formReady = true"
+        @change="changed"
+      />
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <SmartIconButton :disabled="busy" @click="showForm = false">
+            {{ $t('bpm.designer.workspace.returnToCanvas') }}
+          </SmartIconButton>
+          <SmartIconButton
+            type="primary"
+            :disabled="busy || !contentReady || !canSave"
+            :loading="operation === 'saving'"
+            @click="saveDraft"
+          >
+            {{ $t('bpm.draft.save') }}
+          </SmartIconButton>
+        </div>
+      </template>
+    </Drawer>
 
     <!-- 强制挂载表单，使顶部保存和发布即使未打开信息侧栏也能进行必填校验。 -->
     <Drawer
@@ -615,7 +808,7 @@ function openXml(): void {
         </FormItem>
         <FormItem
           name="categoryId"
-          :label="$t('bpm.category')"
+          :label="$t('bpm.categoryPage.processDefinition')"
           :rules="[{ required: true }]"
         >
           <Select
@@ -666,12 +859,7 @@ function openXml(): void {
         {{ $t('bpm.modelPage.modelId') }}: {{ model.id }}
       </p>
       <SmartIconButton
-        v-if="
-          context.mode === 'create' &&
-            model &&
-            accessStore.accessCodes.includes(BPM_PERMISSIONS.model.get) &&
-            accessStore.accessCodes.includes(BPM_PERMISSIONS.model.update)
-        "
+        v-if="canReopenDraft"
         data-action="reopen-draft"
         pre-icon="ant-design:folder-open-outlined"
         :disabled="busy"
@@ -682,15 +870,13 @@ function openXml(): void {
       <template #footer>
         <div class="flex flex-wrap justify-end gap-2">
           <SmartIconButton :disabled="busy" @click="showMetadata = false">
-            {{
-              $t('bpm.designer.workspace.returnToCanvas')
-            }}
+            {{ $t('bpm.designer.workspace.returnToCanvas') }}
           </SmartIconButton>
           <SmartIconButton
             type="primary"
             pre-icon="ant-design:save-outlined"
             :loading="operation === 'saving'"
-            :disabled="busy || !ready || !canSave"
+            :disabled="busy || !contentReady || !canSave"
             @click="saveDraft"
           >
             {{ $t('bpm.draft.save') }}
@@ -773,7 +959,9 @@ function openXml(): void {
           <span
             class="bg-primary/10 text-primary rounded-lg px-2 py-3 text-xs font-semibold tracking-wide"
             aria-hidden="true"
-          >BPMN</span>
+          >
+            BPMN
+          </span>
           <div class="min-w-0">
             <div class="mb-1 flex flex-wrap items-center gap-2">
               <h1 class="text-base font-semibold break-all">
@@ -782,9 +970,7 @@ function openXml(): void {
                 }}
               </h1>
               <Tag v-if="context.mode === 'preview'" class="!m-0">
-                {{
-                  $t('bpm.designer.workspace.localPreview')
-                }}
+                {{ $t('bpm.designer.workspace.localPreview') }}
               </Tag>
               <Tag
                 v-else-if="model"
@@ -811,6 +997,15 @@ function openXml(): void {
             {{ $t('bpm.designer.workspace.modelInfo') }}
           </SmartIconButton>
           <SmartIconButton
+            v-if="context.mode !== 'preview'"
+            data-action="form-design"
+            :disabled="busy || !ready || !editable"
+            pre-icon="ant-design:form-outlined"
+            @click="openForm"
+          >
+            {{ $t('bpm.definitionEditor.form') }}
+          </SmartIconButton>
+          <SmartIconButton
             data-action="show-xml"
             pre-icon="ant-design:code-outlined"
             :disabled="busy || !ready || !editable"
@@ -820,12 +1015,7 @@ function openXml(): void {
           </SmartIconButton>
           <template v-if="context.mode !== 'preview'">
             <SmartIconButton
-              v-if="
-                model &&
-                  accessStore.accessCodes.includes(
-                    BPM_PERMISSIONS.model.listVersions,
-                  )
-              "
+              v-if="canViewVersions"
               data-action="show-versions"
               pre-icon="ant-design:history-outlined"
               :disabled="busy"
@@ -848,7 +1038,7 @@ function openXml(): void {
               pre-icon="ant-design:save-outlined"
               :type="canPublish ? 'default' : 'primary'"
               :loading="operation === 'saving'"
-              :disabled="busy || !ready || !canSave"
+              :disabled="busy || !contentReady || !canSave"
               @click="saveDraft"
             >
               {{ $t('bpm.draft.save') }}
@@ -859,7 +1049,7 @@ function openXml(): void {
               data-action="publish-model"
               pre-icon="ant-design:cloud-upload-outlined"
               :loading="operation === 'publishing'"
-              :disabled="busy || !ready"
+              :disabled="busy || !contentReady"
               @click="preparePublish"
             >
               {{ $t('bpm.release.publish') }}
@@ -868,13 +1058,7 @@ function openXml(): void {
         </div>
       </header>
       <div
-        v-if="
-          context.mode === 'preview' ||
-            model?.status === 'SUSPENDED' ||
-            validation ||
-            notice ||
-            error
-        "
+        v-if="showStatus"
         class="max-h-40 shrink-0 space-y-2 overflow-y-auto border-b px-4 py-2"
       >
         <p
@@ -908,6 +1092,25 @@ function openXml(): void {
         </Alert>
         <Alert v-if="notice" type="success" show-icon :title="notice" />
         <Alert v-if="error" type="error" show-icon :title="error" />
+      </div>
+      <div
+        v-if="context.mode !== 'preview' && canvasDocument"
+        class="flex shrink-0 flex-wrap gap-2 border-b px-4 py-2"
+      >
+        <SmartIconButton
+          v-if="canCopyTemplate"
+          :disabled="busy || !contentReady"
+          @click="openTemplate('copy', 'PROCESS')"
+        >
+          {{ $t('bpm.definitionEditor.copyPROCESS') }}
+        </SmartIconButton>
+        <SmartIconButton
+          v-if="canSaveTemplate"
+          :disabled="busy || !contentReady"
+          @click="openTemplate('save', 'PROCESS')"
+        >
+          {{ $t('bpm.definitionEditor.savePROCESS') }}
+        </SmartIconButton>
       </div>
       <BpmnDesigner
         v-if="canvasDocument"
@@ -960,20 +1163,23 @@ function openXml(): void {
         class="text-muted-foreground flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t px-4 py-2 text-xs"
         aria-live="polite"
       >
-        <span class="flex items-center gap-2"><Tag class="!m-0" :color="dirty ? 'orange' : 'default'">{{
-          $t(
-            busy
-              ? 'bpm.loading'
-              : dirty
-                ? 'bpm.designer.changed'
-                : 'bpm.designer.ready',
-          )
-        }}</Tag><span>{{ $t('bpm.designer.workspace.canvasHint') }}</span></span>
-        <span class="max-w-full break-all">{{ $t('bpm.designer.selection') }}:
-          {{
-            selection.map((item) => item.name || item.id).join(', ') ||
-              $t('bpm.designer.properties.process')
-          }}</span>
+        <span class="flex items-center gap-2">
+          <Tag class="!m-0" :color="dirty ? 'orange' : 'default'">
+            {{
+              $t(
+                busy
+                  ? 'bpm.loading'
+                  : dirty
+                    ? 'bpm.designer.changed'
+                    : 'bpm.designer.ready',
+              )
+            }}
+          </Tag>
+          <span>{{ $t('bpm.designer.workspace.canvasHint') }}</span>
+        </span>
+        <span class="max-w-full break-all">
+          {{ $t('bpm.designer.selection') }}: {{ selectionText }}
+        </span>
       </footer>
     </Loading>
   </Page>

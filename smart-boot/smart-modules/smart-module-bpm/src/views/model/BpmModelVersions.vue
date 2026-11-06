@@ -110,7 +110,8 @@ onBeforeUnmount(() => {
       <p v-else-if="!versions.length" role="status">
         {{ $t('bpm.release.noVersions') }}
       </p>
-      <label v-else>{{ $t('bpm.release.version') }}
+      <label v-else>
+        {{ $t('bpm.release.version') }}
         <select v-model="selectedId" data-field="version" :disabled="loading">
           <option v-for="item in versions" :key="item.id" :value="item.id">
             v{{ item.version }} · {{ item.publishedTime }}

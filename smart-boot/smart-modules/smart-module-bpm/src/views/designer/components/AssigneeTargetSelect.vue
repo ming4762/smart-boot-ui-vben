@@ -129,9 +129,9 @@ onBeforeUnmount(() => {
         :key="id"
         class="bg-muted/40 flex items-center justify-between gap-1 rounded px-2 py-1 text-xs"
       >
-        <span class="min-w-0 break-all">{{ labels[id] || $t('bpm.designer.assignee.unresolved') }} ({{
-          id
-        }})</span>
+        <span class="min-w-0 break-all">
+          {{ labels[id] || $t('bpm.designer.assignee.unresolved') }} ({{ id }})
+        </span>
         <SmartIconButton
           type="text"
           size="small"
@@ -191,7 +191,9 @@ onBeforeUnmount(() => {
             :disabled="disabled"
             @change="toggle(option.id)"
           >
-            <span class="text-xs break-all">{{ option.label }} ({{ option.id }})</span>
+            <span class="text-xs break-all">
+              {{ option.label }} ({{ option.id }})
+            </span>
           </Checkbox>
         </div>
         <div class="mt-2 flex items-center justify-between gap-2">
