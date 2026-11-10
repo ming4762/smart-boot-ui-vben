@@ -10,6 +10,15 @@ import { isJsonString } from '@vben/utils';
 
 import { getUseYnSelectOptions } from '@smart/common/utils';
 
+import MessageTemplateContentEditor from './components/MessageTemplateContentEditor.vue';
+
+/** 消息模板正文格式，与后端 SmartMessageContentTypeEnum 保持一致。 */
+const contentTypeOptions = [
+  { label: '纯文本', value: 'TEXT' },
+  { label: 'Markdown', value: 'MARKDOWN' },
+  { label: 'HTML（富文本）', value: 'HTML' },
+];
+
 export enum Permissions {
   delete = 'smart:message:template:delete',
   save = 'smart:message:template:save',
@@ -44,6 +53,14 @@ export const getTableColumns = (): SmartTableColumn[] => {
       field: 'templateTitle',
       title: '{message.template.title}',
       width: 240,
+    },
+    {
+      field: 'contentType',
+      title: '内容格式',
+      width: 140,
+      formatter: ({ cellValue }) =>
+        contentTypeOptions.find((option) => option.value === cellValue)
+          ?.label ?? cellValue,
     },
     {
       field: 'useYn',
@@ -88,7 +105,7 @@ export const getTableColumns = (): SmartTableColumn[] => {
 };
 
 /**
- * 配置消息模板新增和编辑表单，标题使用普通输入框。
+ * 配置消息模板表单，正文按内容格式选择编辑器，标题保持纯文本。
  * @returns 消息模板表单配置
  */
 export const getFormSchemas = (): VbenFormSchema[] => {
@@ -132,11 +149,26 @@ export const getFormSchemas = (): VbenFormSchema[] => {
       defaultValue: '',
     },
     {
+      fieldName: 'contentType',
+      label: '内容格式',
+      component: 'Select',
+      componentProps: {
+        options: contentTypeOptions,
+        class: 'w-full',
+      },
+      defaultValue: 'TEXT',
+      rules: 'required',
+    },
+    {
       fieldName: 'templateContent',
       label: t('smart.message.template.title.templateContent'),
-      component: 'SmartTinymceEditor',
-      componentProps: {
-        height: 600,
+      component: MessageTemplateContentEditor,
+      modelPropName: 'value',
+      dependencies: {
+        triggerFields: ['contentType'],
+        resolve: ({ values }) => ({
+          componentProps: { contentType: values.contentType },
+        }),
       },
     },
     {
@@ -150,7 +182,8 @@ export const getFormSchemas = (): VbenFormSchema[] => {
       },
       rules: z
         .string()
-        .optional()
+        // 扩展数据可不填写，兼容接口回显的 null 和表单未赋值的 undefined。
+        .nullish()
         .refine(
           (value) => {
             if (!value) {

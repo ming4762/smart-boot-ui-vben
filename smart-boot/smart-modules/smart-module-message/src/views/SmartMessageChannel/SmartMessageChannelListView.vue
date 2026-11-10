@@ -66,13 +66,16 @@ const [SmartTable] = useSmartTable({
           maxWidth: '150px',
         },
       },
-      labelWidth: 90,
+      labelWidth: 100,
       formItemClass: 'pb-2',
     },
   },
   addEditConfig: {
     formConfig: {
       schema: getFormSchemas(messageType1List, messageType2List),
+      commonConfig: {
+        labelWidth: 100,
+      },
     },
     saveUpdateValidate(isAdd, selectData) {
       if (isAdd) {
