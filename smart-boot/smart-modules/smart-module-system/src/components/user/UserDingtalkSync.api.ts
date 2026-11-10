@@ -9,6 +9,8 @@ export interface DingtalkUser {
   fullName: string;
   mobile?: null | string;
   email?: null | string;
+  /** 在当前部门完整查询结果中的位置，从1开始。 */
+  seq: number;
 }
 
 /** 当前页匹配结果；冲突记录不允许同步。 */
@@ -29,12 +31,14 @@ export interface DingtalkUserScope {
  * 按游标获取部门直属人员，单次只加载一页。
  * @param scope 已选择的目标租户和部门
  * @param cursor 首次为0，后续使用接口返回的游标
+ * @param offset 当前页之前的人数，用于生成跨页序号
  * @returns 当前页人员和下一页游标，不提供虚构的总人数
  * @throws 权限、配置或接口错误由请求层提示并抛出
  */
 export const previewDingtalkUsersApi = (
   scope: DingtalkUserScope,
   cursor: number,
+  offset: number,
 ): Promise<{
   hasMore: boolean;
   nextCursor: number;
@@ -42,7 +46,7 @@ export const previewDingtalkUsersApi = (
 }> =>
   requestClient.post(
     'sys/user/dingtalk/preview',
-    { ...scope, cursor, size: 50 },
+    { ...scope, cursor, size: 50, offset },
     { service: ApiServiceEnum.SMART_SYSTEM },
   );
 

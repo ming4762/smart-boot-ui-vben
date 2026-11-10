@@ -122,6 +122,7 @@ async function loadPage(index: number) {
     const result = await previewDingtalkUsersApi(
       { tenantId, deptId },
       cursors[index] ?? 0,
+      index * 50,
     );
     if (version !== requestVersion) return;
     // 钉钉无总数，分页边界只开放到下一页；不显示总数，也不提供任意跳页。
