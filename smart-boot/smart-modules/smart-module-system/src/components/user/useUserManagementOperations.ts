@@ -88,7 +88,7 @@ export function useUserManagementOperations(options: OperationOptions) {
     const rows = selectedRows();
     if (rows.length !== 1) {
       warnMessage('请选择一条数据');
-      return;
+      return undefined;
     }
     return validateRows(rows) ? rows[0] : undefined;
   }
@@ -134,11 +134,11 @@ export function useUserManagementOperations(options: OperationOptions) {
   function deleteUsers() {
     const rows = selectedRows();
     if (!validateRows(rows)) {
-      return;
+      return undefined;
     }
     if (rows.some((row) => row.buildIn)) {
       warnMessage(t('system.views.user.validate.sysUserNoDelete'));
-      return;
+      return undefined;
     }
     return options.getTableApi().deleteByCheckbox();
   }
@@ -276,7 +276,7 @@ export function useUserManagementOperations(options: OperationOptions) {
         onClick: () => {
           const row = selectedUser();
           if (row) {
-            options.getTableApi().editByRowModal(row);
+            void options.getTableApi().editByRowModal(row);
           }
         },
       },

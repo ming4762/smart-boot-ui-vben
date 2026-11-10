@@ -158,8 +158,8 @@ const PreviewGroup = defineAsyncComponent(() =>
   import('antdv-next/dist/image/index').then((res) => res.ImagePreviewGroup),
 );
 
-const withDefaultPlaceholder = <T extends Component>(
-  component: T,
+const withDefaultPlaceholder = (
+  component: Component,
   type: 'input' | 'select',
   componentProps: Recordable<any> = {},
 ) => {
@@ -265,10 +265,8 @@ const withPreviewUpload = () => {
     }
 
     // 对于图片文件，继续使用预览组
-    const [ImageComponent, PreviewGroupComponent] = await Promise.all([
-      Image,
-      PreviewGroup,
-    ]);
+    const ImageComponent = Image;
+    const PreviewGroupComponent = PreviewGroup;
 
     const getBase64 = (file: File) => {
       return new Promise((resolve, reject) => {
@@ -349,7 +347,7 @@ const withPreviewUpload = () => {
       let objectUrl: null | string = null;
 
       const open = ref<boolean>(true);
-      const cropperRef = ref<InstanceType<typeof VCropper> | null>(null);
+      const cropperRef = ref<InstanceType<typeof VCropper>>();
 
       const closeModal = () => {
         open.value = false;
@@ -678,7 +676,7 @@ async function initComponentAdapter() {
       imageUpload: {
         upload: (file: any, onProgress: any) => {
           return new Promise((resolve, reject) => {
-            upload_file({
+            void upload_file({
               file,
               onProgress({ percent }) {
                 onProgress?.(percent);
@@ -747,7 +745,7 @@ async function initComponentAdapter() {
     warning: warnMessage,
   });
 
-  initSetupVbenForm();
+  void initSetupVbenForm();
   doSetupSmartTable();
 }
 

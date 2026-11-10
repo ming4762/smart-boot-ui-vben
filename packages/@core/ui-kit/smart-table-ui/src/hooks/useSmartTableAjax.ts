@@ -22,6 +22,15 @@ import {
   warningMessage,
 } from '../utils';
 
+/**
+ * 创建表格代理查询、删除及启停操作。
+ * @param tableProps 响应式表格配置
+ * @param getSmartTableContext 获取当前表格上下文
+ * @param emit 表格事件分发函数
+ * @param t 国际化函数
+ * @returns 代理配置及异步操作方法
+ * @throws 返回的操作在配置缺失或请求失败时拒绝 Promise
+ */
 const useSmartTableAjax = (
   tableProps: ComputedRef<SmartTableRenderProps>,
   getSmartTableContext: SmartTableContextHandler,
@@ -40,17 +49,14 @@ const useSmartTableAjax = (
 
     if (ajax.query) {
       queryAjax = {
-        query: async (
-          params: SmartTableAjaxQueryParams<any>,
-          ...args: any[]
-        ) => {
+        query: async (params: SmartTableAjaxQueryParams, ...args: any[]) => {
           const { $grid, filters, form, page, sort, sorts } =
             params as VxeGridPropTypes.ProxyAjaxQueryParams;
           let fetchParams: SmartTableFetchParams = {};
           if (args && args.length > 0) {
             fetchParams = args[0];
           }
-          const searchParameter: SmartTableAjaxQueryParams<any> = merge(
+          const searchParameter: SmartTableAjaxQueryParams = merge(
             {
               $grid,
               filters,
@@ -60,7 +66,7 @@ const useSmartTableAjax = (
               sorts,
             },
             fetchParams,
-          ) as SmartTableAjaxQueryParams<any>;
+          ) as SmartTableAjaxQueryParams;
           let ajaxParameter: Record<string, any> = {
             ...form,
             ...page,
@@ -115,7 +121,8 @@ const useSmartTableAjax = (
           if (ajax.querySuccess) {
             ajax.querySuccess(params);
           }
-          nextTick(() => {
+          // 查询成功通知安排在视图更新后执行，不阻塞 VXE 的同步生命周期回调。
+          void nextTick(() => {
             emit('proxy-query', params);
           });
         },
@@ -259,10 +266,12 @@ const useSmartTableAjax = (
   };
 
   /**
-   * 根据行删除
-   * @param row
+   * 删除单行或多行数据。
+   * @param row 待删除的单行或行数组
+   * @returns 是否完成删除及后续处理
+   * @throws 删除配置缺失、请求或后续处理失败时拒绝 Promise
    */
-  const deleteByRow = (row: any | any[]): Promise<boolean> => {
+  const deleteByRow = (row: any): Promise<boolean> => {
     if (Array.isArray(row)) {
       return doDelete(row);
     }
@@ -283,7 +292,8 @@ const useSmartTableAjax = (
     params?: Record<string, any>,
   ): Promise<boolean> => {
     const proxyConfig = unref(tableProps).proxyConfig;
-    const useYnMethod = proxyConfig?.ajax?.useYn;
+    // 操作会延迟到确认后执行，绑定原配置对象以保留业务方法中的 this。
+    const useYnMethod = proxyConfig?.ajax?.useYn?.bind(proxyConfig.ajax);
     if (!useYnMethod) {
       throw new Error('proxyConfig.ajax.useYn未配置，无法执行启用停用操作');
     }
@@ -329,7 +339,7 @@ const useSmartTableAjax = (
    * @throws 配置缺失、请求或后续处理失败时拒绝 Promise
    */
   const setUseYnByRow = (
-    row: any | any[],
+    row: any,
     useYn: boolean,
     params?: Record<string, any>,
   ) => {

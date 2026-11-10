@@ -84,7 +84,7 @@ function filterTree<T extends Record<string, any>>(
           ...(filteredChildren === undefined
             ? {}
             : { [childProps]: filteredChildren }),
-        } as T);
+        });
       }
     }
 
@@ -99,6 +99,7 @@ function filterTree<T extends Record<string, any>>(
  * @param tree 要映射的树结构的根节点数组。
  * @param mapper 用于映射每个节点的函数。
  * @param options 作为子节点数组的可选属性名称。
+ * @param parent 父节点
  * @returns 映射后的新树形结构
  */
 function mapTree<T, V extends Record<string, any>>(
@@ -110,8 +111,8 @@ function mapTree<T, V extends Record<string, any>>(
   const childProps = resolveChildProps(options);
 
   return tree.map((node) => {
-    const mapperNode: Record<string, any> = mapper(node, parent as null | V);
-    if (Array.isArray(mapperNode[childProps])) {
+    const mapperNode: Record<string, any> = mapper(node, parent);
+    if (mapperNode[childProps]) {
       mapperNode[childProps] = mapTree(
         mapperNode[childProps],
         mapper,
@@ -262,7 +263,7 @@ function sortTree<T extends Record<string, any>>(
       return {
         ...item,
         [childProps]: sortTree(children, sortFunction, options),
-      } as T;
+      };
     }
     return item;
   });

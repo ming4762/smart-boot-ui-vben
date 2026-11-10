@@ -30,7 +30,7 @@ export const listApi = (data?: any) => {
 
 export const deleteApi = async (rows: any[]) => {
   if (rows.length === 0) {
-    return;
+    return undefined;
   }
   return requestClient.post(
     Api.batchDeleteById,

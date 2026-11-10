@@ -15,7 +15,7 @@ export const useApiExceptionStore = defineStore('core-api-exception', {
       this.modalShow = false;
     },
     handleShow(exceptionNo: number) {
-      if (this.modalShow === false) {
+      if (!this.modalShow) {
         this.exceptionNoList = [];
       }
       this.modalShow = true;

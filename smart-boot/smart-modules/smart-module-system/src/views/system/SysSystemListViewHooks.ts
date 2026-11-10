@@ -27,7 +27,7 @@ export const useSetUser = () => {
         systemId: unref(currentSystemRef)?.id,
       });
       successMessage(t('common.message.operationSucceeded'));
-      modalApi.close();
+      void modalApi.close();
     } finally {
       modalApi.setState({ confirmLoading: false });
     }

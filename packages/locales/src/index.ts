@@ -8,8 +8,8 @@ import {
   setupI18n,
 } from './i18n';
 
-const $t = i18n.global.t;
-const $te = i18n.global.te;
+const $t = i18n.global.t.bind(i18n.global);
+const $te = i18n.global.te.bind(i18n.global);
 
 /**
  * 国际化缓存，用于提升性能，但是会消耗更多内存

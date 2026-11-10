@@ -47,7 +47,7 @@ export const useSetUser = (t: (code: string) => string) => {
       modalApi.setState({ confirmLoading: true });
       await setUserApi(unref(currentUserGroup)?.groupId, userIdList);
       message.success(t('common.message.operationSucceeded'));
-      modalApi.close();
+      void modalApi.close();
     } finally {
       modalApi.setState({ confirmLoading: false });
     }

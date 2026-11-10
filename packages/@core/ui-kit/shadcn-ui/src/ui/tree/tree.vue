@@ -579,8 +579,8 @@ defineExpose({
             <ChevronRight
               v-if="
                 item.hasChildren &&
-                  Array.isArray(item.value[childrenField]) &&
-                  item.value[childrenField].length > 0
+                Array.isArray(item.value[childrenField]) &&
+                item.value[childrenField].length > 0
               "
               class="text-foreground/80 hover:text-foreground size-4 cursor-pointer transition"
               :class="{ 'rotate-90': isExpanded }"
@@ -600,7 +600,7 @@ defineExpose({
               :indeterminate="
                 (isIndeterminate ||
                   indeterminateKeys.has(get(item.value, valueField))) &&
-                  !isNodeDisabled(item)
+                !isNodeDisabled(item)
               "
               @click="
                 (event: MouseEvent) => {

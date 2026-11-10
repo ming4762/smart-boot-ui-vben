@@ -74,7 +74,7 @@ async function restoreSessionAuthentication<T>(
   }
 
   if (!isRememberLoginEnabled()) {
-    return;
+    return undefined;
   }
 
   try {
@@ -86,6 +86,7 @@ async function restoreSessionAuthentication<T>(
     }
     // Cookie 缺失或失效属于正常未登录；网络及服务异常不应清除保持登录选择。
     setRememberLoginEnabled(false);
+    return undefined;
   }
 }
 

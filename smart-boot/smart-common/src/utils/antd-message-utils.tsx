@@ -34,7 +34,7 @@ const getBaseOptions = () => {
 
 function renderContent({ content }: Pick<ModalOptionsEx, 'content'>) {
   return isString(content) ? (
-    <div innerHTML={`<div>${content as string}</div>`}></div>
+    <div innerHTML={`<div>${content}</div>`}></div>
   ) : (
     content
   );
@@ -126,8 +126,8 @@ const createError500Modal = (e: HttpResponse) => {
   if (!exceptionNo) {
     return false;
   }
-  const { handleShow } = useApiExceptionStore();
-  handleShow(exceptionNo);
+  useApiExceptionStore().handleShow(exceptionNo);
+  return undefined;
 };
 
 /**

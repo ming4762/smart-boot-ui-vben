@@ -32,6 +32,9 @@ export const useProviderDict = (api: (args: any) => Promise<any>) => {
 
   /**
    * 批量加载字典数据
+   * @param codeList 当前注册的字典编码列表
+   * @returns 字典数据加载完成后兑现的 Promise
+   * @throws 字典 API 请求失败时向调用方传递异常
    */
   const loadDictData = async (codeList: string[]) => {
     if (codeList.length === 0) {
@@ -75,13 +78,8 @@ export const useProviderDict = (api: (args: any) => Promise<any>) => {
     }
   };
 
-  watch(
-    computedDictCodeList,
-    (codeList) => {
-      loadDictData(codeList);
-    },
-    { immediate: true },
-  );
+  // 直接返回加载 Promise，让 Vue 的监听器错误处理机制接管请求异常。
+  watch(computedDictCodeList, loadDictData, { immediate: true });
 
   /**
    * 注入注册函数

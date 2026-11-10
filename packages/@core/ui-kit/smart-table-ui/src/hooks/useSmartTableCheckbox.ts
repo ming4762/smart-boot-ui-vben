@@ -12,10 +12,12 @@ import { isBoolean } from '@vben-core/shared/utils';
 import { defaultCheckboxConfig } from '../defaultConfig';
 
 /**
- * check box 功能完善
- * @param tableProps
- * @param emit
- * @param getTableInstance
+ * 创建表格复选框配置，支持 Ctrl 切换和 Shift 范围选择。
+ * @param tableProps 响应式表格配置
+ * @param emit 表格事件分发函数
+ * @param getTableInstance 获取当前 VXE 表格实例
+ * @returns 响应式复选框配置及点击事件
+ * @throws 点击处理在 VXE 选择操作失败时拒绝 Promise
  */
 export const useSmartTableCheckbox = (
   tableProps: ComputedRef<SmartTableRenderProps>,
@@ -25,7 +27,12 @@ export const useSmartTableCheckbox = (
   let lastRowIndex: null | number = null;
 
   /**
-   * 单元格被点击事件
+   * 处理单元格点击，按顺序完成清空、切换或范围选择。
+   * @param params VXE 单元格点击参数
+   * @param rowShift 是否支持 Shift 范围选择
+   * @param rowCtrl 是否支持 Ctrl 切换选择
+   * @returns 选择状态更新完成后结束
+   * @throws VXE 选择操作失败时拒绝 Promise
    */
   const handleCellClick = async (
     params: VxeGridDefines.CellClickEventParams,
@@ -42,10 +49,10 @@ export const useSmartTableCheckbox = (
     const { ctrlKey, shiftKey } = $event as PointerEvent;
     if (rowCtrl && ctrlKey) {
       // 点击了ctrl
-      gridInstance.toggleCheckboxRow(row);
+      await gridInstance.toggleCheckboxRow(row);
     } else {
-      gridInstance.clearCheckboxRow();
-      gridInstance.setCheckboxRow(row, true);
+      await gridInstance.clearCheckboxRow();
+      await gridInstance.setCheckboxRow(row, true);
     }
     if (rowShift && shiftKey) {
       if (lastRowIndex === null) {
@@ -61,8 +68,8 @@ export const useSmartTableCheckbox = (
             checkboxList.push(tableDatum);
           }
         }
-        gridInstance.clearCheckboxRow();
-        gridInstance.setCheckboxRow(checkboxList, true);
+        await gridInstance.clearCheckboxRow();
+        await gridInstance.setCheckboxRow(checkboxList, true);
       }
     } else {
       lastRowIndex = null;

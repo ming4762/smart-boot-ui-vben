@@ -403,7 +403,7 @@ export const useSmartTableToolbar = (
               },
             };
       })
-      .filter((item) => item !== null) as SmartTableButton[];
+      .filter((item) => item !== null);
   };
 
   const getDefaultRefreshConfig = (): VxeToolbarPropTypes.RefreshOptions => {
@@ -555,8 +555,10 @@ export const useSmartTableToolbar = (
     toolbarToolClick: (params) => {
       emit('toolbar-tool-click', params);
       const { code } = params;
+      // VXE 事件使用普通字符串 code，将内部枚举归一化为字符串后比较。
+      const showSearchCode: string = SmartTableCode.showSearch;
       switch (code) {
-        case SmartTableCode.showSearch: {
+        case showSearchCode: {
           const { switchSearchFormVisible } = getSmartTableContext();
           switchSearchFormVisible();
           break;

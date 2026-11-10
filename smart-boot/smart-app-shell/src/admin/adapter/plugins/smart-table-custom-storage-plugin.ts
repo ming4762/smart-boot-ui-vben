@@ -27,7 +27,8 @@ const useSmartTableCustomStorageDBStore = defineStore(
 
     const setConfig = (key: string, configData: any) => {
       unref(configMapRef).set(key, configData);
-      saveConfigToDb(key, configData);
+      // VXE storage 接口为同步写入，远端持久化失败由内部捕获并保留本地配置。
+      void saveConfigToDb(key, configData);
     };
 
     const initConfig = async () => {

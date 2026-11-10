@@ -160,8 +160,8 @@ const useSmartTableSelect = (
 
   const handleSetSelectRows = () => {
     const grid = tableApi?.getGrid?.();
-    grid?.setAllCheckboxRow(false);
-    grid?.setCheckboxRow(unref(selectRowsRef), true);
+    void grid?.setAllCheckboxRow(false);
+    void grid?.setCheckboxRow(unref(selectRowsRef), true);
   };
 
   const handleSetRadioRow = () => {
@@ -170,14 +170,14 @@ const useSmartTableSelect = (
     if (!grid) {
       return;
     }
-    grid.clearRadioRow();
+    void grid.clearRadioRow();
     if (selectRows && selectRows.length > 0) {
-      grid.setRadioRow(selectRows[0]);
+      void grid.setRadioRow(selectRows[0]);
     }
   };
 
-  const handleSetSelect = async () => {
-    await (unref(props).multiple ? handleSetSelectRows() : handleSetRadioRow());
+  const handleSetSelect = () => {
+    unref(props).multiple ? handleSetSelectRows() : handleSetRadioRow();
   };
 
   watch(computedSelectValues, async () => {

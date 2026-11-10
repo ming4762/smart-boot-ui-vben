@@ -542,7 +542,7 @@ function handleCustomPreferencesUpdate(updates: CustomPreferencesRecord) {
                 v-model:breadcrumb-style-type="breadcrumbStyleType"
                 :disabled="
                   !showBreadcrumbConfig ||
-                    !(isSideNav || isSideMixedNav || isHeaderSidebarNav)
+                  !(isSideNav || isSideMixedNav || isHeaderSidebarNav)
                 "
               />
             </Block>

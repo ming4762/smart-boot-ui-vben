@@ -32,9 +32,7 @@ const secureLSModule = SecureLS as unknown as {
 };
 
 const SecureLSConstructor =
-  secureLSModule.default ??
-  secureLSModule.SecureLS ??
-  (SecureLS as unknown as SecureLSCtor);
+  secureLSModule.default ?? secureLSModule.SecureLS ?? SecureLS;
 
 /**
  * 依赖当前布局生命周期，需要在路由离开后重置的 Store。

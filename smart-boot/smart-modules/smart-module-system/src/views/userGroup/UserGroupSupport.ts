@@ -82,7 +82,7 @@ export const vueLoadData = () => {
   const handleSortChange = ({ property, order }: any) => {
     sortData.sortOrder = order;
     sortData.sortName = property;
-    loadData();
+    void loadData();
   };
   /**
    * 分页触发事件
@@ -90,7 +90,7 @@ export const vueLoadData = () => {
   const handlePageChange = ({ currentPage, pageSize }: any) => {
     tablePage.currentPage = currentPage;
     tablePage.pageSize = pageSize;
-    loadData();
+    void loadData();
   };
   /**
    * 重置搜索表单
@@ -229,9 +229,10 @@ export const vueDelete = (gridRef: Ref, loadData: any) => {
           selectRows.map((item: any) => item.groupId),
           { service: ApiServiceEnum.SMART_SYSTEM },
         );
-        loadData();
+        await loadData();
       },
     });
+    return undefined;
   };
   return {
     handleDelete,

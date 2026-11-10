@@ -1,3 +1,6 @@
+// eslint-disable-next-line spaced-comment -- TypeScript 类型引用必须使用三斜线，确保调用方加载插件声明。
+/// <reference types="./tinymce-modules" />
+
 import type { RawEditorOptions } from 'tinymce';
 
 /**
@@ -7,38 +10,38 @@ export const TINYMCE_PLUGIN_PATH: Record<
   string,
   () => Array<Promise<unknown>> | Promise<unknown>
 > = {
-  accordion: () => import('tinymce/plugins/accordion' as any),
-  advlist: () => import('tinymce/plugins/advlist' as any),
-  anchor: () => import('tinymce/plugins/anchor' as any),
-  autolink: () => import('tinymce/plugins/autolink' as any),
-  autoresize: () => import('tinymce/plugins/autoresize' as any),
-  autosave: () => import('tinymce/plugins/autosave' as any),
-  charmap: () => import('tinymce/plugins/charmap' as any),
-  code: () => import('tinymce/plugins/code' as any),
-  codesample: () => import('tinymce/plugins/codesample' as any),
-  directionality: () => import('tinymce/plugins/directionality' as any),
+  accordion: () => import('tinymce/plugins/accordion'),
+  advlist: () => import('tinymce/plugins/advlist'),
+  anchor: () => import('tinymce/plugins/anchor'),
+  autolink: () => import('tinymce/plugins/autolink'),
+  autoresize: () => import('tinymce/plugins/autoresize'),
+  autosave: () => import('tinymce/plugins/autosave'),
+  charmap: () => import('tinymce/plugins/charmap'),
+  code: () => import('tinymce/plugins/code'),
+  codesample: () => import('tinymce/plugins/codesample'),
+  directionality: () => import('tinymce/plugins/directionality'),
   emoticons: () => [
-    import('tinymce/plugins/emoticons' as any),
-    import('tinymce/plugins/emoticons/js/emojis.js' as any),
+    import('tinymce/plugins/emoticons'),
+    import('tinymce/plugins/emoticons/js/emojis.js'),
   ],
-  fullscreen: () => import('tinymce/plugins/fullscreen' as any),
-  help: () => import('tinymce/plugins/help' as any),
-  image: () => import('tinymce/plugins/image' as any),
-  importcss: () => import('tinymce/plugins/importcss' as any),
-  insertdatetime: () => import('tinymce/plugins/insertdatetime' as any),
-  link: () => import('tinymce/plugins/link' as any),
-  lists: () => import('tinymce/plugins/lists' as any),
-  media: () => import('tinymce/plugins/media' as any),
-  nonbreaking: () => import('tinymce/plugins/nonbreaking' as any),
-  pagebreak: () => import('tinymce/plugins/pagebreak' as any),
-  preview: () => import('tinymce/plugins/preview' as any),
-  quickbars: () => import('tinymce/plugins/quickbars' as any),
-  save: () => import('tinymce/plugins/save' as any),
-  searchreplace: () => import('tinymce/plugins/searchreplace' as any),
-  table: () => import('tinymce/plugins/table' as any),
-  visualblocks: () => import('tinymce/plugins/visualblocks' as any),
-  visualchars: () => import('tinymce/plugins/visualchars' as any),
-  wordcount: () => import('tinymce/plugins/wordcount' as any),
+  fullscreen: () => import('tinymce/plugins/fullscreen'),
+  help: () => import('tinymce/plugins/help'),
+  image: () => import('tinymce/plugins/image'),
+  importcss: () => import('tinymce/plugins/importcss'),
+  insertdatetime: () => import('tinymce/plugins/insertdatetime'),
+  link: () => import('tinymce/plugins/link'),
+  lists: () => import('tinymce/plugins/lists'),
+  media: () => import('tinymce/plugins/media'),
+  nonbreaking: () => import('tinymce/plugins/nonbreaking'),
+  pagebreak: () => import('tinymce/plugins/pagebreak'),
+  preview: () => import('tinymce/plugins/preview'),
+  quickbars: () => import('tinymce/plugins/quickbars'),
+  save: () => import('tinymce/plugins/save'),
+  searchreplace: () => import('tinymce/plugins/searchreplace'),
+  table: () => import('tinymce/plugins/table'),
+  visualblocks: () => import('tinymce/plugins/visualblocks'),
+  visualchars: () => import('tinymce/plugins/visualchars'),
+  wordcount: () => import('tinymce/plugins/wordcount'),
 };
 
 /**
@@ -49,11 +52,9 @@ export const LANGUAGE_IMPORT_MAP: Record<
   (plugins?: string[]) => Promise<unknown>[]
 > = {
   zh_CN: (pluginList) => {
-    const importList = [import('tinymce-i18n/langs7/zh_CN.js' as any)];
+    const importList = [import('tinymce-i18n/langs7/zh_CN.js')];
     if (pluginList?.includes('help')) {
-      importList.push(
-        import('tinymce/plugins/help/js/i18n/keynav/zh_CN.js' as any),
-      );
+      importList.push(import('tinymce/plugins/help/js/i18n/keynav/zh_CN.js'));
     }
     return importList;
   },

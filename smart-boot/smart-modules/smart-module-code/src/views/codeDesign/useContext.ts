@@ -27,13 +27,17 @@ interface CodeDesignHandler {
   handleSyncTableData?: () => Promise<void>;
   loadConfigData?: () => Promise<void>;
   // 保存数据handler
-  saveDataHandler: Array<() => any | Promise<any>>;
+  saveDataHandler: Array<
+    () => Promise<Record<string, any>> | Record<string, any>
+  >;
 }
 
 interface CodeDesignHandlerContext {
   getHandlerContext: () => CodeDesignHandler;
   registerHandler: (handler: Partial<CodeDesignHandler>) => void;
-  registerSaveDataHandler: (handler: () => any | Promise<any>) => void;
+  registerSaveDataHandler: (
+    handler: () => Promise<Record<string, any>> | Record<string, any>,
+  ) => void;
 }
 
 const useProvideCodeDesignContext = () => {
@@ -55,7 +59,9 @@ const useProvideCodeDesignContext = () => {
   const registerHandler = (handler: Partial<CodeDesignHandler>) => {
     Object.assign(handlerContext, handler);
   };
-  const registerSaveDataHandler = (handler: () => any | Promise<any>) => {
+  const registerSaveDataHandler = (
+    handler: () => Promise<Record<string, any>> | Record<string, any>,
+  ) => {
     handlerContext.saveDataHandler.push(handler);
   };
   const getHandlerContext = () => {

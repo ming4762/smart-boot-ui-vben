@@ -5,6 +5,13 @@ import type { SmartTableRenderProps } from '../types/SmartTablePropsType';
 
 import { unref } from 'vue';
 
+/**
+ * 创建按行标识刷新表格数据的操作。
+ * @param tableProps 响应式表格配置
+ * @param getSmartTableContext 获取当前表格上下文
+ * @returns 按标识刷新行的代理方法
+ * @throws 返回的刷新操作在配置缺失或加载失败时拒绝 Promise
+ */
 const useSmartTableRow = (
   tableProps: ComputedRef<SmartTableRenderProps>,
   getSmartTableContext: SmartTableContextHandler,
@@ -21,10 +28,13 @@ const useSmartTableRow = (
   };
 
   /**
-   * 校验是否有proxyConfig.ajax.getById
+   * 校验按行加载配置，并绑定业务方法的原始上下文。
+   * @returns 已绑定配置对象的按行加载方法
+   * @throws 未配置 proxyConfig.ajax.getById 时抛出异常
    */
   const validateHasProxyGetById = () => {
-    const getById = unref(tableProps).proxyConfig?.ajax?.getById;
+    const ajax = unref(tableProps).proxyConfig?.ajax;
+    const getById = ajax?.getById?.bind(ajax);
     if (!getById) {
       throw new Error('proxyConfig.ajax.getById is required');
     }

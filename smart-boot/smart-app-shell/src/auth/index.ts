@@ -7,7 +7,7 @@ import { initSetupVbenForm } from './adapter/form';
  * @returns Adapter 初始化完成后解决的 Promise
  */
 async function initAuthUiAdapter(): Promise<void> {
-  await initComponentAdapter();
+  initComponentAdapter();
   await initSetupVbenForm();
 }
 

@@ -26,7 +26,7 @@ export const PLATFORM_DICT_KEY = 'SYSTEM_I18N_PLATFORM';
  * 表格列表
  */
 export const getTableColumns = (
-  pageDictMap: Ref<any> | undefined,
+  pageDictMap: Ref | undefined,
 ): SmartTableColumn[] => {
   return [
     {

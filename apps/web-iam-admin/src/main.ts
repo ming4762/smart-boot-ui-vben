@@ -37,4 +37,4 @@ async function doInitApplication(namespace: string) {
   return bootstrap(namespace);
 }
 
-initApplication();
+void initApplication();

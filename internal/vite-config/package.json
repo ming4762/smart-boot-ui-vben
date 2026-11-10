@@ -12,7 +12,8 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "stub": "pnpm exec tsdown"
+    "stub": "pnpm exec tsdown",
+    "typecheck": "vue-tsc --noEmit"
   },
   "files": [
     "dist"
@@ -40,7 +41,6 @@
     "get-port": "catalog:",
     "html-minifier-terser": "catalog:",
     "nitropack": "catalog:",
-    "resolve.exports": "catalog:",
     "vite-plugin-pwa": "catalog:",
     "vite-plugin-vue-devtools": "catalog:"
   },
@@ -50,7 +50,6 @@
     "@types/html-minifier-terser": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
     "@vitejs/plugin-vue-jsx": "catalog:",
-    "dayjs": "catalog:",
     "dotenv": "catalog:",
     "fast-glob": "catalog:",
     "rollup-plugin-visualizer": "catalog:",

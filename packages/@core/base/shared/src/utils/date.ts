@@ -11,12 +11,15 @@ import weekday from 'dayjs/plugin/weekday';
 import weekOfYear from 'dayjs/plugin/weekOfYear';
 import weekYear from 'dayjs/plugin/weekYear';
 
+import { getErrorMessage } from './error';
+
 dayjs.extend(customParseFormat);
 dayjs.extend(advancedFormat);
 dayjs.extend(localeData);
 dayjs.extend(weekOfYear);
 dayjs.extend(weekYear);
 dayjs.extend(duration);
+
 dayjs.extend(utc);
 dayjs.extend(timezone);
 dayjs.extend(weekday);
@@ -50,7 +53,7 @@ export function formatDate(time?: FormatDate, format: Format = 'YYYY-MM-DD') {
     }
     return date.tz().format(format);
   } catch (error) {
-    console.error(`Error formatting date: ${error}`);
+    console.error(`Error formatting date: ${getErrorMessage(error)}`);
     return String(time ?? '');
   }
 }

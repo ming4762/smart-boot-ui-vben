@@ -110,9 +110,9 @@ SmartPulldownTable 在[SmartTable](./smart-table.md)的基础上二次封装，�
 
 ## 三、Events
 
-| 事件名        | 说明                 | 函数                               |
-| ------------- | -------------------- | ---------------------------------- |
-| change        | 绑定值发生变化时触发 | (value: SmartPulldownTableValue) => void |
-| select        | 选中行或清空时触发   | (row: T \| undefined) => void |
-| visibleChange | 下拉表格显示隐藏触发 | (visible: boolean) => void         |
-| value         | 支持v-model:value    |                                    |
+| 事件名 | 说明 | 函数 |
+| --- | --- | --- |
+| change | 绑定值发生变化时触发 | (value: SmartPulldownTableValue) => void |
+| select | 选中行或清空时触发 | (row: T \| undefined) => void |
+| visibleChange | 下拉表格显示隐藏触发 | (visible: boolean) => void |
+| value | 支持v-model:value |  |

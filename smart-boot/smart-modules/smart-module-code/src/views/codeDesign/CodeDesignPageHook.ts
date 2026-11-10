@@ -104,9 +104,9 @@ export const useLoadDbData = (
       configIdRef,
       (value) => {
         if (value) {
-          loadConfigData();
+          void loadConfigData();
         } else {
-          formApi.setFieldValue('systemId', unref(systemIdRef));
+          void formApi.setFieldValue('systemId', unref(systemIdRef));
         }
       },
       {
@@ -185,6 +185,7 @@ export const useSaveConfig = (
     } finally {
       saveLoading.value = false;
     }
+    return undefined;
   };
 
   return {

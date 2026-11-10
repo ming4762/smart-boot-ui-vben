@@ -40,7 +40,7 @@ function handleClick(index: number, path?: string) {
                   'text-foreground font-normal':
                     index === breadcrumbs.length - 1,
                 }"
-              >{{ item.title }}
+                >{{ item.title }}
               </span>
             </span>
           </a>

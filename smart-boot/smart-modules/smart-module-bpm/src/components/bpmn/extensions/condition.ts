@@ -21,7 +21,7 @@ export function parseCondition(text: string): BpmFlowCondition | undefined {
     );
   const variable = match?.[1];
   if (!variable || ['false', 'null', 'true'].includes(variable)) {
-    return;
+    return undefined;
   }
   const scalar = match?.[3] ?? '';
   let valueType: BpmFlowCondition['valueType'] = 'number';

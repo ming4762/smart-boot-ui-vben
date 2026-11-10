@@ -73,7 +73,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   }
 
   function formatToken(token: null | string) {
-    return token ? `${token}` : null;
+    return token || null;
   }
 
   /**

@@ -190,7 +190,7 @@ export const useAuthStore = defineStore('auth', () => {
     resetAllStores();
     accessStore.setLoginExpired(false);
 
-    afterLogin(data, true, async (userInfo) => {
+    await afterLogin(data, true, async (userInfo) => {
       await router.replace({
         path: userInfo.homePath || preferences.app.defaultHomePath,
         query: {
@@ -240,7 +240,8 @@ export const useAuthStore = defineStore('auth', () => {
   const loginExpired = (show: boolean, isConfirm: boolean) => {
     showLoginExpired.value = show;
     if (isConfirm) {
-      logout();
+      // 弹窗确认事件不消费退出结果，但必须显式标记异步任务由路由流程自行完成。
+      void logout();
     }
   };
 

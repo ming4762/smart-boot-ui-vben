@@ -56,7 +56,7 @@ export const listCurrentUserTenantApi = async () => {
         tenantName,
         tenantShortName,
         platformYn,
-      } as UserTenant;
+      };
     },
   );
 };

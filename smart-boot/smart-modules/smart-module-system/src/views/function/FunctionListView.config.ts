@@ -260,13 +260,13 @@ export const getAddEditForm = (): VbenFormSchema[] => {
             const MicroFrontendLayout = 'MicroFrontendLayout';
             const { isMicroFrontend, component } = values;
             if (isMicroFrontend && !component) {
-              actions.setFieldValue('component', MicroFrontendLayout);
+              void actions.setFieldValue('component', MicroFrontendLayout);
               return;
             }
             if (!values.isAdd) {
               return;
             }
-            actions.setFieldValue(
+            void actions.setFieldValue(
               'component',
               values.isMicroFrontend ? MicroFrontendLayout : '',
             );
@@ -378,7 +378,7 @@ export const getAddEditForm = (): VbenFormSchema[] => {
           const show = values.functionType === 'MENU';
           (() => {
             if (values.functionType !== 'MENU') {
-              actions.setFieldValue('isMicroFrontend', false);
+              void actions.setFieldValue('isMicroFrontend', false);
             }
           })();
           return {
@@ -501,7 +501,10 @@ export const getAddEditForm = (): VbenFormSchema[] => {
           const disabled = values.microFrontend?.routeLinkageYn;
           (() => {
             if (values.microFrontend?.routeLinkageYn) {
-              actions.setFieldValue('microFrontend.microFrontendPageUrl', '');
+              void actions.setFieldValue(
+                'microFrontend.microFrontendPageUrl',
+                '',
+              );
             }
           })();
           return {

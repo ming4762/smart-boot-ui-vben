@@ -20,7 +20,7 @@ function setupProgressGuard(router: Router) {
   router.beforeEach((to) => {
     to.meta.loaded = loadedPaths.has(to.path);
     if (!to.meta.loaded && preferences.transition.progress) {
-      startProgress();
+      void startProgress();
     }
     return true;
   });
@@ -28,7 +28,7 @@ function setupProgressGuard(router: Router) {
   router.afterEach((to) => {
     loadedPaths.add(to.path);
     if (preferences.transition.progress) {
-      stopProgress();
+      void stopProgress();
     }
   });
 }

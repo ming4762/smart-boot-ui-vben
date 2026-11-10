@@ -7,11 +7,15 @@ import VXETable from 'vxe-table';
 
 import { SmartTableToolbarVxeButtonRenderer } from '../constants';
 
+/**
+ * 注册使用 VxeButton 的 toolbar 工具渲染器。
+ * @returns 注册完成后结束
+ */
 export default function smartTableToolbarVxeButtonRenderer() {
   VXETable.renderer.add(SmartTableToolbarVxeButtonRenderer, {
     renderToolbarTool(
       _: VxeGlobalRendererHandles.RenderToolOptions,
-      params: VxeGlobalRendererHandles.RenderToolParams<any>,
+      params: VxeGlobalRendererHandles.RenderToolParams,
     ): VxeComponentSlotType | VxeComponentSlotType[] {
       const { $grid, tool } = params;
       const props = unref((tool as any).props);

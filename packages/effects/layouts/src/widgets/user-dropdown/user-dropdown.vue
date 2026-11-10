@@ -545,12 +545,12 @@ const handleGoToPersonalCenter = () => {
         <template
           v-if="
             showGlobalSearchInDropdown ||
-              showThemeToggleInDropdown ||
-              showLanguageToggleInDropdown ||
-              showTimezoneInDropdown ||
-              showFullscreenInDropdown ||
-              showNotificationInDropdown ||
-              showRefreshInDropdown
+            showThemeToggleInDropdown ||
+            showLanguageToggleInDropdown ||
+            showTimezoneInDropdown ||
+            showFullscreenInDropdown ||
+            showNotificationInDropdown ||
+            showRefreshInDropdown
           "
         >
           <DropdownMenuSeparator />

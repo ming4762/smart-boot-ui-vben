@@ -47,10 +47,10 @@ const contentStyle = computed<StyleValue>(() => {
     <div
       v-if="
         description ||
-          $slots.description ||
-          title ||
-          $slots.title ||
-          $slots.extra
+        $slots.description ||
+        title ||
+        $slots.title ||
+        $slots.extra
       "
       :class="
         cn(

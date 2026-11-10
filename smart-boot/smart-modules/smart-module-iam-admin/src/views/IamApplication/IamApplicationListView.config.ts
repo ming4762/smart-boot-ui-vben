@@ -267,9 +267,9 @@ export const getFormSchemas = (
               disabled: isEdit,
               componentProps: {
                 // Input 的 change 仅由用户操作触发，自动回填不会被误判为自定义。
-                onChange: () => {
+                onChange: async () => {
                   if (!isEdit) {
-                    return actions.setFieldValue('_clientIdCustomized', true);
+                    await actions.setFieldValue('_clientIdCustomized', true);
                   }
                 },
               },

@@ -25,7 +25,7 @@ export const useRoleSetUser = (
   onBeforeUnmount(() => {
     requestVersion++;
     ready = false;
-    modalApi.close();
+    void modalApi.close();
   });
 
   /** 清空旧选择，加载完成前禁止把空列表提交为清空授权。 */
@@ -42,7 +42,9 @@ export const useRoleSetUser = (
       selectUserList.value = result.map((item: any) => item.userId);
       ready = true;
     } catch {
-      if (version === requestVersion) modalApi.close();
+      if (version === requestVersion) {
+        void modalApi.close();
+      }
     } finally {
       if (version === requestVersion) modalApi.setState({ loading: false });
     }
@@ -58,7 +60,7 @@ export const useRoleSetUser = (
       await setRoleUserApi(roleId, userId);
       if (version !== requestVersion) return;
       message.success($t('common.message.operationSucceeded'));
-      modalApi.close();
+      void modalApi.close();
     } finally {
       if (version === requestVersion)
         modalApi.setState({ confirmLoading: false });

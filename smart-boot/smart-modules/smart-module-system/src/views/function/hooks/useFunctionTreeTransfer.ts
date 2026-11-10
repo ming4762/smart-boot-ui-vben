@@ -132,7 +132,7 @@ export function useFunctionTreeTransfer(
         return;
       }
       warnMessage(error instanceof Error ? error.message : '导出失败');
-      exportModalApi.close();
+      void exportModalApi.close();
     } finally {
       if (requestId === exportRequestId) {
         exportModalApi.setState({ loading: false });
@@ -187,7 +187,7 @@ export function useFunctionTreeTransfer(
         json,
         requestOptions(),
       );
-      importModalApi.close();
+      void importModalApi.close();
       successMessage(`成功导入 ${count} 个功能节点`);
     } catch (error) {
       warnMessage(error instanceof Error ? error.message : '导入失败');

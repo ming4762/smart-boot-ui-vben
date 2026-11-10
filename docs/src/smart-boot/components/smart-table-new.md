@@ -574,24 +574,24 @@ const searchForm = tableApi.getSearchForm(); // 搜索表单 API
 
 新增、编辑打开 API 在表单初始化完成时返回 `true`，取消、校验失败或被后续打开取代时返回 `false`，加载或初始化失败会拒绝 Promise。初始化期间不能通过默认确认按钮保存。
 
-| 方法                                   | 说明                         |
-| -------------------------------------- | ---------------------------- |
-| `query(params?)`                       | 重新查询表格数据             |
-| `setLoading(loading)`                  | 设置表格 loading 状态        |
-| `setPagerConfig(config)`               | 动态设置分页配置             |
-| `updateRowByIdProxy(id)`               | 根据 ID 调用后台更新单行数据 |
+| 方法 | 说明 |
+| --- | --- |
+| `query(params?)` | 重新查询表格数据 |
+| `setLoading(loading)` | 设置表格 loading 状态 |
+| `setPagerConfig(config)` | 动态设置分页配置 |
+| `updateRowByIdProxy(id)` | 根据 ID 调用后台更新单行数据 |
 | `showAddModal(selectData?, formData?)` | 打开新增弹窗并等待初始化，返回 `Promise<boolean>` |
-| `editByRowModal(row, formData?)`       | 打开编辑弹窗并等待初始化，返回 `Promise<boolean>` |
-| `editByCheckbox()`                     | 编辑 checkbox 选中行         |
-| `deleteByRow(row)`                     | 删除指定行                   |
-| `deleteByCheckbox()`                   | 删除 checkbox 选中行         |
-| `setUseYnByRow(row, useYn, params?)`   | 设置指定行启用/停用状态      |
-| `setUseYnByCheckbox(useYn, params?)`   | 设置选中行启用/停用状态      |
-| `switchSearchFormVisible(visible?)`    | 切换搜索表单显隐             |
-| `getGrid()`                            | 获取 vxe-grid 实例           |
-| `getAddEditForm()`                     | 获取添加/编辑表单 API        |
-| `getAddEditModal()`                    | 获取添加/编辑弹窗 API        |
-| `getSearchForm()`                      | 获取搜索表单 API             |
+| `editByRowModal(row, formData?)` | 打开编辑弹窗并等待初始化，返回 `Promise<boolean>` |
+| `editByCheckbox()` | 编辑 checkbox 选中行 |
+| `deleteByRow(row)` | 删除指定行 |
+| `deleteByCheckbox()` | 删除 checkbox 选中行 |
+| `setUseYnByRow(row, useYn, params?)` | 设置指定行启用/停用状态 |
+| `setUseYnByCheckbox(useYn, params?)` | 设置选中行启用/停用状态 |
+| `switchSearchFormVisible(visible?)` | 切换搜索表单显隐 |
+| `getGrid()` | 获取 vxe-grid 实例 |
+| `getAddEditForm()` | 获取添加/编辑表单 API |
+| `getAddEditModal()` | 获取添加/编辑弹窗 API |
+| `getSearchForm()` | 获取搜索表单 API |
 
 ## 五、事件
 

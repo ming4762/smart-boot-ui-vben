@@ -123,8 +123,9 @@ const componentMap: {
 
 /**
  * 转换可编辑列
- * @param columns
- * @param tableSize
+ * @param columns 待转换的表格列
+ * @param tableSize 当前表格尺寸
+ * @returns 合并默认尺寸和键盘行为的编辑列配置
  */
 const convertEditRender = (
   columns: SmartTableColumn[],
@@ -167,7 +168,7 @@ const convertEditRender = (
         }
       : {
           ...convertProps,
-          ...editRender.props,
+          ...props,
         };
     return {
       ...column,

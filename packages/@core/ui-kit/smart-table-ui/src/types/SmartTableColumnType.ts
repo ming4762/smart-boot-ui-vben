@@ -92,9 +92,9 @@ type SmartTableColumnDynamicClass<T = any> =
  * 列格式化类型
  */
 type SmartTableColumnFormatType = 'date' | 'datetime';
+/** 格式化配置；VXE Formatter 的字符串分支已包含 date/datetime 名称。 */
 type SmartTableColumnFormat<T = any> =
   | [SmartTableColumnFormatType, string]
-  | SmartTableColumnFormatType
   | VxeColumnPropTypes.Formatter<T>;
 
 /**

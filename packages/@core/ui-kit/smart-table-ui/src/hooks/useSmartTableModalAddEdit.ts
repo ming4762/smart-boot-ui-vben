@@ -13,7 +13,7 @@ import type { SmartTableRenderProps } from '../types/SmartTablePropsType';
 import { computed, h, unref } from 'vue';
 
 import { useVbenModal } from '@vben-core/popup-ui';
-import { isString } from '@vben-core/shared/utils';
+import { isFunction, isString } from '@vben-core/shared/utils';
 
 import SmartTableAddEditModal from '../components/SmartTableAddEditModal.vue';
 import { ADD_EDIT_MODAL_DEFAULT_PROPS } from '../const/default-props';
@@ -77,10 +77,16 @@ export const useSmartTableModalAddEditEdit = (
       ...formConfig,
       commonConfig: {
         ...formConfig.commonConfig,
-        componentProps: {
-          allowClear: true,
-          size: formSize,
-          ...formConfig.commonConfig?.componentProps,
+        /** 动态 props 必须用当前表单上下文求值，不能直接展开函数对象。 */
+        componentProps: (ctx) => {
+          const componentProps = formConfig.commonConfig?.componentProps;
+          return {
+            allowClear: true,
+            size: formSize,
+            ...(isFunction(componentProps)
+              ? componentProps(ctx)
+              : componentProps),
+          };
         },
       },
     };
@@ -135,12 +141,21 @@ export const useSmartTableModalAddEditEdit = (
     };
   });
 
+  /**
+   * 生成弹窗初始化数据，并保留按行加载方法的配置上下文。
+   * @param isAdd 是否新增
+   * @param selectData 当前选中行
+   * @param formData 额外表单数据
+   * @returns 弹窗初始化回调数据
+   * @throws 编辑时未配置 getById 则抛出异常
+   */
   const getCallbackData = (
     isAdd: boolean,
     selectData?: Record<string, any>,
     formData?: Record<string, any>,
   ): SmartAddEditModalCallbackData => {
-    const getByIdFunction = unref(tableProps)?.proxyConfig?.ajax?.getById;
+    const ajax = unref(tableProps)?.proxyConfig?.ajax;
+    const getByIdFunction = ajax?.getById?.bind(ajax);
     if (!getByIdFunction && !isAdd) {
       throw new Error('proxyConfig.ajax.getById未设置');
     }
@@ -170,7 +185,7 @@ export const useSmartTableModalAddEditEdit = (
         const value = configModalSlots[key as never];
         const slot = isString(value) ? slots[value] : value;
         if (!slot) {
-          console.warn(`smart-table modal slots[${value}]未定义`);
+          console.warn(`smart-table modal slots[${String(value)}]未定义`);
           continue;
         }
         modalSlots[`modelSlot_${key}`] = slot;

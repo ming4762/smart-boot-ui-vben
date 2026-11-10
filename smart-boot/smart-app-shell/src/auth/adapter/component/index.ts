@@ -14,8 +14,8 @@ const Button = defineAsyncComponent(
   () => import('antdv-next/dist/button/index'),
 );
 
-const withDefaultPlaceholder = <T extends Component>(
-  component: T,
+const withDefaultPlaceholder = (
+  component: Component,
   type: 'input' | 'select',
   componentProps: Recordable<any> = {},
 ) => {

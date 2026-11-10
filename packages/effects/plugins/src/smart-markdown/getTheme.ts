@@ -1,10 +1,11 @@
 /**
- * 获取主题类型 深色浅色模式 对应的值
- * @param darkModeVal 深色模式值
+ * 获取 Vditor 外观、内容或代码块对应的主题名称。
+ * @param darkModeVal 深色模式值，仅 dark 使用深色主题，其余使用浅色主题
  * @param themeMode 主题类型——外观(默认), 内容, 代码块
+ * @returns 对应的 Vditor 主题名称
  */
 export const getTheme = (
-  darkModeVal: 'dark' | 'light' | null | string,
+  darkModeVal: null | string,
   themeMode: 'code' | 'content' | 'default' = 'default',
 ) => {
   const isDark = darkModeVal === 'dark';
@@ -15,7 +16,7 @@ export const getTheme = (
     case 'content': {
       return isDark ? 'dark' : 'light';
     }
-    case 'default': {
+    default: {
       return isDark ? 'dark' : 'classic';
     }
   }

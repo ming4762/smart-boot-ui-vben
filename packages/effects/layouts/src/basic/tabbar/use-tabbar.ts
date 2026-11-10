@@ -100,7 +100,7 @@ export function useTabbar() {
       return;
     }
     const { fullPath, path } = tab;
-    router.push(fullPath || path);
+    void router.push(fullPath || path);
   };
 
   // 关闭tab
@@ -113,7 +113,7 @@ export function useTabbar() {
       ...tab,
       meta: {
         ...tab?.meta,
-        title: $t(tab?.meta?.title as string),
+        title: $t(tab?.meta?.title),
       },
     };
   }
@@ -132,6 +132,8 @@ export function useTabbar() {
       const meta = route.matched?.[route.matched.length - 1]?.meta;
       tabbarStore.addTab({
         ...route,
+        // key 用合并后的 route.meta 计算，父级的 fullPathKey 同样生效
+        key: getTabKey(route),
         meta: meta || route.meta,
       });
     },
@@ -206,7 +208,7 @@ export function useTabbar() {
       },
       {
         handler: async () => {
-          await setHomePageHandler?.(functionId, homePath as string);
+          await setHomePageHandler?.(functionId, homePath);
         },
         hidden: !canSetHome,
         icon: House,

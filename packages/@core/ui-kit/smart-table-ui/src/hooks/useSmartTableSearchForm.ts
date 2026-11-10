@@ -27,12 +27,14 @@ const AntSearchOutlined = createIconifyIcon('ant-design:search-outlined');
 const AntRedoOutlined = createIconifyIcon('ant-design:redo-outlined');
 
 /**
- * 搜索表单配置
- * @param tableProps
- * @param getSmartTableContext
- * @param emit
- * @param t
- * @param slots
+ * 创建搜索表单及参数转换配置。
+ * @param tableProps 响应式表格配置
+ * @param getSmartTableContext 获取当前表格上下文
+ * @param emit 表格事件分发函数
+ * @param t 国际化函数
+ * @param slots 表格插槽
+ * @returns 搜索表单、显示状态和查询参数操作
+ * @throws 提交或重置操作在表单处理或查询失败时拒绝 Promise
  */
 const useSmartTableSearchForm = (
   tableProps: ComputedRef<SmartTableRenderProps>,
@@ -76,15 +78,17 @@ const useSmartTableSearchForm = (
    * 创建表单
    */
   const [SearchForm, searchFormApi] = useVbenForm({
-    handleReset: () => {
+    /** 重置完成后再查询，避免查询读取到重置前的条件；失败交由表单调用方处理。 */
+    handleReset: async () => {
       const { query } = getSmartTableContext();
-      searchFormApi.reset();
-      query();
+      await searchFormApi.reset();
+      await query();
       emit('formQuery');
     },
-    handleSubmit: () => {
+    /** 等待查询成功后通知外部，查询异常通过表单提交链路传播。 */
+    handleSubmit: async () => {
       const { query } = getSmartTableContext();
-      query();
+      await query();
       emit('formQuery');
     },
   });

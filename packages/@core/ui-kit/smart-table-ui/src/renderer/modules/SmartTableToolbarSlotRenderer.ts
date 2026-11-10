@@ -12,14 +12,15 @@ import VXETable from 'vxe-table';
 import { SmartTableToolbarSlotRenderer } from '../constants';
 
 /**
- * 添加toolbar按钮插槽渲染器
+ * 注册 toolbar 按钮及工具插槽渲染器。
+ * @returns 注册完成后结束
  * @author zhongming4762
  */
 export default function smartTableToolbarSlotRenderer() {
   VXETable.renderer.add(SmartTableToolbarSlotRenderer, {
     renderToolbarButton(
       _: VxeGlobalRendererHandles.RenderButtonOptions,
-      params: VxeGlobalRendererHandles.RenderButtonParams<any>,
+      params: VxeGlobalRendererHandles.RenderButtonParams,
     ): VxeComponentSlotType | VxeComponentSlotType[] {
       const button = params.button as SmartTableButton;
       if (!button.slot || isString(button.slot)) {
@@ -29,7 +30,7 @@ export default function smartTableToolbarSlotRenderer() {
     },
     renderToolbarTool(
       _: VxeGlobalRendererHandles.RenderToolOptions,
-      { tool }: VxeGlobalRendererHandles.RenderToolParams<any>,
+      { tool }: VxeGlobalRendererHandles.RenderToolParams,
     ): VxeComponentSlotType | VxeComponentSlotType[] {
       const { slot } = tool as SmartTableToolbarTool;
       if (!slot || isString(slot)) {

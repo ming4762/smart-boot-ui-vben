@@ -32,7 +32,17 @@ function filterRows(rows: PermissionRow[], query: PermissionRow) {
     const normal = (input: unknown) => {
       if (input === true) return '1';
       if (input === false) return '0';
-      return String(input ?? '');
+      if (input === undefined || input === null) return '';
+      // 表格筛选通常传入标量；对象显式序列化，避免退化成无意义的 [object Object]。
+      if (typeof input === 'string') return input;
+      if (
+        typeof input === 'bigint' ||
+        typeof input === 'number' ||
+        typeof input === 'symbol'
+      ) {
+        return input.toString();
+      }
+      return JSON.stringify(input) ?? '';
     };
     result = result.filter((row) => {
       const actual = normal(row[field]);

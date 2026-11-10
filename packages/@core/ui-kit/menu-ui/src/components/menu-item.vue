@@ -95,7 +95,7 @@ onBeforeUnmount(() => {
     custom
     :to="
       (item.targetPath ?? item.parentPaths.at(-1) ?? '') +
-        (item?.query ? `?${qs.stringify(item?.query)}` : '')
+      (item?.query ? `?${qs.stringify(item?.query)}` : '')
     "
   >
     <a
