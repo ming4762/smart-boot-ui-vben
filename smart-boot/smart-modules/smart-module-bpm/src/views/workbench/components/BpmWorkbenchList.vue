@@ -42,6 +42,7 @@ const queryApis = {
 
 const [SmartTable, tableApi] = useSmartTable<BpmWorkbenchRow>({
   id: `bpm-workbench-${props.tab}`,
+  customConfig: { storage: true },
   columns: getTableColumns(props.tab),
   height: 'auto',
   border: true,

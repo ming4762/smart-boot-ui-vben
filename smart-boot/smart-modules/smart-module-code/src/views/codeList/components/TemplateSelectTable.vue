@@ -23,6 +23,8 @@ const props = defineProps<Props>();
 let currentGroupId: null | number = null;
 
 const [SmartTable, tableApi] = useSmartTable({
+  id: 'smart-code-template-select-table',
+  customConfig: { storage: true },
   useSearchForm: true,
   border: true,
   height: 'auto',

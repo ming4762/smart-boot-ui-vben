@@ -36,6 +36,7 @@ const { getTableSize } = useSizeSetting();
 
 const [SmartTable, tableApi] = useSmartTable({
   id: 'smart-notification-scene-channel',
+  customConfig: { storage: true },
   columns: getChannelColumns(),
   height: 'auto',
   border: true,
@@ -94,7 +95,9 @@ const [SmartTable, tableApi] = useSmartTable({
   },
   toolbarConfig: {
     refresh: true,
+    zoom: true,
     sizeSetting: true,
+    custom: true,
     buttons: [
       { code: 'ModalAdd', auth: NotificationPermission.sceneSave },
       { code: 'useYnTrue', auth: NotificationPermission.sceneSave },

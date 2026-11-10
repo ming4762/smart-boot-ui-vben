@@ -22,6 +22,8 @@ const currentRowRef = ref<any | null>(null);
 watch(currentRowRef, () => emit('change', unref(currentRowRef)?.id));
 
 const [SmartTable, tableApi] = useSmartTable({
+  id: 'smart-system-i18n-group-list',
+  customConfig: { storage: true },
   rowConfig: { keyField: 'id', isCurrent: true },
   height: 'auto',
   treeConfig: {

@@ -19,6 +19,8 @@ import {
 const { getIsPlatformTenant } = storeToRefs(useUserStore());
 
 const [SmartTable, tableApi] = useSmartTable({
+  id: 'smart-system-online-user-list-view',
+  customConfig: { storage: true },
   border: true,
   height: 'auto',
   columns: getTableColumns(),
@@ -57,6 +59,8 @@ const [SmartTable, tableApi] = useSmartTable({
 });
 
 const [InnerSmartTable] = useSmartTable({
+  id: 'smart-system-online-user-list-view-2',
+  customConfig: { storage: true },
   columns: getTableExpandColumns(),
   useSearchForm: false,
   border: true,

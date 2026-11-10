@@ -20,6 +20,8 @@ const { contextData } = injectCodeDesignContext();
 const { registerSaveDataHandler } = injectCodeDesignHandler();
 
 const [SmartTable] = useSmartTable({
+  id: 'smart-code-page-search-setting',
+  customConfig: { storage: true },
   useSearchForm: false,
   align: 'center',
   stripe: true,

@@ -93,6 +93,8 @@ function updateApplicationFormSections(
 }
 
 const [SmartTable, tableApi] = useSmartTable({
+  id: 'smart-iam-admin-iam-application-list-view',
+  customConfig: { storage: true },
   columns: getTableColumns(),
   height: 'auto',
   border: true,

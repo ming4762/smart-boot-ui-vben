@@ -13,6 +13,8 @@ const { contextData } = injectCodeDesignContext();
 const { registerSaveDataHandler } = injectCodeDesignHandler();
 
 const [SmartTable] = useSmartTable({
+  id: 'smart-code-table-field-table',
+  customConfig: { storage: true },
   useSearchForm: false,
   columns: getTableFiledColumns(),
   border: true,

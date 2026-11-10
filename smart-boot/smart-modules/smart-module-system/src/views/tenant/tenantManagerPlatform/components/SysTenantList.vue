@@ -14,6 +14,8 @@ const InputSearch = Input.Search;
 const searchValueRef = ref('');
 
 const [SmartTable, tableApi] = useSmartTable({
+  id: 'smart-system-sys-tenant-list',
+  customConfig: { storage: true },
   height: 'auto',
   border: false,
   useSearchForm: false,

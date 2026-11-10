@@ -21,6 +21,8 @@ const currentDataRef = ref<any>({});
 const ruleListRef = ref<any[]>([]);
 
 const [SmartTable, tableApi] = useSmartTable({
+  id: 'smart-code-form-rule-set-modal',
+  customConfig: { storage: true },
   useSearchForm: false,
   height: 'auto',
   editConfig: {

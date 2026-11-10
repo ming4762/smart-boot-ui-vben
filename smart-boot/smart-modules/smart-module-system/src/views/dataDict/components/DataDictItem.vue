@@ -21,6 +21,8 @@ interface Props {
 const props = defineProps<Props>();
 
 const [SmartTable, tableApi] = useSmartTable({
+  id: 'smart-system-data-dict-item',
+  customConfig: { storage: true },
   columns: getDataDictItemColumns(),
   border: true,
   height: 'auto',

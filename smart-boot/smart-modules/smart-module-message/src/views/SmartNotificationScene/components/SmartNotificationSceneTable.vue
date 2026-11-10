@@ -25,6 +25,7 @@ const emit = defineEmits<{ change: [scene: NotificationScene | undefined] }>();
 const { getTableSize } = useSizeSetting();
 const [SmartTable, tableApi] = useSmartTable({
   id: 'smart-notification-scene',
+  customConfig: { storage: true },
   columns: getSceneColumns(),
   height: 'auto',
   border: true,

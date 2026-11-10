@@ -108,6 +108,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 const [Table, tableApi] = useSmartTable({
+  id: 'smart-iam-admin-iam-application-bind-user-modal',
   columns: getBindModelUserTableColumns(),
   height: 'auto',
   stripe: true,

@@ -33,6 +33,7 @@ const { getTableSize } = useSizeSetting();
 const currentSystemRef = ref<Recordable<any>>({});
 const [SmartTable, tableApi] = useSmartTable({
   id: 'smart-system-auth-secret-key-list',
+  customConfig: { storage: true },
   columns: getTableColumns(),
   height: 'auto',
   pagerConfig: true,

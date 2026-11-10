@@ -71,6 +71,8 @@ const computedColumns = computed<Partial<SmartTableColumn>[]>(() => {
 });
 
 const [SmartTable, tableApi] = useSmartTable({
+  id: 'smart-code-page-addendum-table-chose-modal',
+  customConfig: { storage: true },
   pagerConfig: false,
   height: 'auto',
   size: 'small',

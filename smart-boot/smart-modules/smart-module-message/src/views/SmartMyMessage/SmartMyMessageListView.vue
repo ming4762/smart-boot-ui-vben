@@ -61,6 +61,7 @@ const handleMarkRead = (tableApi: ExtendSmartTableApi) => {
 
 const [SmartTable, tableApi] = useSmartTable({
   id: 'smart-message-smart-my-message',
+  customConfig: { storage: true },
   columns: getTableColumns(),
   border: true,
   height: 'auto',

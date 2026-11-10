@@ -35,6 +35,7 @@ const [SmartTable, tableApi] = useSmartTable<BpmCategory>({
     props.categoryType === 'TEMPLATE'
       ? 'bpm-template-category-list'
       : 'bpm-category-list',
+  customConfig: { storage: true },
   columns: getTableColumns(),
   height: 'auto',
   border: true,

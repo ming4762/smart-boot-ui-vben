@@ -53,6 +53,7 @@ const [Modal, modalApi] = useVbenModal<ModalData>({
 
 const [SmartTable, tableApi] = useSmartTable({
   id: 'smart-sys-dept-user-bind-list',
+  customConfig: { storage: true },
   columns: getUserColumns(),
   height: 'auto',
   border: true,

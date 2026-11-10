@@ -39,6 +39,7 @@ const [DetailModal, detailModal] = useVbenModal({
 
 const [SmartTable, tableApi] = useSmartTable<BpmInstance>({
   id: 'bpm-instance-list',
+  customConfig: { storage: true },
   columns: getTableColumns(),
   height: 'auto',
   border: true,

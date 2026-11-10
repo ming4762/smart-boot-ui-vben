@@ -26,6 +26,8 @@ let openVersion = 0;
 let readyVersion = -1;
 
 const [SmartTable, tableApi] = useSmartTable({
+  id: 'smart-system-user-set-role-modal',
+  customConfig: { storage: true },
   border: true,
   useSearchForm: true,
   size: 'small',

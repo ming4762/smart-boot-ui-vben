@@ -37,6 +37,8 @@ const openRuleSetModal = (row: any) => {
 };
 
 const [SmartTable] = useSmartTable({
+  id: 'smart-code-page-form-setting',
+  customConfig: { storage: true },
   useSearchForm: false,
   rowConfig: {
     useKey: true,

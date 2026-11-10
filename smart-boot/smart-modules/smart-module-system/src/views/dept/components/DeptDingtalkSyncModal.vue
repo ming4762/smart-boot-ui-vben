@@ -49,6 +49,7 @@ const scopeOptions = computed(() => [
 
 const [SmartTable, tableApi] = useSmartTable<DeptRow>({
   id: 'smart-sys-dept-dingtalk-sync',
+  customConfig: { storage: true },
   columns: [
     { type: 'checkbox', width: 48 },
     { field: 'deptName', title: '部门名称', treeNode: true, minWidth: 260 },

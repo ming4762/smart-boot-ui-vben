@@ -26,6 +26,7 @@ const [DetailDrawer, detailDrawerApi] = useVbenDrawer({
 });
 const [SmartTable] = useSmartTable({
   id: 'smart-notification-task',
+  customConfig: { storage: true },
   columns: getTaskColumns(),
   height: 'auto',
   border: true,

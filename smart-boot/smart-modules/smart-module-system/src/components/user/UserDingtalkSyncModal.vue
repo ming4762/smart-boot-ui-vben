@@ -42,6 +42,7 @@ let requestVersion = 0;
 
 const [SmartTable, tableApi] = useSmartTable<UserRow>({
   id: 'sys-user-dingtalk-sync',
+  customConfig: { storage: true },
   columns: [
     { type: 'checkbox', width: 46 },
     { field: 'fullName', title: '姓名', minWidth: 100 },

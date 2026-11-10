@@ -67,6 +67,7 @@ const [Drawer, drawerApi] = useVbenDrawer<{ id: NotificationId }>({
 
 const [SmartTable] = useSmartTable({
   id: 'smart-notification-delivery',
+  customConfig: { storage: true },
   columns: getDeliveryColumns(),
   height: 440,
   border: true,

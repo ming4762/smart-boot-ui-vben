@@ -21,6 +21,7 @@ const { getIsPlatformTenant } = useUserStore();
 
 const [SmartTable, tableApi] = useSmartTable({
   id: 'system-category-list-view',
+  customConfig: { storage: true },
   columns: getTableColumns(),
   checkboxConfig: true,
   border: true,

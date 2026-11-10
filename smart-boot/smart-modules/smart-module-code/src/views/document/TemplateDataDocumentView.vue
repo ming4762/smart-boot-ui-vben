@@ -7,6 +7,8 @@ import { ApiServiceEnum, requestClient } from '@smart/common/api';
 const { getTableSize } = useSizeSetting();
 
 const [SmartTable] = useSmartTable({
+  id: 'smart-code-template-data-document-view',
+  customConfig: { storage: true },
   height: 'auto',
   stripe: true,
   border: true,

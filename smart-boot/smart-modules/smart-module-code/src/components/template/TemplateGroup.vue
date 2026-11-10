@@ -34,6 +34,7 @@ const { createContextMenu } = useContextMenu();
 
 const [SmartTable, tableApi] = useSmartTable({
   id: 'smart-tool-code-templateGroup',
+  customConfig: { storage: true },
   stripe: true,
   height: 'auto',
   useSearchForm: false,

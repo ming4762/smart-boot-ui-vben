@@ -47,6 +47,7 @@ const categoryNames = computed(
 );
 const [SmartTable, tableApi] = useSmartTable<BpmTemplateSummary>({
   id: 'bpm-template-list',
+  customConfig: { storage: true },
   columns: getTableColumns(() => categoryNames.value),
   height: 'auto',
   border: true,

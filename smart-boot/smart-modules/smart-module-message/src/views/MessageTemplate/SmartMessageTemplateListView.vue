@@ -22,6 +22,7 @@ const { getTableSize } = useSizeSetting();
 
 const [SmartTable, tableApi] = useSmartTable({
   id: 'smart-message-template',
+  customConfig: { storage: true },
   columns: getTableColumns(),
   height: 'auto',
   border: true,

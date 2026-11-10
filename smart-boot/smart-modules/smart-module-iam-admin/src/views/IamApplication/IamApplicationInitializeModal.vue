@@ -23,6 +23,8 @@ let application: ApplicationRow | null = null;
 const subscribedTenantIds = ref(new Set<string>());
 
 const [SmartTable, tableApi] = useSmartTable({
+  id: 'smart-iam-admin-iam-application-initialize-modal',
+  customConfig: { storage: true },
   border: true,
   height: 420,
   rowConfig: {

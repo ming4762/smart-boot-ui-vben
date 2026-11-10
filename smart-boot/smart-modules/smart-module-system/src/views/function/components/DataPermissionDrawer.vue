@@ -41,6 +41,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
 const { getTableSize } = useSizeSetting();
 
 const [SmartTable, tableApi] = useSmartTable({
+  id: 'smart-system-data-permission-drawer',
+  customConfig: { storage: true },
   columns: getTableColumns(),
   height: 'auto',
   border: true,

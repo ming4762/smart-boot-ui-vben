@@ -25,6 +25,8 @@ const [SlowSqlDetailModalRender, modalApi] = useVbenModal({
 });
 
 const [SmartTable, tableApi] = useSmartTable({
+  id: 'smart-system-smart-monitor-slow-sql-list-view',
+  customConfig: { storage: true },
   columns: getTableColumns(),
   height: 'auto',
   border: true,

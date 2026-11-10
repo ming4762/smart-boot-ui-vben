@@ -113,6 +113,8 @@ registerSaveDataHandler(() => {
 });
 
 const [SmartTable] = useSmartTable({
+  id: 'smart-code-page-table-setting',
+  customConfig: { storage: true },
   useSearchForm: false,
   rowConfig: {
     isHover: true,

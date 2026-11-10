@@ -22,6 +22,8 @@ import {
 const { getTableSize } = useSizeSetting();
 
 const [SmartTable, tableApi] = useSmartTable({
+  id: 'smart-system-sys-micro-frontend-list-view',
+  customConfig: { storage: true },
   columns: getTableColumns(),
   height: 'auto',
   border: true,

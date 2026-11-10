@@ -41,6 +41,8 @@ const { hasAccessByAuth } = useAccess();
 const { getTableSize } = useSizeSetting();
 
 const [SmartTable, tableApi] = useSmartTable({
+  id: 'smart-system-sys-parameter-tenant-list',
+  customConfig: { storage: true },
   columns: getParameterTenantTableColumns(),
   height: 'auto',
   border: true,

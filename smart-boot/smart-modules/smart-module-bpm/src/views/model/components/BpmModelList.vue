@@ -65,6 +65,7 @@ const [OperationModal, operationModal] = useVbenModal({
 
 const [SmartTable, tableApi] = useSmartTable<BpmModelSummary>({
   id: 'bpm-model-list',
+  customConfig: { storage: true },
   columns: getTableColumns(),
   height: 'auto',
   border: true,
