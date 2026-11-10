@@ -359,7 +359,7 @@ const headerUseCheckboxChecked = vueTableHeaderCheckboxSupport(
         <IconifyIcon
           v-if="
             row.autoValidate === true ||
-              (row.ruleList && row.ruleList.length > 0)
+            (row.ruleList && row.ruleList.length > 0)
           "
           class="anticon"
           color="red"

@@ -488,7 +488,8 @@
     "save": "保存模板",
     "saved": "模板已保存",
     "notFound": "模板不存在",
-    "loadError": "模板加载失败，请关闭后重新打开。",
+    "backToList": "返回列表",
+    "loadError": "模板加载失败，请刷新页面重试。",
     "types": {
       "FORM": "表单模板",
       "PROCESS": "流程模板"

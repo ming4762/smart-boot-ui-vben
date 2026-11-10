@@ -243,7 +243,9 @@ const getDropDownActions = (row: Recordable<any>): SmartTableActionItem[] => {
         />
       </template>
       <template #table-version="{ row }">
-        <span>{{ row.historyYn ? '历史' : '当前' }} · v{{ row.versionNo }}</span>
+        <span
+          >{{ row.historyYn ? '历史' : '当前' }} · v{{ row.versionNo }}</span
+        >
       </template>
       <template #table-storageType="{ row }">
         <span>{{

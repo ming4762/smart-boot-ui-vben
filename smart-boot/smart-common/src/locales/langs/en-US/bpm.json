@@ -488,7 +488,8 @@
     "save": "Save template",
     "saved": "Template saved",
     "notFound": "Template not found",
-    "loadError": "Failed to load the template. Close and reopen to try again.",
+    "backToList": "Back to list",
+    "loadError": "Failed to load the template. Refresh the page to try again.",
     "types": {
       "FORM": "Form template",
       "PROCESS": "Process template"

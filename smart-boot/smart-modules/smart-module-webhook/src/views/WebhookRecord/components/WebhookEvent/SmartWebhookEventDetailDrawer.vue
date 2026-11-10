@@ -78,7 +78,7 @@ const formattedPayload = computed(() => {
         </h3>
         <pre
           class="bg-muted max-h-[520px] overflow-auto rounded-md border p-4 text-xs leading-5 whitespace-pre-wrap break-all"
-        >{{ formattedPayload }}</pre>
+          >{{ formattedPayload }}</pre>
       </section>
     </div>
   </Drawer>

@@ -87,14 +87,14 @@ const statusMeta = computed(() =>
         <h3 id="webhook-response-title" class="mb-2 font-medium">响应内容</h3>
         <pre
           class="bg-muted max-h-52 overflow-auto rounded-md border p-4 text-xs leading-5 whitespace-pre-wrap break-all"
-        >{{ detail?.responseBody || '-' }}</pre>
+          >{{ detail?.responseBody || '-' }}</pre>
       </section>
 
       <section aria-labelledby="webhook-error-title">
         <h3 id="webhook-error-title" class="mb-2 font-medium">最后一次错误</h3>
         <pre
           class="bg-muted max-h-52 overflow-auto rounded-md border p-4 text-xs leading-5 whitespace-pre-wrap break-all"
-        >{{ detail?.lastError || '-' }}</pre>
+          >{{ detail?.lastError || '-' }}</pre>
       </section>
     </div>
   </Drawer>
