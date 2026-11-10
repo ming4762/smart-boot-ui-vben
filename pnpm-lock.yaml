@@ -526,8 +526,8 @@ catalogs:
       specifier: ^7.2.0
       version: 7.2.0
     vditor:
-      specifier: ^3.11.0
-      version: 3.11.3
+      specifier: 4.0.1
+      version: 4.0.1
     vite:
       specifier: ^8.3.0
       version: 8.2.2
@@ -2369,7 +2369,7 @@ importers:
         version: 25.11.17
       vditor:
         specifier: 'catalog:'
-        version: 3.11.3
+        version: 4.0.1
       vue:
         specifier: 3.5.41
         version: 3.5.41(typescript@6.0.3)
@@ -12762,8 +12762,8 @@ packages:
     peerDependencies:
       vue: 3.5.41
 
-  vditor@3.11.3:
-    resolution: {integrity: sha512-9SXqM81fFbQJoOiRIxYj7TJmIhh1nfNyZ4fpAlicL+zc4DvGKhfppIhlVN0rN/Ks3uthjy8VaQqh2Dw1HTXUCA==, tarball: https://packages.aliyun.com/6497f4a8d2963c5649be7c62/npm/SMC/vditor/-/vditor-3.11.3.tgz}
+  vditor@4.0.1:
+    resolution: {integrity: sha512-CyajvPNE8fjCgEAzAaSxVEEWwQMJ5FTIVkNn3k+5IRaldqGwPRr8Dx2QLALHGCby8L/AJ6pQXjXiSPUGhHGmDw==}
 
   verkit@0.3.2:
     resolution: {integrity: sha512-zj/ob3UsvJGN0whEAKFp53REA5X66hvffVqoCtVQAakJKnKlH+/PcOfMoFwIG/o4rElqLv/ycAFlx8ZlXUorCg==}
@@ -23520,7 +23520,7 @@ snapshots:
       evtd: 0.2.4
       vue: 3.5.41(typescript@6.0.3)
 
-  vditor@3.11.3:
+  vditor@4.0.1:
     dependencies:
       diff-match-patch: 1.0.5
 

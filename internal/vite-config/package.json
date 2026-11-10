@@ -24,6 +24,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./dist/index.mjs"
+    },
+    "./vditor": {
+      "types": "./src/plugins/vditor.ts",
+      "default": "./src/plugins/vditor.ts"
     }
   },
   "dependencies": {

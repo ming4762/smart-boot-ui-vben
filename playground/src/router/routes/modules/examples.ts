@@ -397,6 +397,15 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
+        name: 'SmartMarkdownExample',
+        path: 'smart-markdown',
+        component: () => import('#/views/examples/smart-markdown/index.vue'),
+        meta: {
+          icon: 'lucide:file-code',
+          title: 'Markdown 编辑器',
+        },
+      },
+      {
         name: 'TiptapExample',
         path: 'tiptap',
         component: () => import('#/views/examples/tiptap/index.vue'),

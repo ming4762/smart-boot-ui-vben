@@ -1,9 +1,11 @@
 import { defineConfig } from '@vben/vite-config';
+import { vditorAssetsPlugin } from '@vben/vite-config/vditor';
 
 export default defineConfig(async () => {
   return {
     application: {},
     vite: {
+      plugins: [vditorAssetsPlugin()],
       server: {
         proxy: {
           '/api': {

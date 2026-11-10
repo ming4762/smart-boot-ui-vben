@@ -21,8 +21,10 @@ import { $t as t } from '@vben/locales';
 import { preferences } from '@vben/preferences';
 
 import Vditor from 'vditor';
+import vditorPackage from 'vditor/package.json';
 
 import { getTheme } from './getTheme';
+import { prepareVditorResources } from './vditor-resources';
 
 defineOptions({
   name: 'SmartMarkdown',
@@ -42,20 +44,25 @@ const elRef = useTemplateRef<HTMLDivElement>('elRef');
 
 const editorValueRef = ref(props.value || '');
 
-let markdownEditor: null | Vditor = null;
+/** 初始化中的实例需要等 after 完成后才能安全销毁。 */
+interface EditorState {
+  disposed: boolean;
+  instance: null | Vditor;
+  ready: boolean;
+  resources: ReturnType<typeof prepareVditorResources>;
+}
+
+let editorState: EditorState | null = null;
+
+/** 与应用构建插件约定的资源路径，按版本隔离以避免缓存混用。 */
+const defaultCdn = `${import.meta.env.BASE_URL}vditor/${vditorPackage.version}`;
+const computedCdn = computed(() => props.options?.cdn ?? defaultCdn);
 
 /**
  * 预览
  */
 const htmlContentRef = ref('');
 const computedIsHtml = computed(() => props.mode === 'html');
-
-/**
- * 编辑器是否已创建
- */
-const isEditorHasCreate = () => {
-  return markdownEditor?.vditor !== undefined;
-};
 
 /**
  * 国际化语言
@@ -92,8 +99,8 @@ const computedEditorTheme = computed(() => {
 watch(computedEditorTheme, (value) => {
   if (props.mode === 'preview') {
     renderPreview();
-  } else {
-    markdownEditor?.setTheme(value as never);
+  } else if (editorState?.ready) {
+    editorState.instance?.setTheme(value as never);
   }
 });
 
@@ -119,22 +126,12 @@ const computedVditorOptions = computed(() => {
     cache: {
       enable: false,
     },
-    cdn: '/vditor',
     ...props.options,
+    cdn: unref(computedCdn),
     width: props.width,
     height: props.height,
     lang: unref(computedLang),
     mode: unref(computedMode),
-    input(value: string) {
-      editorValueRef.value = value;
-      emit('update:value', value);
-      emit('change', value);
-    },
-    after() {
-      nextTick(() => {
-        markdownEditor?.setValue(props.value);
-      });
-    },
   };
   const theme = unref(computedEditorTheme);
   if (theme === 'dark') {
@@ -154,20 +151,59 @@ const computedVditorOptions = computed(() => {
  * 初始化编辑器
  */
 const initEditor = () => {
-  if (markdownEditor) {
+  if (editorState) {
     return;
   }
   const el = unref(elRef);
   if (!el) {
     return;
   }
-  markdownEditor = new Vditor(el, {
-    ...unref(computedVditorOptions),
-  });
+  const options = unref(computedVditorOptions);
+  const state: EditorState = {
+    disposed: false,
+    instance: null,
+    ready: false,
+    resources: prepareVditorResources(options.cdn, options.icon),
+  };
+  editorState = state;
+  try {
+    state.instance = new Vditor(el, {
+      ...options,
+      input(value: string) {
+        if (state.disposed || !state.ready || editorState !== state) {
+          return;
+        }
+        editorValueRef.value = value;
+        emit('update:value', value);
+        emit('change', value);
+      },
+      after() {
+        // Vditor 在 after 返回后还会加载图标；下一轮再同步或清理，避免打断内部初始化。
+        void nextTick(() => {
+          state.ready = true;
+          state.resources.markReady();
+          if (state.disposed || editorState !== state) {
+            disposeEditor(state);
+            return;
+          }
+          state.instance?.setTheme(unref(computedEditorTheme) as never);
+          state.instance?.setValue(unref(editorValueRef), true);
+        }).catch((error: unknown) => {
+          console.error('[SmartMarkdown] 编辑器就绪处理失败', error);
+        });
+      },
+    });
+  } catch (error) {
+    state.disposed = true;
+    editorState = null;
+    console.error('[SmartMarkdown] 编辑器初始化失败', error);
+  }
 };
 
+/** 获取只读展示资源配置，与编辑器使用同一资源地址。 */
 const getPreviewOptions = () => {
   return {
+    cdn: unref(computedCdn),
     mode: unref(computedEditorTheme) as never,
     theme: {
       current: getTheme(unref(computedEditorTheme), 'content'),
@@ -199,26 +235,36 @@ watch(
     } else if (props.mode === 'preview') {
       renderPreview();
     } else {
-      if (isEditorHasCreate()) {
-        markdownEditor?.setValue(value);
+      if (editorState?.ready) {
+        editorState.instance?.setValue(value);
       }
     }
   },
 );
 
-/**
- * 销毁编辑器
- */
-const destroy = () => {
-  if (!markdownEditor) {
+/** 清理已经完成初始化的实例；初始化中的实例由过期 after 回调收尾。 */
+const disposeEditor = (state: EditorState) => {
+  if (!state.ready || !state.instance) {
     return;
   }
   try {
-    markdownEditor.destroy();
-  } catch {
-    // do nothing
+    state.resources.destroyEditor(state.instance);
+  } catch (error) {
+    console.error('[SmartMarkdown] 编辑器销毁失败', error);
+  } finally {
+    state.instance = null;
   }
-  markdownEditor = null;
+};
+
+/** 使旧实例回调立即失效，避免卸载后继续同步内容或触发事件。 */
+const destroy = () => {
+  const state = editorState;
+  editorState = null;
+  if (state) {
+    state.disposed = true;
+    // 4.0.1 不能取消进行中的 Lute 初始化，提前 destroy 会被后续 initUI 再次绑定监听。
+    disposeEditor(state);
+  }
 };
 
 onMounted(() => {
