@@ -72,11 +72,7 @@ const [SmartTable, tableApi] = useSmartTable<BpmModelSummary>({
   showOverflow: 'tooltip',
   rowConfig: { keyField: 'id', isHover: true, isCurrent: true },
   columnConfig: { resizable: true },
-  pagerConfig: {
-    pageSize: 20,
-    pageSizes: [20, 50, 100],
-    layouts: ['Sizes', 'PrevPage', 'Number', 'NextPage', 'FullJump', 'Total'],
-  },
+  pagerConfig: true,
   useSearchForm: true,
   searchFormConfig: {
     layout: 'inline',

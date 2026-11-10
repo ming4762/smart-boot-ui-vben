@@ -1,10 +1,10 @@
 <script setup lang="ts">
-/** 模板编辑与预览共用一个抽屉，仅保存模板内容，不操作流程定义或发布版本。 */
-import type { FormInstance } from 'antdv-next';
+/** 模板独立编辑页承载元数据、设计和预览，仅保存模板内容。 */
+import type { ButtonProps, FormInstance, FormProps } from 'antdv-next';
 
 import type { SmartFormDefinition } from '@vben/plugins/smart-form-renderer';
 
-import type { BpmCategory, BpmId, BpmTemplateType } from '../../types/bpm';
+import type { BpmCategory, BpmTemplateType } from '../../types/bpm';
 import type {
   BpmDesignerDocument,
   BpmDesignerHandle,
@@ -17,8 +17,10 @@ import {
   ref,
   shallowRef,
 } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
 import { Loading } from '@vben/common-ui';
+import { useSizeSetting } from '@vben/hooks';
 import { $t } from '@vben/locales';
 import { useSmartFormDesigner } from '@vben/plugins/smart-form-designer';
 import { useSmartFormRenderer } from '@vben/plugins/smart-form-renderer';
@@ -28,7 +30,6 @@ import formCreate from '@form-create/antdv-next';
 import {
   Alert,
   Button,
-  Drawer,
   Form,
   FormItem,
   Input,
@@ -38,19 +39,26 @@ import {
 
 import { BPM_INITIAL_DOCUMENT } from '../../components/bpmn/initial-document';
 import { BPM_PERMISSIONS } from '../../permissions';
+import { listBpmCategoriesApi } from '../category/BpmCategoryListView.api';
 import {
   getBpmTemplateApi,
   saveBpmTemplateApi,
 } from './BpmTemplateListView.api';
 
-const props = defineProps<{
-  templateId?: BpmId;
-  templateType: BpmTemplateType;
-  previewOnly: boolean;
-  categoryId?: BpmId;
-  categories: BpmCategory[];
-}>();
-const emit = defineEmits<{ close: []; saved: [] }>();
+defineOptions({ name: 'BpmTemplateEditor' });
+
+const route = useRoute();
+const router = useRouter();
+const { getFormSize, getButtonSize } = useSizeSetting();
+// 只通过路由传递定位信息，模板内容仍由当前页面加载。
+const templateId = ref(
+  typeof route.query.id === 'string' ? route.query.id : undefined,
+);
+const templateType = ref<BpmTemplateType>(
+  route.query.templateType === 'PROCESS' ? 'PROCESS' : 'FORM',
+);
+const previewOnly = route.query.mode === 'preview';
+const categories = ref<BpmCategory[]>([]);
 const BpmnDesigner = defineAsyncComponent(
   () => import('../../components/bpmn/BpmnDesigner.vue'),
 );
@@ -61,9 +69,9 @@ const access = useAccessStore();
 const metadataForm = ref<FormInstance>();
 const metadata = ref({
   categoryId:
-    props.categoryId === null || props.categoryId === undefined
-      ? undefined
-      : String(props.categoryId),
+    typeof route.query.categoryId === 'string'
+      ? route.query.categoryId
+      : undefined,
   templateName: '',
   remark: '',
 });
@@ -85,24 +93,24 @@ const designerReady = ref(false);
 const bpmnBusy = ref(false);
 const processReady = ref(false);
 const ready = computed(() =>
-  props.templateType === 'FORM' ? designerReady.value : processReady.value,
+  templateType.value === 'FORM' ? designerReady.value : processReady.value,
 );
 const loading = ref(true);
 const saving = ref(false);
 const error = ref('');
-const preview = ref(props.previewOnly);
+const preview = ref(previewOnly);
 let designerData: string | undefined;
 const canSave = computed(
   () =>
-    !props.previewOnly &&
+    !previewOnly &&
     access.accessCodes.includes(
-      props.templateId === null || props.templateId === undefined
+      templateId.value === null || templateId.value === undefined
         ? BPM_PERMISSIONS.template.save
         : BPM_PERMISSIONS.template.update,
     ),
 );
 const categoryOptions = computed(() =>
-  props.categories.map((row) => ({
+  categories.value.map((row) => ({
     value: String(row.id),
     label: row.categoryName,
   })),
@@ -129,8 +137,16 @@ function toProcessDocument(xml: string): BpmDesignerDocument {
 /** 读取详情后才挂载对应编辑器，避免空白内容覆盖正在加载的模板。 */
 async function load(): Promise<void> {
   try {
-    if (props.templateId !== null && props.templateId !== undefined) {
-      const template = await getBpmTemplateApi(props.templateId);
+    const [categoryRows, template] = await Promise.all([
+      access.accessCodes.includes(BPM_PERMISSIONS.category.list)
+        ? listBpmCategoriesApi('TEMPLATE')
+        : Promise.resolve([]),
+      templateId.value
+        ? getBpmTemplateApi(templateId.value)
+        : Promise.resolve(null),
+    ]);
+    categories.value = categoryRows;
+    if (templateId.value !== undefined) {
       if (!template) {
         error.value = $t('bpm.templatePage.notFound');
         return;
@@ -140,8 +156,9 @@ async function load(): Promise<void> {
         templateName: template.templateName,
         remark: template.remark ?? '',
       };
+      templateType.value = template.templateType;
       designerData = template.designerData ?? undefined;
-      if (props.templateType === 'FORM') {
+      if (templateType.value === 'FORM') {
         // 内容缺失视为加载失败，避免空白编辑器覆盖已有模板。
         if (typeof template.formDefinition !== 'string') {
           throw new TypeError('Missing form definition');
@@ -154,7 +171,7 @@ async function load(): Promise<void> {
         processDocument.value = toProcessDocument(template.bpmnXml);
       }
     }
-    if (props.previewOnly) {
+    if (previewOnly) {
       previewDefinition.value = definition.value;
       previewXml.value = processDocument.value.xml;
     }
@@ -170,7 +187,7 @@ async function load(): Promise<void> {
 async function togglePreview(): Promise<void> {
   try {
     if (!preview.value) {
-      if (props.templateType === 'FORM') {
+      if (templateType.value === 'FORM') {
         previewDefinition.value = designerApi.getDefinition();
         formData.value = {};
       } else {
@@ -185,8 +202,9 @@ async function togglePreview(): Promise<void> {
   }
 }
 
-/** 保存模板及设计内容，成功后回到统一列表，不调用模型或发布接口。 */
+/** 保存后留在编辑页，新增成功改为使用返回的 ID，后续保存不重复创建。 */
 async function save(): Promise<void> {
+  if (!canSave.value) return;
   const form = metadataForm.value;
   const editor = bpmn.value;
   if (!form) return;
@@ -201,24 +219,29 @@ async function save(): Promise<void> {
   try {
     // 流程模板必须有已挂载的画布，不能把缺失实例当成空 XML 保存。
     let bpmnXml: string | undefined;
-    if (props.templateType === 'PROCESS') {
+    if (templateType.value === 'PROCESS') {
       if (!editor) return;
       bpmnXml = await editor.exportXml();
     }
-    await saveBpmTemplateApi({
-      id: props.templateId,
+    const saved = await saveBpmTemplateApi({
+      id: templateId.value,
       categoryId,
       templateName: metadata.value.templateName,
-      templateType: props.templateType,
+      templateType: templateType.value,
       remark: metadata.value.remark,
       formDefinition:
-        props.templateType === 'FORM' ? designerApi.getJson() : undefined,
+        templateType.value === 'FORM' ? designerApi.getJson() : undefined,
       bpmnXml,
       designerData,
     });
     message.success($t('bpm.templatePage.saved'));
-    emit('saved');
-    emit('close');
+    if (templateId.value === undefined) {
+      templateId.value = String(saved.id);
+      await router.replace({
+        name: 'BpmTemplateEditor',
+        query: { mode: 'edit', id: String(saved.id) },
+      });
+    }
   } catch {
     // 请求错误沿用统一提示；BPMN 导出错误由画布事件提示，保留当前设计。
   } finally {
@@ -263,26 +286,23 @@ onMounted(load);
 </script>
 
 <template>
-  <Drawer
-    :open="true"
-    size="100%"
-    :title="$t(`bpm.templatePage.types.${templateType}`)"
-    :closable="!saving"
-    :mask-closable="!saving"
-    :keyboard="!saving"
-    :styles="{
-      body: {
-        padding: '16px',
-        display: 'flex',
-        flexDirection: 'column',
-        overflow: 'hidden',
-      },
-    }"
-    @close="emit('close')"
-  >
-    <template #extra>
+  <div class="bg-background flex h-full min-h-0 flex-col p-4">
+    <header
+      class="mb-4 flex shrink-0 flex-wrap items-center justify-between gap-3"
+    >
+      <h2 class="text-lg font-semibold">
+        {{ $t(`bpm.templatePage.types.${templateType}`) }}
+      </h2>
       <div class="flex gap-2">
         <Button
+          :size="getButtonSize as ButtonProps['size']"
+          :disabled="saving"
+          @click="router.push({ name: 'BpmTemplateList' })"
+        >
+          {{ $t('bpm.templatePage.backToList') }}
+        </Button>
+        <Button
+          :size="getButtonSize as ButtonProps['size']"
           v-if="!previewOnly"
           :disabled="loading || !!error || bpmnBusy || saving || !ready"
           @click="togglePreview"
@@ -296,6 +316,7 @@ onMounted(load);
           }}
         </Button>
         <Button
+          :size="getButtonSize as ButtonProps['size']"
           v-if="canSave"
           type="primary"
           :loading="saving"
@@ -305,13 +326,14 @@ onMounted(load);
           {{ $t('bpm.templatePage.save') }}
         </Button>
       </div>
-    </template>
+    </header>
     <Loading class="flex min-h-0 flex-1 flex-col" :spinning="loading || saving">
       <Alert v-if="error" type="error" :message="error" show-icon />
       <template v-else-if="!loading">
         <Form
           ref="metadataForm"
           layout="inline"
+          :size="getFormSize as FormProps['size']"
           :model="metadata"
           :disabled="previewOnly || saving"
           class="mb-4 flex-wrap gap-y-2"
@@ -357,7 +379,8 @@ onMounted(load);
               v-show="!preview"
               :definition="definition"
               :config="{ showSaveBtn: false, showPreviewBtn: false }"
-              height="calc(100vh - 200px)"
+              height="100%"
+              class="h-full min-h-[500px]"
               @ready="designerReady = true"
             />
             <FormRenderer
@@ -401,5 +424,5 @@ onMounted(load);
         </div>
       </template>
     </Loading>
-  </Drawer>
+  </div>
 </template>

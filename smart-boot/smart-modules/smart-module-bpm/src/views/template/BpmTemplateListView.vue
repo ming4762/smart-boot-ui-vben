@@ -12,22 +12,19 @@ import type {
   BpmTemplateType,
 } from '../../types/bpm';
 
-import { computed, defineAsyncComponent, ref } from 'vue';
+import { computed, onActivated, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import {
   ResizableLayout,
   SmartVxeTableAction,
   useSmartTable,
-  useVbenModal,
 } from '@vben/common-ui';
+import { useSizeSetting } from '@vben/hooks';
 import { $t } from '@vben/locales';
 import { useAccessStore } from '@vben/stores';
 
-import { Button } from 'antdv-next';
-
 import BpmCategoryTree from '../../components/BpmCategoryTree.vue';
-import { BPM_PERMISSIONS } from '../../permissions';
-import BpmCategoryTable from '../category/BpmCategoryTable.vue';
 import {
   deleteBpmTemplateApi,
   pageBpmTemplatesApi,
@@ -39,34 +36,18 @@ import {
   Permission,
 } from './BpmTemplateListView.config';
 
-const BpmTemplateEditor = defineAsyncComponent(
-  () => import('./BpmTemplateEditor.vue'),
-);
+const router = useRouter();
+const { getButtonSize } = useSizeSetting();
 const access = useAccessStore();
 const categories = ref<BpmCategory[]>([]);
-const categoryTree = ref<InstanceType<typeof BpmCategoryTree>>();
 const categoryId = ref<BpmId>();
-const editor = ref<{
-  id?: BpmId;
-  type: BpmTemplateType;
-  preview: boolean;
-}>();
 const categoryNames = computed(
   () =>
     new Map(categories.value.map((row) => [String(row.id), row.categoryName])),
 );
-const managingCategories = ref(false);
-const [CategoryModal, categoryModal] = useVbenModal({
-  title: $t('bpm.templatePage.manageCategories'),
-  showConfirmButton: false,
-  onOpenChange: (open) => {
-    managingCategories.value = open;
-  },
-  onClosed: () => categoryTree.value?.reload(),
-});
 const [SmartTable, tableApi] = useSmartTable<BpmTemplateSummary>({
   id: 'bpm-template-list',
-  columns: getTableColumns(),
+  columns: getTableColumns(() => categoryNames.value),
   height: 'auto',
   border: true,
   stripe: true,
@@ -95,9 +76,40 @@ const [SmartTable, tableApi] = useSmartTable<BpmTemplateSummary>({
       delete: ({ body: { removeRecords } }) => remove(removeRecords),
     },
   },
-  toolbarConfig: getToolbarConfig((type) => {
-    editor.value = { type, preview: false };
-  }),
+  toolbarConfig: getToolbarConfig(
+    (type) => openEditor(type),
+    () => getButtonSize.value,
+  ),
+});
+
+/** 新增、编辑和预览共用后台隐藏路由，分类仅作为新增时的默认值。 */
+function openEditor(
+  type: BpmTemplateType,
+  row?: BpmTemplateSummary,
+  preview = false,
+): void {
+  void router.push({
+    name: 'BpmTemplateEditor',
+    query: row
+      ? { mode: preview ? 'preview' : 'edit', id: String(row.id) }
+      : {
+          mode: 'create',
+          templateType: type,
+          categoryId:
+            categoryId.value === undefined
+              ? undefined
+              : String(categoryId.value),
+        },
+  });
+}
+
+// 列表页启用路由缓存后，返回时查询当前页，不清除分类、搜索条件和分页。
+let activated = false;
+onActivated(() => {
+  if (activated) {
+    void tableApi.query();
+  }
+  activated = true;
 });
 
 /**
@@ -144,12 +156,12 @@ function selectCategory(value?: BpmId): void {
 
 /** 预览只要求详情权限；编辑同时要求详情和更新权限。 */
 function getActions(row: BpmTemplateSummary): SmartTableActionItem[] {
-  return [
+  const actions: SmartTableActionItem[] = [
     {
       label: $t('bpm.templatePage.preview'),
       auth: Permission.get,
       onClick: () => {
-        editor.value = { id: row.id, type: row.templateType, preview: true };
+        openEditor(row.templateType, row, true);
       },
     },
     {
@@ -159,7 +171,7 @@ function getActions(row: BpmTemplateSummary): SmartTableActionItem[] {
         multipleMode: 'and',
       },
       onClick: () => {
-        editor.value = { id: row.id, type: row.templateType, preview: false };
+        openEditor(row.templateType, row);
       },
     },
     {
@@ -168,75 +180,58 @@ function getActions(row: BpmTemplateSummary): SmartTableActionItem[] {
       onClick: () => tableApi.deleteByRow(row),
     },
   ];
+  return actions.map((action) => ({
+    ...action,
+    // 行操作使用 VXE 按钮，将全局 Ant Design 尺寸映射为对应档位。
+    size: { small: 'mini', middle: 'small', large: 'medium' }[
+      getButtonSize.value ?? 'middle'
+    ] as SmartTableActionItem['size'],
+  }));
 }
 </script>
 
 <template>
-  <div
-    v-if="!access.accessCodes.includes(Permission.list)"
-    role="alert"
-    class="p-6"
-  >
-    {{ $t('bpm.forbidden') }}
+  <div class="h-full">
+    <div
+      v-if="!access.accessCodes.includes(Permission.list)"
+      role="alert"
+      class="p-6"
+    >
+      {{ $t('bpm.forbidden') }}
+    </div>
+    <ResizableLayout
+      v-else
+      class="page-container h-full"
+      direction="horizontal"
+      divider-size="5px"
+      :first-size="240"
+      :first-min-size="180"
+      size-unit="px"
+      resize-mode="preview"
+      resizable
+      show-divider
+    >
+      <template #first>
+        <div class="bg-background flex h-full flex-col gap-3 p-2">
+          <BpmCategoryTree
+            :model-value="categoryId"
+            category-type="TEMPLATE"
+            :all-label="$t('bpm.templatePage.allTemplates')"
+            class="min-h-0 flex-1"
+            @loaded="categories = $event"
+            @update:model-value="selectCategory"
+          />
+        </div>
+      </template>
+      <template #second>
+        <div class="smart-table-padding h-full">
+          <SmartTable>
+            <template #table-option="{ row }">
+              <SmartVxeTableAction :actions="getActions(row)" />
+            </template>
+          </SmartTable>
+        </div>
+      </template>
+    </ResizableLayout>
   </div>
-  <ResizableLayout
-    v-else
-    class="page-container h-full"
-    direction="horizontal"
-    divider-size="5px"
-    :first-size="240"
-    :first-min-size="180"
-    size-unit="px"
-    resize-mode="preview"
-    resizable
-    show-divider
-  >
-    <template #first>
-      <div class="bg-background flex h-full flex-col gap-3 p-2">
-        <Button
-          v-if="access.accessCodes.includes(BPM_PERMISSIONS.category.list)"
-          @click="categoryModal.open()"
-        >
-          {{ $t('bpm.templatePage.manageCategories') }}
-        </Button>
-        <BpmCategoryTree
-          ref="categoryTree"
-          :model-value="categoryId"
-          category-type="TEMPLATE"
-          :all-label="$t('bpm.templatePage.allTemplates')"
-          class="min-h-0 flex-1"
-          @loaded="categories = $event"
-          @update:model-value="selectCategory"
-        />
-      </div>
-    </template>
-    <template #second>
-      <div class="smart-table-padding h-full">
-        <SmartTable>
-          <template #type="{ row }">
-            {{ $t(`bpm.templatePage.types.${row.templateType}`) }}
-          </template>
-          <template #category="{ row }">
-            {{ categoryNames.get(String(row.categoryId)) ?? row.categoryId }}
-          </template>
-          <template #table-option="{ row }">
-            <SmartVxeTableAction :actions="getActions(row)" />
-          </template>
-        </SmartTable>
-      </div>
-    </template>
-  </ResizableLayout>
-  <CategoryModal class="w-[1000px] max-w-[95vw]" content-class="h-[65vh] p-0">
-    <BpmCategoryTable v-if="managingCategories" category-type="TEMPLATE" />
-  </CategoryModal>
-  <BpmTemplateEditor
-    v-if="editor"
-    :template-id="editor.id"
-    :template-type="editor.type"
-    :preview-only="editor.preview"
-    :category-id="categoryId"
-    :categories="categories"
-    @close="editor = undefined"
-    @saved="tableApi.query()"
-  />
 </template>
