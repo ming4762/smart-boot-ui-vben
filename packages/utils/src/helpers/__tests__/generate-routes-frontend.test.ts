@@ -55,8 +55,9 @@ describe('hasAuthority', () => {
 
 describe('generateRoutesByFrontend', () => {
   it('should handle routes without children', async () => {
+    // 使用普通角色对象，确保按 roleCode 验证路由权限过滤。
     const generatedRoutes = await generateRoutesByFrontend(mockRoutes, [
-      'user',
+      { roleCode: 'user', superAdminYn: false },
     ]);
     expect(generatedRoutes).toEqual(
       expect.arrayContaining([
@@ -97,7 +98,7 @@ describe('generateRoutesByFrontend', () => {
     ];
     const generatedRoutes = await generateRoutesByFrontend(
       routesWithMissingMeta as RouteRecordRaw[],
-      ['admin'],
+      [{ roleCode: 'admin', superAdminYn: false }],
     );
     expect(generatedRoutes).toEqual([
       { path: '/path1' },
@@ -121,8 +122,12 @@ describe('generateRoutesByFrontend', () => {
       },
     ] as unknown as RouteRecordRaw[];
 
-    await generateRoutesByFrontend(routes, ['user']);
-    const asAdmin = await generateRoutesByFrontend(routes, ['admin']);
+    await generateRoutesByFrontend(routes, [
+      { roleCode: 'user', superAdminYn: false },
+    ]);
+    const asAdmin = await generateRoutesByFrontend(routes, [
+      { roleCode: 'admin', superAdminYn: false },
+    ]);
 
     expect(asAdmin[0]?.children?.map((child) => child.path)).toEqual([
       '/dashboard/overview',
