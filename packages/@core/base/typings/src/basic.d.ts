@@ -91,6 +91,9 @@ type ClassType =
   | string
   | undefined;
 
+/** 无权限时隐藏或禁用操作入口，供权限声明与表格配置共用。 */
+type SmartAuthDisplayMode = 'disabled' | 'hide';
+
 interface SmartBasicAuthType {
   displayMode?: SmartAuthDisplayMode;
   multipleMode?: 'and' | 'or';
@@ -104,6 +107,7 @@ export type {
   BasicUserInfo,
   ClassType,
   SelectOption,
+  SmartAuthDisplayMode,
   SmartAuthType,
   TabOption,
   UserRole,

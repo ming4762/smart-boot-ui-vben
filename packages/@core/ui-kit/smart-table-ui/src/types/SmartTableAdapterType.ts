@@ -2,10 +2,7 @@ import type { VxeUIExport } from 'vxe-table';
 
 import type { Component, Ref, Slots } from 'vue';
 
-import type { SmartAuthType } from '@vben-core/typings';
-
-/** 无权限时隐藏或禁用操作入口。 */
-type SmartAuthDisplayMode = 'disabled' | 'hide';
+import type { SmartAuthDisplayMode, SmartAuthType } from '@vben-core/typings';
 
 /** 表格操作权限适配配置。 */
 interface SmartTableAuthConfig {

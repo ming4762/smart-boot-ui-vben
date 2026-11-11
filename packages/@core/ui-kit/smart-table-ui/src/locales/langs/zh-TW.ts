@@ -1,8 +1,9 @@
-import vxeZhTW from 'vxe-pc-ui/lib/language/zh-TW';
+import vxeZhTW from 'vxe-pc-ui/es/language/zh-TW';
 
 /** 繁體中文詞條：沿用 vxe-pc-ui 內建翻譯，補充 smartTable 專用文案。 */
 export default {
-  ...vxeZhTW.default,
+  // es 入口提供类型声明，默认导出即为语言词条对象。
+  ...vxeZhTW,
   smartTable: {
     button: {
       add: '新增',

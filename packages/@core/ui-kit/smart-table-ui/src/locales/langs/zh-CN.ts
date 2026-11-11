@@ -1,7 +1,8 @@
-import vxeZhCN from 'vxe-pc-ui/lib/language/zh-CN';
+import vxeZhCN from 'vxe-pc-ui/es/language/zh-CN';
 
 export default {
-  ...vxeZhCN.default,
+  // es 入口提供类型声明，默认导出即为语言词条对象。
+  ...vxeZhCN,
   smartTable: {
     button: {
       add: '添加',
