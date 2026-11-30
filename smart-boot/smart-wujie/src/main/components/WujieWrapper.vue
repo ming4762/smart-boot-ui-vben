@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { CSSProperties } from 'vue';
+
 import {
   computed,
   onActivated,
@@ -30,6 +32,18 @@ const props = withDefaults(defineProps<Props>(), {
 });
 const attrs = useAttrs();
 const route = useRoute();
+
+/**
+ * 透传给 WujieVue 的非 props 属性。
+ * WujieVue 的 style 声明收窄为 CSSProperties | undefined，过滤不兼容的 StyleValue（如 null）。
+ */
+const wujieAttrs = computed<Record<string, any>>(() => {
+  const { style, ...rest } = attrs;
+  if (style && typeof style === 'object' && !Array.isArray(style)) {
+    return { ...rest, style: style as CSSProperties };
+  }
+  return rest;
+});
 
 const activeRef = ref(false);
 
@@ -76,7 +90,7 @@ if (props.routeLinkageYn) {
       class="wujie-wrapper"
       :url="computedUrl"
       :name="props.name"
-      v-bind="attrs"
+      v-bind="wujieAttrs"
     />
   </div>
 </template>
