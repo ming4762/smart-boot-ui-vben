@@ -52,6 +52,11 @@
     "tenantCommonYn": "Platform Common"
   },
   "reset": "Reset",
+  "collapse": "Collapse",
+  "confirm-title": "Please Confirm",
+  "expand": "Expand",
+  "submit": "Submit",
+  "toggle-sidebar": "Toggle sidebar",
   "noData": "No Data",
   "refresh": "Refresh",
   "loadingMenu": "Loading Menu",

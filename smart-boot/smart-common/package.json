@@ -43,6 +43,7 @@
     }
   },
   "dependencies": {
+    "@vben-core/smart-table-ui": "workspace:*",
     "@vben/constants": "workspace:*",
     "@vben/hooks": "workspace:*",
     "@vben/icons": "workspace:*",

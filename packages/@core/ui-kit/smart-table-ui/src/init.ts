@@ -7,7 +7,7 @@ import type {
   SmartTableMessageHandler,
 } from './types/SmartTableAdapterType';
 
-import { defineComponent, watch } from 'vue';
+import { computed, defineComponent, watch } from 'vue';
 
 import {
   VxeButton,
@@ -32,7 +32,7 @@ import {
 } from 'vxe-table';
 
 import initSmartTableFormatter from './formatter';
-import { getI18nData } from './locales';
+import { bindSmartTableLocale } from './locales';
 import { initSmartTableRender } from './renderer';
 
 import 'vxe-table/styles/all.scss';
@@ -102,8 +102,9 @@ const initSmartTableComponent = () => {
 };
 
 /**
- * 初始化表格函数
- * @param setupOptions
+ * 初始化 SmartTable 全局组件、主题、国际化、渲染器与格式化器。
+ *
+ * @param setupOptions 表格初始化配置项
  */
 const setupSmartTable = (setupOptions: SetupSmartTable) => {
   const {
@@ -131,14 +132,19 @@ const setupSmartTable = (setupOptions: SetupSmartTable) => {
     },
   });
 
+  // 主题与语言拆开处理，避免切换主题时重复触发语言包加载。
   watch(
-    watcherField,
-    (value) => {
-      VxeUI.setTheme(value.theme === 'dark' ? 'dark' : 'light');
-      VxeUI.setI18n(value.locale as any, getI18nData(value.locale as any));
-      VxeUI.setLanguage(value.locale as any);
+    () => watcherField.value.theme,
+    (theme) => {
+      VxeUI.setTheme(theme === 'dark' ? 'dark' : 'light');
     },
     { immediate: true },
+  );
+
+  // 绑定语言实例：宿主若已注册 smartTableLocaleAdapter 则自动复用，否则回退为按需监听。
+  bindSmartTableLocale(
+    VxeUI,
+    computed(() => watcherField.value.locale),
   );
 
   if (messageHandler) {

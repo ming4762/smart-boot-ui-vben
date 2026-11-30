@@ -1,10 +1,10 @@
 import { unref } from 'vue';
 
 import {
+  cancelLocaleChange,
+  changeLocale,
   i18n,
   loadLocaleMessages,
-  loadLocalesMap,
-  loadLocalesMapFromDir,
   setupI18n,
 } from './i18n';
 
@@ -42,14 +42,27 @@ export {
   $ct,
   $t,
   $te,
+  cancelLocaleChange,
+  changeLocale,
   i18n,
   loadLocaleMessages,
-  loadLocalesMap,
-  loadLocalesMapFromDir,
   setupI18n,
 };
 export {
+  createDayjsLocale,
+  createUiLocale,
+  defineLocaleAdapter,
+  defineLocaleConfig,
+} from './locale-configs';
+export {
+  createMessageLoader,
+  loadLocalesMap,
+  loadLocalesMapFromDir,
+} from './message-loaders';
+export {
   type ImportLocaleFn,
+  type LocaleAdapter,
+  type LocaleMessages,
   type LocaleSetupOptions,
   type SupportedLanguagesType,
 } from './typing';

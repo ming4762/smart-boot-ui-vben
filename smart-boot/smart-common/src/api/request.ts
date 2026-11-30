@@ -4,6 +4,7 @@
 import type { ErrorMessageMode, RequestClientOptions } from '@vben/request';
 
 import { useAppConfig } from '@vben/hooks';
+import { i18n } from '@vben/locales';
 import { preferences } from '@vben/preferences';
 import {
   authenticateResponseInterceptor,
@@ -101,7 +102,12 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
         delete config.headers.Authorization;
         config.withCredentials = true;
       }
-      config.headers['Accept-Language'] = preferences.app.locale;
+      // 优先保留请求显式指定的 Accept-Language（例如切换语言预加载远端词条），
+      // 否则使用当前生效的 i18n 语言，避免切换提交前读取到旧的偏好设置。
+      config.headers['Accept-Language'] =
+        config.headers['Accept-Language'] ||
+        i18n.global.locale.value ||
+        preferences.app.locale;
       // 设置用户时区
       config.headers['X-User-Timezone'] = getCurrentTimezone();
       return config;

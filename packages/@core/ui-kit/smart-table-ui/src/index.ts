@@ -2,6 +2,7 @@ export { default as SmartPulldownTable } from './components/smart-pulldown-table
 export { default as SmartVxeTableAction } from './components/SmartVxeTableAction.vue';
 
 export * from './init';
+export * from './locales';
 export { default as SmartTable } from './smart-table.vue';
 
 export type * from './types';
